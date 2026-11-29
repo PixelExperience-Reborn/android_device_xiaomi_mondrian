@@ -23,11 +23,4 @@
         <transport>hwbinder</transport>
         <fqname>@1.0::IPostProcService/camerapostprocservice</fqname>
     </hal>
-    <!-- Xiaomi touch HAL that drives touch_report (THP touch); stock
-         vendor/etc/vintf/manifest/vendor.xiaomi.hw.touchfeature@1.0-service.xml. -->
-    <hal format="hidl">
-        <name>vendor.xiaomi.hw.touchfeature</name>
-        <transport>hwbinder</transport>
-        <fqname>@1.0::ITouchFeature/default</fqname>
-    </hal>
 </manifest>

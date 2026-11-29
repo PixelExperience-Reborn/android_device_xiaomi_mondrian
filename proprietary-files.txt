@@ -913,13 +913,9 @@ vendor/lib64/vendor.xiaomi.hw.touchfeature@1.0.so|07d85eedaeda0a71431a426dff297b
 # The stock goodix_core runs in THP mode (dmesg "goodix_ts_probe IN THP"): the
 # chip sends no touches until touch_report (Xiaomi touch host processing,
 # no source) streams its frames, and goodix_normalize.csv is the
-# normalization table it waits 60 s for at probe. The touchfeature HAL and
-# toucheventcheck come with it; their rc also sets the /dev/xiaomi-* and
-# /sys/class/touch permissions.
-vendor/bin/hw/vendor.xiaomi.hw.touchfeature@1.0-service|929f91a6dc7b42e961e46a025d2648189497857b1a3d02a2966949f92224fb41
+# normalization table it waits 60 s for at probe. Its init script is ours
+# (rootdir/etc/init/touch_report.rc); the Xiaomi touchfeature HAL stays out.
 vendor/bin/touch_report|e4fccc22f7c9dee1200440a93d901c986e557ce46db24fefdd538344669f9aed
-vendor/bin/toucheventcheck|c806fad85d75e0ff200a5725c3980efc3b3595f12c04202c599ca6891025b18f
-vendor/etc/init/vendor.xiaomi.hw.touchfeature@1.0-service.rc|a6ac6759dbccb45bd2c44c6189a01296dec4beb2b97eceaeda8b88d0f49ff8a9
 vendor/firmware/goodix_cfg_group_m11a.bin|a730e3f1238d651c531bc375fb477c6036f7112570cbc98220bf5e50a6f8af79
 vendor/firmware/goodix_cfg_group_m11a_new.bin|8e66c3d5753d85a94a0d9769c1c4a894da0ffe43020d19fc658119e82e291e7f
 vendor/firmware/goodix_firmware_m11a.bin|1e647510cdc4c0293aa06fa7cb5d0a2f3558fcc151ac2785786fa6c31b560509

@@ -16,6 +16,11 @@ PRODUCT_SOONG_NAMESPACES += \
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/ueventd.odm.rc:$(TARGET_COPY_OUT_ODM)/etc/ueventd.rc
 
+# Touch host processing: the stock touch_report daemon the THP mode of
+# goodix_core needs (rootdir/etc/init/touch_report.rc).
+PRODUCT_COPY_FILES += \
+    device/xiaomi/mondrian/rootdir/etc/init/touch_report.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/touch_report.rc
+
 # Audio configuration of sku_cape (rootdir/etc/audio): the stock one without
 # the MiSound and Dolby effects and without the Qualcomm Bluetooth audio HAL.
 PRODUCT_COPY_FILES += \

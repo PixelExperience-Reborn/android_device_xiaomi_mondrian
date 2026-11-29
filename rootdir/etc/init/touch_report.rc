@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# Goodix touch host processing (THP): the stock goodix_core of mondrian runs
+# in THP mode and delivers no touches until touch_report reads the raw frames
+# from /dev/xiaomi-thp and reports them through uhid. From the stock
+# vendor.xiaomi.hw.touchfeature@1.0-service.rc, without the Xiaomi
+# touchfeature HAL (left out) and the services this device does not have.
+
+on post-fs-data
+    mkdir /data/vendor/touch 0771 system system
+
+on boot
+    chown system system /dev/xiaomi-thp
+    chmod 0664 /dev/xiaomi-thp
+    chown system system /dev/xiaomi-touch
+    chmod 0664 /dev/xiaomi-touch
+
+service touch_report /vendor/bin/touch_report
+    class hal
+    user system
+    group system uhid input
+    capabilities SYS_NICE
+    ioprio rt 4

@@ -1,4 +1,8 @@
-name: AOSP17 aosp_mondrian real build (ServerHive)
+name: PixelExperience-Reborn build (mondrian, ServerHive)
+# Title of each run in the Actions list: device, stage, variant and release.
+run-name: >-
+  PixelExperience-Reborn · mondrian · ${{ inputs.stage || 'graph' }} ·
+  ${{ inputs.variant || 'userdebug' }} · ${{ inputs.release || 'cp2a' }}
 
 # GitHub disabled Actions for the manifest fork, so the real build runs
 # from this repository. The build itself is unchanged: it syncs the

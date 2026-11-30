@@ -2,5 +2,8 @@
 type batterysecret_exec, exec_type, vendor_file_type, file_type;
 type batterysecret, domain;
 init_daemon_domain(batterysecret)
+type touchreport_exec, exec_type, vendor_file_type, file_type;
+type touchreport, domain;
+init_daemon_domain(touchreport)
 type vendor_hal_camera_aon_hwservice, hwservice_manager_type;
 type vendor_hal_camera_postproc_hwservice, hwservice_manager_type;

@@ -1,0 +1,7 @@
+# PixelExperience: names on the Android version screen that the system cannot
+# read from the hardware (packages/apps/Settings, PeFirmwareHeader). Memory,
+# storage, display resolution and refresh rate, battery capacity and camera
+# resolution are read at runtime.
+org.pixelexperience.device.alt_name=Redmi K60
+org.pixelexperience.device.soc=Snapdragon 8+ Gen 1
+org.pixelexperience.device.display=AMOLED

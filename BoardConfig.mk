@@ -93,6 +93,7 @@ TARGET_SCREEN_DENSITY := 560
 # Properties of the stock OS3.0.8.0 vendor specific to mondrian (fingerprint
 # under the display, panel, Dalvik heap), after those of sm8450-common.
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
+TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
 
 # VINTF: the stock camera provider and the camera services of the CHI
 # override, after the platform manifest of sm8450-common.

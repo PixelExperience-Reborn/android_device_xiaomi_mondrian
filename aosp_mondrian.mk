@@ -4,6 +4,13 @@
 # build tooling (breakfast, CUSTOM_BUILD, org.pixelexperience.device)
 # derives the device codename from it.
 
+# Media codecs are Codec2 only (stock and AOSP software components). Set
+# before base_vendor.mk is imported (product makefiles are imported depth
+# first, this one first): with shipping API level 33 it would install the AOSP
+# OMX service, which has no components here and no VINTF entry, so it failed
+# to register IOmx/IOmxStore at every boot.
+TARGET_SUPPORTS_OMX_SERVICE := false
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 

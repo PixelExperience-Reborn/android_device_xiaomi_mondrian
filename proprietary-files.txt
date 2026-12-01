@@ -737,6 +737,8 @@ vendor/lib64/vendor.qti.hardware.vpp@1.2.so|109e4cd5571ec2ef498cf5f322dae38acf7d
 # === DSP modules loaded by the camera, sensors and audio stacks ===
 # Only modules referenced by listed blobs plus Hexagon v69 SNPE/QNN and EVA runtimes; VPP, XR tracking and other SoCs' modules are excluded.
 # Loaded by name (dlopen) by the listed blobs, with their dependencies (stock OS3.0.8.0).
+# misound_*: resources the ADSP opens through audioadsprpcd when the speaker
+# graph starts; without misound_res_spk.bin the audio PD faults on every playback.
 vendor/lib/rfsa/adsp/bm2n00.bin|a57a85159033fe6ffac9e28b9924fedb76020e68bdb583cfbb1979d686127e8f
 vendor/lib/rfsa/adsp/bm2n01.bin|b66b00f37726f20440de3452edb6411c6706917dc9a615b8231f652df6bd4ad4
 vendor/lib/rfsa/adsp/bm2n02.bin|0b9ce63bdefcf3ad843149675fac5cecfe05f1aec54f36925600e18656590dd6
@@ -784,6 +786,11 @@ vendor/lib/rfsa/adsp/libmialgo_slow_motion_cdsp_skel.so|2447b35618e8516b9b197fa9
 vendor/lib/rfsa/adsp/libsnpe_dsp_v65_domains_v2_skel.so|0fd546b10b9f8778df7c5bd184b6911c793dc1caa0e2a63c88f3b0828c2f25e4
 vendor/lib/rfsa/adsp/libsnpe_dsp_v66_domains_v2_skel.so|89da55effb0bccbfd7e1f3b83a635325c2a8c5fef750e627f69fa946f50dfe16
 vendor/lib/rfsa/adsp/libsnpe_dsp_v68_domains_v3_skel.so|109f6a2faaeab97840839d564bb7f9e7534a9fdce6341b45685cd2bb08ad800b
+vendor/lib/rfsa/adsp/misound_karaoke_res.bin|0022e22d14d0352b4bcbdd91f1d17da6400f0689748cde477fc28501a778779f
+vendor/lib/rfsa/adsp/misound_karaokemix_res.bin|67420a7af364aaea30e6fe197f76c4feead34233c804665fe6b0c1d6efe492f7
+vendor/lib/rfsa/adsp/misound_res_headphone.bin|5790b53a623e9bbca874795d5a62e2feada3a25cd22ecdcf4235f7eb64b426aa
+vendor/lib/rfsa/adsp/misound_res_spk.bin|e55b94e13267f504681eeddabe140a8ef87f8e1da835020169869e028f86f9cc
+vendor/lib/rfsa/adsp/misound_res_spk4ch.bin|dc87862c27c71936b6c175f58a1e0e57b95d3993b864f2871030b58d5c872ab1
 
 # === Sensor registry configuration ===
 # Data for the Qualcomm sensor hub.

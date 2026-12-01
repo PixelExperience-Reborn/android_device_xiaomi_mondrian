@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <!-- Brightness range of the stock overlay (AospFrameworkResOverlay). -->
-    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.000916</item>
+    <!-- Brightness range of the stock overlay (AospFrameworkResOverlay), except the minimum and
+         dim values: the stock 0.000916 is panel level 4-5 of 4095, which shows nothing when the
+         framework value goes straight to the panel. 0.0018 is panel level 8, visible. -->
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.001800</item>
     <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.000000</item>
     <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.074960</item>
-    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.000916</item>
+    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.001800</item>
     <!-- Automatic brightness: the stock lux levels and backlight values. The stock backlight
          values are panel levels 1..4095 (M11A panel: qcom,mdss-brightness-max-level 0xfff);
          Android 17 expects 1..255 here, so they are scaled: 1 + round(level / 4095 * 254).

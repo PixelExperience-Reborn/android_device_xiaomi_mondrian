@@ -35,7 +35,7 @@ permissions:
   contents: read
 
 env:
-  MANIFEST_BRANCH: bringup/a17-mondrian-stable-boot-20261130
+  MANIFEST_BRANCH: bringup/a17-mondrian-tester-brightness-audio-20261130
 
 jobs:
   build:

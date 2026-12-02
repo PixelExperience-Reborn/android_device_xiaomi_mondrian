@@ -1,0 +1,5 @@
+# Hand-written (not generated): the AOSP NXP NFC HAL. hal_nfc already gets
+# nfc_device from the platform policy; its state lives in /data/vendor/nfc.
+type vendor_nfc_data_file, file_type, data_file_type;
+allow hal_nfc_default vendor_nfc_data_file:dir create_dir_perms;
+allow hal_nfc_default vendor_nfc_data_file:file create_file_perms;

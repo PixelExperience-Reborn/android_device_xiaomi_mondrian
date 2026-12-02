@@ -941,7 +941,8 @@ vendor/etc/thermal-engine.conf|c32b39af7a19759a7db7f8b2d92d069a0534848aa7a195ca2
 vendor/etc/thermald-devices.conf|d1b129f1ef37ac4efc584ee14cdff1e56c14a17e1cf70fbf04523407ad63df92
 
 # === NFC configuration ===
-# The NXP NFC HAL comes from source.
+# The NXP NFC HAL comes from source (hardware/nxp/nfc); it loads the firmware of
+# the chip it finds (SN100 or SN220, both shipped).
 vendor/etc/libnfc-SN220.conf|25a3f57ccd0c79dce0a646973a6564a9894ad99bc66082c3512873296ea42f32
 vendor/etc/libnfc-mtp-SN100.conf|4fc08693b3b71a8148c944e0e9e6f81908e72e0b464893c4a5e606ec5d3ea102
 vendor/etc/libnfc-mtp-SN100_38_4MHZ.conf|96f22ff1c355a013672dfcc28139888477cdf6dedf577a9b036573d877dd80fc
@@ -951,3 +952,5 @@ vendor/etc/libnfc-nxp.conf|2f18d2a80073276d1a462cc571a483d09b2026ac80f067cc6b129
 vendor/etc/libnfc-nxp_RF.conf|e5aa9ea546a89988053a601a66432b2d8e91f5bf6f75dfbcc5eaffaeb46c57e3
 vendor/etc/libnfc-qrd-SN100.conf|4fc08693b3b71a8148c944e0e9e6f81908e72e0b464893c4a5e606ec5d3ea102
 vendor/etc/libnfc-qrd-SN100_38_4MHZ.conf|96f22ff1c355a013672dfcc28139888477cdf6dedf577a9b036573d877dd80fc
+vendor/lib64/libsn100u_fw.so|168df88d2b9a87a05e9c850cf3a23627021fbf16c1f51d46ee38999cab3cd597
+vendor/lib64/libsn220u_fw.so|b0ac88168d53ce4c5ceb183de4fd677d2947d6e666c3fee5cdfe6f65966cd0ca

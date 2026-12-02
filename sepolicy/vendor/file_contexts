@@ -3,3 +3,5 @@
 /(vendor|system/vendor)/bin/hw/mfp-daemon                          u:object_r:vendor_mfp-daemon_exec:s0
 /(vendor|system/vendor)/bin/touch_report                                u:object_r:touchreport_exec:s0
 /vendor/bin/hw/vendor\.qti\.camera\.provider@2\.[0-9]+-service_64 u:object_r:hal_camera_default_exec:s0
+/dev/xiaomi-touch                                                   u:object_r:vendor_xiaomi_touch_device:s0
+/(vendor|system/vendor)/bin/xiaomi-touch-fod                        u:object_r:vendor_xiaomi_touch_fod_exec:s0

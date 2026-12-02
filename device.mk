@@ -79,6 +79,12 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepdetector.xml
 
 # Fingerprint under the display: the stock Goodix daemon (proprietary-files.txt) with
-# its own rc, see rootdir/etc/init/vendor.mfp-daemon.rc.
+# its own rc, see rootdir/etc/init/vendor.mfp-daemon.rc. xiaomi-touch-fod turns on the
+# fingerprint-on-display mode of the touch driver, which the left-out touchfeature HAL
+# does on MIUI (fod/xiaomi-touch-fod.cpp).
 PRODUCT_COPY_FILES += \
-    device/xiaomi/mondrian/rootdir/etc/init/vendor.mfp-daemon.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.mfp-daemon.rc
+    device/xiaomi/mondrian/rootdir/etc/init/vendor.mfp-daemon.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.mfp-daemon.rc \
+    device/xiaomi/mondrian/rootdir/etc/init/vendor.xiaomi-touch-fod.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.xiaomi-touch-fod.rc
+
+PRODUCT_PACKAGES += \
+    xiaomi-touch-fod

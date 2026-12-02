@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Tiles the Quick Settings editor offers: the Android 17 list plus NFC
+         (the NXP controller of mondrian). Without it the NFC tile could not be
+         added. -->
+    <string name="quick_settings_tiles_stock" translatable="false">
+        internet,wifi,bt,flashlight,dnd,modes_dnd,alarm,airplane,controls,wallet,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reverse,reduce_brightness,qr_code_scanner,onehanded,color_correction,font_scaling,record_issue,hearing_devices,notes,desktopeffects,cell,nfc
+    </string>
+</resources>

@@ -103,6 +103,12 @@ class MondrianOverlayTest(unittest.TestCase):
         strip = lambda t: re.sub(r"<!--.*?-->", "", t, flags=re.S).replace(">5160<", ">5500<")
         self.assertEqual(strip(cn), strip(gl))
 
+    def test_nfc_quick_settings_tile(self):
+        stock = value(ROOT / "overlay/SystemUIResMondrian/res/values/config.xml", "quick_settings_tiles_stock")
+        tiles = [t.strip() for t in stock.split(",")]
+        self.assertIn("nfc", tiles)
+        self.assertEqual(len(tiles), len(set(tiles)))
+
     def test_model_names(self):
         names = {}
         for d in ("SettingsProviderResMondrian", "SettingsProviderResMondrianCN"):

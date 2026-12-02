@@ -275,4 +275,13 @@
          MIUI's 1080x2400 values; this is the device-tested native geometry of the
          LineageOS mondrian tree (lineage-24.0). -->
     <string name="config_mainBuiltInDisplayCutout">M 0,0 H -34 V 120 H 34 V 0 H 0 Z</string>
+    <!-- Under-display optical fingerprint sensor (Goodix FOD), in 1440x3200 panel pixels:
+         centre X, centre Y, radius. From the stock vendor props
+         persist.vendor.sys.fp.fod.location.X_Y=596,2758 and size 248x248. With this array the
+         framework treats the HIDL fingerprint HAL as UDFPS and SystemUI draws the sensor. -->
+    <integer-array name="config_udfps_sensor_props" translatable="false">
+        <item>720</item>
+        <item>2882</item>
+        <item>124</item>
+    </integer-array>
 </resources>

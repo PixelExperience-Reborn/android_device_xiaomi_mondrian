@@ -87,6 +87,13 @@ class MondrianOverlayTest(unittest.TestCase):
         self.assertGreaterEqual(portrait, height, "the status bar must cover the camera cutout")
         self.assertEqual(value(config, "config_defaultPeakRefreshRate"), "120")
 
+    def test_udfps_sensor(self):
+        # Centre and radius of the Goodix FOD circle, from the stock props
+        # persist.vendor.sys.fp.fod.location.X_Y=596,2758 and size 248x248.
+        props = [int(v) for v in value(FRAMEWORKS / "values/config.xml", "config_udfps_sensor_props")]
+        self.assertEqual(props, [596 + 248 // 2, 2758 + 248 // 2, 248 // 2])
+        self.assertTrue(0 < props[0] < 1440 and 0 < props[1] < 3200)
+
     def test_power_profiles_differ_only_in_battery(self):
         cn = (FRAMEWORKS / "xml/power_profile.xml").read_text()
         gl = (ROOT / "overlay/FrameworksResMondrianGlobal/res/xml/power_profile.xml").read_text()

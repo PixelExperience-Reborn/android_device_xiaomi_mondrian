@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# PixelExperience-Reborn Android 17: the stock OS3.0.8.0 fingerprint daemon of the
+# Goodix sensor under the display. It registers fingerprint HIDL 2.1 and the Xiaomi
+# extensions (sm8450-common vintf/manifest.xml). This replaces the stock init.mfp-daemon.rc, which
+# makes /dev/goodix_fp world-writable (0666) and opens the Fpc sysfs files that
+# mondrian does not have; here the node is 0660 system:system.
+
+service vendor.mfp-daemon /vendor/bin/hw/mfp-daemon
+    class late_start
+    user system
+    group system drmrpc diag input uhid
+    seclabel u:r:vendor_mfp-daemon:s0
+    capabilities SYS_NICE
+
+on early-boot
+    chown system graphics /sys/bus/platform/devices/soc:xiaomi_fingerprint/fingerdown
+    chmod 0664 /sys/bus/platform/devices/soc:xiaomi_fingerprint/fingerdown
+
+on boot
+    chown system system /dev/goodix_fp
+    chmod 0660 /dev/goodix_fp
+
+on post-fs-data
+    mkdir /data/vendor/misc 01771 system system
+    mkdir /data/vendor/misc/mi_fp 0770 system system
+    mkdir /data/vendor/fpdump 0770 system system
+    mkdir /data/vendor/goodix 0770 system system
+    mkdir /data/vendor/fingerprint 0770 system system
+    mkdir /mnt/vendor/persist/mi_fp 0770 system system
+    mkdir /mnt/vendor/persist/goodix 0770 system system
+
+# The daemon sets this when it fails too often to start; stop it for the boot.
+on property:vendor.fps_hal.restartimes=max
+    stop vendor.mfp-daemon

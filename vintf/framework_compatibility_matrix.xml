@@ -3,7 +3,8 @@
     SPDX-License-Identifier: Apache-2.0
 
     PixelExperience-Reborn Android 17: framework compatibility matrix extension
-    for the Qualcomm camera services of mondrian's vintf/manifest.xml.
+    for the Qualcomm camera services of mondrian's vintf/manifest.xml and the
+    NXP NFC extension of the source NFC HAL.
 -->
 <compatibility-matrix version="1.0" type="framework">
     <hal format="hidl">
@@ -20,6 +21,16 @@
         <interface>
             <name>IPostProcService</name>
             <instance>camerapostprocservice</instance>
+        </interface>
+    </hal>
+    <!-- NXP extension interface of the source NFC HAL (android.hardware.nfc-service.nxp,
+         its own VINTF fragment): without this entry the build's VINTF check fails. -->
+    <hal format="aidl" optional="true">
+        <name>vendor.nxp.nxpnfc_aidl</name>
+        <version>1</version>
+        <interface>
+            <name>INxpNfc</name>
+            <instance>default</instance>
         </interface>
     </hal>
 </compatibility-matrix>

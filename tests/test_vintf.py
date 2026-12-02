@@ -49,6 +49,27 @@ class MondrianVintfTest(common.VintfTest):
         _, common_instances = common.manifest_instances(common.VintfTest.MANIFEST)
         self.all_instances = self.instances + common_instances
 
+    # Declared by the VINTF fragment of a HAL built from source, not by
+    # vintf/manifest.xml: the NXP extension of android.hardware.nfc-service.nxp
+    # (hardware/nxp/nfc, aidl/1.0/nfc-service-nxp.xml). The build's VINTF check
+    # needs it in the framework matrix.
+    FROM_FRAGMENTS = {("aidl", "vendor.nxp.nxpnfc_aidl", "INxpNfc", "default")}
+
+    def test_framework_matrix_extension_matches_the_manifest(self):
+        declared = {(f, n, i, x) for f, n, _, i, x in self.instances if not n.startswith("android.")}
+        in_fcm = {(f, n, i, x) for f, n, i, _, xs in self.fcm for x in xs}
+        self.assertEqual(declared | self.FROM_FRAGMENTS, in_fcm)
+        fragment_names = {n for _, n, _, _ in self.FROM_FRAGMENTS}
+        for fmt, name, interface, versions, instances in self.fcm:
+            self.assertFalse(name.startswith("android."), name)
+            if name in fragment_names:
+                continue
+            for v in versions:
+                ver = common.version_range(v, fmt)
+                self.assertEqual(ver[1], ver[2], (name, v))
+                self.assertIn((fmt, name, (ver[0], ver[1])),
+                              {(f, n, vv) for f, n, vv, _, _ in self.instances})
+
     def test_no_duplicate_instances(self):
         self.assertEqual(len(self.all_instances), len(set(self.all_instances)))
 

@@ -109,6 +109,15 @@ class MondrianOverlayTest(unittest.TestCase):
         self.assertIn("nfc", tiles)
         self.assertEqual(len(tiles), len(set(tiles)))
 
+    def test_nfc_tile_is_in_the_default_panel(self):
+        config = ROOT / "overlay/SystemUIResMondrian/res/values/config.xml"
+        stock = {t.strip() for t in value(config, "quick_settings_tiles_stock").split(",")}
+        for name in ("quick_settings_tiles_default", "quick_settings_tiles_default_split"):
+            tiles = [t.strip() for t in value(config, name).split(",")]
+            self.assertIn("nfc", tiles, name)
+            self.assertEqual(len(tiles), len(set(tiles)), name)
+            self.assertLessEqual(set(tiles), stock, name)
+
     def test_model_names(self):
         names = {}
         for d in ("SettingsProviderResMondrian", "SettingsProviderResMondrianCN"):

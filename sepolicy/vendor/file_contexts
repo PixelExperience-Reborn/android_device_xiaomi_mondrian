@@ -6,3 +6,5 @@
 /dev/nq-nci                                                         u:object_r:nfc_device:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.nfc-service\.nxp  u:object_r:hal_nfc_default_exec:s0
 /data/vendor/nfc(/.*)?                                              u:object_r:vendor_nfc_data_file:s0
+/dev/xiaomi-touch                                                   u:object_r:vendor_xiaomi_touch_device:s0
+/(vendor|system/vendor)/bin/xiaomi-touch-fod                        u:object_r:vendor_xiaomi_touch_fod_exec:s0

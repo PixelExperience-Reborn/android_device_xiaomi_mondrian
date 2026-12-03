@@ -1,0 +1,13 @@
+# Written by hand (not generated): services built from source in this tree and
+# their device nodes. tools/gen_bringup_sepolicy.py of sm8450-common rewrites
+# sepolicy/vendor/file_contexts from the stock policy; the types are declared
+# in sepolicy/vendor/nfc.te and xiaomi_touch_fod.te.
+
+# NFC: the AOSP NXP NFC HAL (hal_nfc_default) with the stock firmware.
+/dev/nq-nci                                                         u:object_r:nfc_device:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.nfc-service\.nxp  u:object_r:hal_nfc_default_exec:s0
+/data/vendor/nfc(/.*)?                                              u:object_r:vendor_nfc_data_file:s0
+
+# Fingerprint on display: the touch node and the daemon that turns the mode on.
+/dev/xiaomi-touch                                                   u:object_r:vendor_xiaomi_touch_device:s0
+/(vendor|system/vendor)/bin/xiaomi-touch-fod                        u:object_r:vendor_xiaomi_touch_fod_exec:s0

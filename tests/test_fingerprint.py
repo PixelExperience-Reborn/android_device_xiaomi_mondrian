@@ -28,12 +28,15 @@ class FingerprintTest(unittest.TestCase):
 
     def test_touch_node_has_its_own_label(self):
         # Generic "device" is neverallowed for domains; both users get the new type.
-        fc = (ROOT / "sepolicy/vendor/file_contexts").read_text()
+        # Hand-written: the generator rewrites sepolicy/vendor/file_contexts.
+        fc = (ROOT / "sepolicy/source/file_contexts").read_text()
         self.assertRegex(fc, r"(?m)^/dev/xiaomi-touch\s+u:object_r:vendor_xiaomi_touch_device:s0$")
         te = (ROOT / "sepolicy/vendor/xiaomi_touch_fod.te").read_text()
         for domain in ("vendor_xiaomi_touch_fod", "touchreport"):
             self.assertIn(f"allow {domain} vendor_xiaomi_touch_device:chr_file rw_file_perms;", te)
         self.assertIn("init_daemon_domain(vendor_xiaomi_touch_fod)", te)
+        self.assertIn("BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/source",
+                      (ROOT / "BoardConfig.mk").read_text())
 
 
 if __name__ == "__main__":

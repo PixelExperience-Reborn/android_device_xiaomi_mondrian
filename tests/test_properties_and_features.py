@@ -47,6 +47,20 @@ class PropertiesTest(unittest.TestCase):
         self.assertEqual(read_props("product.prop").get("debug.sf.disable_backpressure"), "1")
         self.assertNotIn("debug.sf.disable_backpressure", self.props)
 
+    def test_memory_watermarks_are_the_stock_ones_of_mondrian(self):
+        # The stock post_boot script sets 36 for ro.product.name mondrian only and 1
+        # for aosp_mondrian; the rc restores the stock value after the script.
+        stock = (ROOT.parent / "proprietary_vendor_xiaomi_sm8450-common" / "proprietary" /
+                 "vendor/bin/init.kernel.post_boot.sh")
+        if stock.exists():
+            self.assertRegex(stock.read_text(),
+                             r'"mondrian"\)\n\s*echo 36 > /proc/sys/vm/watermark_scale_factor')
+        rc = (ROOT / "rootdir/etc/init/init.mondrian.memory.rc").read_text()
+        self.assertIn("on property:vendor.post_boot.parsed=1\n"
+                      "    write /proc/sys/vm/watermark_scale_factor 36\n", rc)
+        self.assertIn("rootdir/etc/init/init.mondrian.memory.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/",
+                      (ROOT / "device.mk").read_text())
+
     def test_only_device_properties(self):
         for key in self.props:
             self.assertRegex(key, r"^(ro\.hardware\.fp\.|persist\.vendor\.sys\.fp\.|"

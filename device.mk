@@ -21,6 +21,11 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/init/touch_report.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/touch_report.rc
 
+# Memory: the watermark scale factor of the stock post_boot script for mondrian
+# (rootdir/etc/init/init.mondrian.memory.rc).
+PRODUCT_COPY_FILES += \
+    device/xiaomi/mondrian/rootdir/etc/init/init.mondrian.memory.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.mondrian.memory.rc
+
 # Audio configuration of sku_cape (rootdir/etc/audio): the stock one without
 # the MiSound and Dolby effects and without the Qualcomm Bluetooth audio HAL.
 PRODUCT_COPY_FILES += \

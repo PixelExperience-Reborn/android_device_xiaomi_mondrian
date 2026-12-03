@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# Memory: the watermark scale factor that init.kernel.post_boot.sh of the stock
+# OS3.0.8.0 vendor sets for this device. The script picks it by ro.product.name
+# ("mondrian": 36) and falls back to 1 for any other name; the product name of
+# this build is aosp_mondrian. With 1, kswapd starts reclaiming only next to the
+# min watermark and apps reclaim memory themselves on their UI and render
+# threads, which shows up as stutter while scrolling. The script sets
+# vendor.post_boot.parsed after its own write.
+on property:vendor.post_boot.parsed=1
+    write /proc/sys/vm/watermark_scale_factor 36

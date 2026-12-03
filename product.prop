@@ -5,3 +5,8 @@
 org.pixelexperience.device.alt_name=Redmi K60
 org.pixelexperience.device.soc=Snapdragon 8+ Gen 1
 org.pixelexperience.device.display=AMOLED
+
+# SurfaceFlinger: keep composing while the previous present fence is pending, as the
+# stock OS3.0.8.0 product/etc/build.prop does on this command mode panel (frameworks/native
+# brings the switch back, off by default)
+debug.sf.disable_backpressure=1

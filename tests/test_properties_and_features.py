@@ -41,6 +41,12 @@ class PropertiesTest(unittest.TestCase):
         self.assertEqual(xy[0] + size[0] // 2, PANEL[0] // 2)
         self.assertEqual(self.props["ro.hardware.fp.fod"], "true")
 
+    def test_surfaceflinger_does_not_skip_frames_on_the_command_mode_panel(self):
+        # As the stock product/etc/build.prop: with the previous present fence still
+        # pending, SurfaceFlinger keeps composing instead of skipping the frame
+        self.assertEqual(read_props("product.prop").get("debug.sf.disable_backpressure"), "1")
+        self.assertNotIn("debug.sf.disable_backpressure", self.props)
+
     def test_only_device_properties(self):
         for key in self.props:
             self.assertRegex(key, r"^(ro\.hardware\.fp\.|persist\.vendor\.sys\.fp\.|"

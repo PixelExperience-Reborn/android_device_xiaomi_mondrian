@@ -8,13 +8,12 @@
         internet,wifi,bt,flashlight,dnd,modes_dnd,alarm,airplane,controls,wallet,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reverse,reduce_brightness,qr_code_scanner,onehanded,color_correction,font_scaling,record_issue,hearing_devices,notes,desktopeffects,cell,nfc
     </string>
 
-    <!-- Tiles of the Quick Settings panel of a new setup: the Android 17 defaults with NFC
-         next to Bluetooth, so the NFC switch is one swipe away and not hidden in the
-         editor. The split variant is the one in use (separate Wi-Fi and mobile data tiles). -->
+    <!-- Initial layouts for combined or separate Wi-Fi and mobile data tiles.
+         NFC is available from the editor in either layout. -->
     <string name="quick_settings_tiles_default" translatable="false">
-        internet,bt,nfc,dnd,cast,flashlight,airplane,rotation,wallet,alarm,controls,screenrecord,battery
+        internet,bt,dnd,cast,flashlight,airplane,rotation,wallet,alarm,controls,screenrecord,battery
     </string>
     <string name="quick_settings_tiles_default_split" translatable="false">
-        wifi,bt,nfc,cell,cast,dnd,wallet,airplane,rotation,flashlight,battery,alarm,controls,screenrecord
+        wifi,bt,cell,cast,dnd,wallet,airplane,rotation,flashlight,battery,alarm,controls,screenrecord
     </string>
 </resources>

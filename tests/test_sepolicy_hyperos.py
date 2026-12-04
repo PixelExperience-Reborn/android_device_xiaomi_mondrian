@@ -19,6 +19,18 @@ def declared(path):
 
 
 class HyperosPolicyTest(unittest.TestCase):
+    def test_declarations_come_before_their_use(self):
+        # checkpolicy rejects a typeattribute or a rule that names a type or attribute declared
+        # further down, which CIL does not care about
+        rank = {"attribute": 0, "type": 1, "typeattribute": 2, "expandattribute": 2}
+        last = 0
+        for n, line in enumerate((HYPEROS / "hyperos.te").read_text().splitlines(), 1):
+            if not line.strip() or line.startswith("#"):
+                continue
+            r = rank.get(line.split(" ", 1)[0], 3)
+            self.assertGreaterEqual(r, last, f"hyperos.te:{n} {line[:60]} comes after a later group")
+            last = r
+
     def test_board_config_adds_the_directory(self):
         self.assertIn("BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/hyperos",
                       (ROOT / "BoardConfig.mk").read_text())

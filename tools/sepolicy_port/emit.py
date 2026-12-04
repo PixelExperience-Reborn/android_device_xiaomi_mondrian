@@ -218,6 +218,16 @@ for name, ours_name, key in (
 HEADER = ('# Ported from the HyperOS OS3.0.8.0 vendor policy of mondrian by\n'
           '# tools/sepolicy_port (port.py and emit.py); do not edit by hand.\n')
 os.makedirs(outdir, exist_ok=True)
+# checkpolicy wants a type or attribute declared before any statement that names it, which CIL
+# does not: declarations first, then typeattribute and expandattribute, then the rules. Stable
+# inside each group, so the output stays comparable.
+def te_order(line):
+    kw = line.split(' ', 1)[0]
+    if kw == 'attribute': return 0
+    if kw == 'type': return 1
+    if kw in ('typeattribute', 'expandattribute'): return 2
+    return 3
+te.sort(key=te_order)
 open(f'{outdir}/hyperos.te', 'w').write(HEADER + '\n'.join(te) + '\n')
 open(f'{outdir}/genfs_contexts', 'w').write(HEADER + '\n'.join(genfs) + '\n')
 for n, lines in files.items():

@@ -69,3 +69,11 @@ a rule of stock), binder `call` and `transfer` to `hal_graphics_composer_default
 `vendor_dspservice`, `hwservice find` of `vendor_hal_dspmanager_hwservice`, and read of
 `vendor_security_patch_level_prop`; `shell` also sets `bluetooth_prop`. The binder to `rild`
 and the thermal read are the ones to look at before a user build.
+
+`conf.py` wraps `hyperos.te` in a policy.conf (classes and MLS from `plat_sepolicy.cil`, the
+names it uses from the CIL of a build and the trees' own `.te` files) so that checkpolicy
+can compile it: `python3 tools/sepolicy_port/conf.py <CIL dir> <trees dir> policy.conf` and
+`checkpolicy -M -c 30 -o out.bin policy.conf` (checkpolicy 3.12, built from the official
+release). It found that `emit.py` wrote 2272 `typeattribute` lines before the declaration of
+their type, which CIL accepts and checkpolicy does not; `emit.py` now writes declarations
+first. It does not replace the Android build: m4, checkfc and `sepolicy_tests` stay for it.

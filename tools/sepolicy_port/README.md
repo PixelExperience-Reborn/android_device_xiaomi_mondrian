@@ -11,7 +11,9 @@ this vendor version and writes it as sources in `sepolicy/hyperos`.
    own name, except the app domains. Types the build already declares are skipped, and
    the stock rules listed in `neverallow_drops.txt` break Android 17 neverallows.
 2. `emit.py` writes `hyperos.te`, `genfs_contexts` and the context files, leaving out
-   entries the trees already have.
+   entries the trees already have and the types and attributes their `.te` files declare.
+   Run it again whenever a branch that adds one of the stock types or context entries is
+   combined with this one: `tests/test_sepolicy_hyperos.py` fails until then.
    Its phone dir also needs `vendor_file_contexts`, `vendor_property_contexts`,
    `vendor_hwservice_contexts`, `vendor_service_contexts` and `vndservice_contexts` from
    `/vendor/etc/selinux` of the running build: they hold the entries of `system/sepolicy/vendor`,

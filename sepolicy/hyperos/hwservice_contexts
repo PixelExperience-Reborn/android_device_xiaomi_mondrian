@@ -1,5 +1,5 @@
 # Ported from the HyperOS OS3.0.8.0 vendor policy of mondrian by
-# selinux-tools/port (port.py and emit.py); do not edit by hand.
+# tools/sepolicy_port (port.py and emit.py); do not edit by hand.
 vendor.dolby.hardware.dms::IDms          u:object_r:hal_dms_hwservice:s0
 vendor.xiaomi.hw.touchfeature::ITouchFeature           u:object_r:hal_touchfeature_xiaomi_hwservice:s0
 com.qualcomm.qti.ant::IAntHci                                   u:object_r:hal_bluetooth_hwservice:s0

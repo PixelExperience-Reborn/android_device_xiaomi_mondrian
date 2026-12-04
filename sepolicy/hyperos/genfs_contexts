@@ -1,5 +1,5 @@
 # Ported from the HyperOS OS3.0.8.0 vendor policy of mondrian by
-# selinux-tools/port (port.py and emit.py); do not edit by hand.
+# tools/sepolicy_port (port.py and emit.py); do not edit by hand.
 genfscon proc /debug_ext/panic_trigger/panic_on_shutdown u:object_r:proc_kernel_debug:s0
 genfscon proc /debug_ext/panic_trigger/panic_on_reboot u:object_r:proc_kernel_debug:s0
 genfscon proc /debugdriver/driverdump u:object_r:vendor_proc_wifi_dbg:s0

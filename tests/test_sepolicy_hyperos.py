@@ -12,7 +12,10 @@ COMMON = next((p for p in (ROOT.parent / "sm8450-common", ROOT.parent / "android
 
 def declared(path):
     text = path.read_text()
-    return re.findall(r"(?m)^type ([\w-]+)[,;]", text) + re.findall(r"(?m)^attribute ([\w-]+);", text)
+    names = re.findall(r"(?m)^\s*type ([\w-]+)\s*[,;]", text) + re.findall(r"(?m)^\s*attribute ([\w-]+)\s*;", text)
+    for hal in re.findall(r"(?m)^\s*hal_attribute\((\w+)\)", text):
+        names += [f"hal_{hal}", f"hal_{hal}_client", f"hal_{hal}_server"]
+    return names
 
 
 class HyperosPolicyTest(unittest.TestCase):

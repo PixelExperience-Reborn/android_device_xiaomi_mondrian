@@ -1,5 +1,5 @@
 # Ported from the HyperOS OS3.0.8.0 vendor policy of mondrian by
-# selinux-tools/port (port.py and emit.py); do not edit by hand.
+# tools/sepolicy_port (port.py and emit.py); do not edit by hand.
 com.dolby.DolbyVisionService                         u:object_r:dsv_service:s0
 android.hardware.neuralnetworks.IDevice/qti-default        u:object_r:hal_neuralnetworks_service:s0
 android.hardware.neuralnetworks.IDevice/qti-gpu            u:object_r:hal_neuralnetworks_service:s0

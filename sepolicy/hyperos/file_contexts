@@ -1,5 +1,5 @@
 # Ported from the HyperOS OS3.0.8.0 vendor policy of mondrian by
-# selinux-tools/port (port.py and emit.py); do not edit by hand.
+# tools/sepolicy_port (port.py and emit.py); do not edit by hand.
 /(vendor|system/vendor)/bin/hw/android\.hardware\.automotive\.evs@1\.[0-9]-service  u:object_r:hal_evs_default_exec:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.automotive\.vehicle@2\.0-(service|protocan-service)  u:object_r:hal_vehicle_default_exec:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.example u:object_r:hal_fingerprint_default_exec:s0

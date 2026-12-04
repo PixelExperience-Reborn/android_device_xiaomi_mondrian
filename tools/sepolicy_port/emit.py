@@ -39,6 +39,19 @@ for s in S:
         inline[s[1]] = s[2]
 problems = defaultdict(list)
 
+# Names a .te file of the tree dirs already declares, for instance a branch that labels one of
+# the stock services before this port is regenerated on top of it: checkpolicy rejects a second
+# declaration, so those are left to the tree
+tree_declared = set()
+for d in treedirs.split(','):
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith('.te'):
+            t = open(os.path.join(d, f), errors='replace').read()
+            tree_declared |= set(re.findall(r'(?m)^\s*(?:type|attribute)\s+([\w-]+)\s*[,;]', t))
+            for h in re.findall(r'(?m)^\s*hal_attribute\((\w+)\)', t):
+                tree_declared |= {f'hal_{h}', f'hal_{h}_client', f'hal_{h}_server'}
+left_to_tree = []
+
 def nm(x):
     return x[:-7] if x.endswith('_202604') else x
 
@@ -104,8 +117,10 @@ for s in S:
     k = s[0]
     if k == 'typeattribute':
         if s[1] in inline: continue
+        if nm(s[1]) in tree_declared: left_to_tree.append(nm(s[1])); continue
         te.append(f'attribute {nm(s[1])};')
     elif k == 'type':
+        if nm(s[1]) in tree_declared: left_to_tree.append(nm(s[1])); continue
         te.append(f'type {nm(s[1])};')
     elif k == 'roletype':
         continue
@@ -184,7 +199,8 @@ def merge(name, ours_files, key=lambda l: l.split()[0]):
     return out, skipped, unknown
 
 trees = treedirs.split(',')
-report = {'problems': {k: len(v) for k, v in problems.items()}, 'problem_examples': {k: v[:3] for k, v in problems.items()}}
+report = {'problems': {k: len(v) for k, v in problems.items()}, 'problem_examples': {k: v[:3] for k, v in problems.items()},
+          'declared_by_the_tree': sorted(left_to_tree)}
 files = {}
 for name, ours_name, key in (
         ('vendor_file_contexts', 'file_contexts', lambda l: l.split()[0]),
@@ -200,11 +216,12 @@ for name, ours_name, key in (
     report[ours_name] = {'added': len(out), 'already_ours': skipped, 'unknown_type': len(unknown), 'unknown_examples': unknown[:5]}
 
 HEADER = ('# Ported from the HyperOS OS3.0.8.0 vendor policy of mondrian by\n'
-          '# selinux-tools/port (port.py and emit.py); do not edit by hand.\n')
+          '# tools/sepolicy_port (port.py and emit.py); do not edit by hand.\n')
 os.makedirs(outdir, exist_ok=True)
 open(f'{outdir}/hyperos.te', 'w').write(HEADER + '\n'.join(te) + '\n')
 open(f'{outdir}/genfs_contexts', 'w').write(HEADER + '\n'.join(genfs) + '\n')
 for n, lines in files.items():
     open(f'{outdir}/{n}', 'w').write(HEADER + '\n'.join(lines) + '\n')
 json.dump(report, open(rep, 'w'), indent=1)
-print('te', len(te), 'genfs', len(genfs), {n: len(v) for n, v in files.items()}, 'problemas', report['problems'])
+print('te', len(te), 'genfs', len(genfs), {n: len(v) for n, v in files.items()}, 'problemas', report['problems'],
+      'declarados por el arbol', len(left_to_tree))

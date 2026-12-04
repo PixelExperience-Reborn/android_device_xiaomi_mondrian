@@ -1,5 +1,5 @@
 # Ported from the HyperOS OS3.0.8.0 vendor policy of mondrian by
-# selinux-tools/port (port.py and emit.py); do not edit by hand.
+# tools/sepolicy_port (port.py and emit.py); do not edit by hand.
 display.qservice                        u:object_r:vendor_qdisplay_service:s0
 featenab_client.service                 u:object_r:vendor_qfeatenab_client_service:s0
 vendor.qcom.PeripheralManager           u:object_r:vendor_per_mgr_service:s0

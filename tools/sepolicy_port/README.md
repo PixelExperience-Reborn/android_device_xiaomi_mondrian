@@ -60,3 +60,12 @@ that stock HyperOS had. Most are harmless (`vendor_service` on the `hal_*_servic
 `hal_mlipay_client`, `hal_tidaservice_client` and `hal_otrpagent_client`, and `shell` gains
 `vendor_hal_dspmanager_client`: third party apps can then reach those Xiaomi and Qualcomm HALs.
 Stock needs it for Xiaomi Pay and similar; this ROM may not ship those HALs.
+
+Measured on the expanded policy (current vendor policy of the phone against the same with the
+port, access to types that already existed): `untrusted_app_29` gains 37 (class, permission)
+entries and `shell` 34. The rest of what the port adds is access to the 960 types it declares.
+What the apps gain: read of `sysfs_thermal` (`allow {domain -isolated_app} sysfs_thermal:file`,
+a rule of stock), binder `call` and `transfer` to `hal_graphics_composer_default`, `rild` and
+`vendor_dspservice`, `hwservice find` of `vendor_hal_dspmanager_hwservice`, and read of
+`vendor_security_patch_level_prop`; `shell` also sets `bluetooth_prop`. The binder to `rild`
+and the thermal read are the ones to look at before a user build.

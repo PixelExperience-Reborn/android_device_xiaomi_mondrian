@@ -1,0 +1,25 @@
+# Ported from the HyperOS OS3.0.8.0 vendor policy of mondrian by
+# selinux-tools/port (port.py and emit.py); do not edit by hand.
+com.dolby.DolbyVisionService                         u:object_r:dsv_service:s0
+android.hardware.neuralnetworks.IDevice/qti-default        u:object_r:hal_neuralnetworks_service:s0
+android.hardware.neuralnetworks.IDevice/qti-gpu            u:object_r:hal_neuralnetworks_service:s0
+android.hardware.neuralnetworks.IDevice/qti-dsp            u:object_r:hal_neuralnetworks_service:s0
+vendor.qti.hardware.radio.qtiradioconfig.IQtiRadioConfig/default u:object_r:vendor_hal_telephony_service2:s0
+vendor.qti.hardware.qxr.IQXRCoreService/default        u:object_r:vendor_hal_qvrd_service:s0
+vendor.qti.hardware.qxr.IQXRCamService/default         u:object_r:vendor_hal_qvrd_service:s0
+vendor.qti.hardware.qxr.IQXRModService/default         u:object_r:vendor_hal_qvrd_service:s0
+vendor.qti.hardware.qxr.IQXRSplitService/default        u:object_r:vendor_hal_sxrd_service:s0
+vendor.qti.hardware.qxr.IQXRAudioService/default        u:object_r:vendor_hal_sxrd_service:s0
+vendor.qti.gnss.ILocAidlGnss/default                   u:object_r:hal_gnss_service:s0
+vendor.qti.hardware.servicetrackeraidl.IServicetracker/default u:object_r:vendor_hal_servicetrackeraidl_service:s0
+com.goodix.FingerprintService                  u:object_r:goodix_fingerprint_service:s0
+vendor.xiaomi.hardware.mrm.IMrm/default            u:object_r:hal_mrm_service:s0
+vendor.xiaomi.hardware.mrm.IMiCertificate/default  u:object_r:hal_mrm_service:s0
+vendor.xiaomi.hardware.mrm.IMrmRemoteAuth/default  u:object_r:hal_mrm_service:s0
+vendor.xiaomi.hardware.misauth.IMiSharedAuth/default  u:object_r:hal_mrm_service:s0
+vendor.xiaomi.hardware.mikeybag.IMiKeyBagService/default       u:object_r:hal_mikeybag_service:s0
+mi_nfc                u:object_r:nfc_service:s0
+sla_management                                       u:object_r:sla_service:s0
+android.hardware.vibrator.IVibrator/vibratorfeature                          u:object_r:hal_vibrator_service:s0
+vendor.xiaomi.hardware.misight.IMiSight/default       u:object_r:hal_misight_service:s0
+vendor.xiaomi.hardware.misight.ILogMgr/default        u:object_r:hal_misight_service:s0

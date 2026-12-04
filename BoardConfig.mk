@@ -106,6 +106,11 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 # Labels written by hand (NFC, fingerprint on display): the generator rewrites
 # sepolicy/vendor/file_contexts.
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/source
+# The vendor policy of the stock HyperOS OS3.0.8.0 (vendor version 31.0), ported to this
+# vendor version by tools/sepolicy_port: rules, attributes, genfs and context files of
+# the stock services, with the platform names of 31.0 translated through the platform's
+# own mapping/31.0.cil. What the trees above already define is left out.
+BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/hyperos
 
 # Proprietary files
 include vendor/xiaomi/mondrian/BoardConfigVendor.mk

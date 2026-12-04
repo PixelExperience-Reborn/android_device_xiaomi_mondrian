@@ -21,3 +21,42 @@ this vendor version and writes it as sources in `sepolicy/hyperos`.
 3. `te2cil.py` reads the TE back to CIL, and `compara.py` expands both into
    (source, target, class, permission) tuples: they must be identical. The CIL also has
    to compile with secilc with every neverallow check on.
+4. `avc.py` reads the `avc: denied` lines of a log (`adb shell logcat -d -b all | grep "avc: *denied"`)
+   and says which ones the policy of this tree would allow, relabeling objects with the
+   genfs_contexts and file_contexts of sepolicy/hyperos. Run it on the first build to see what
+   is left before taking `androidboot.selinux=permissive` out. It is an estimate, see its docstring.
+
+## First build with the port
+
+The port is not built with the Android toolchain and not tried on the device yet. Plan:
+
+1. Build as a userdebug with `androidboot.selinux=permissive` as it is today
+   (`sm8450-common/BoardConfigCommon.mk` sets it for every non user variant). Do not mix it
+   with the other pending changes, so a failure points at the policy only.
+2. The build itself is the first check: m4 + checkpolicy (rejects syntax, `*` and `~` outside
+   neverallow, repeated declarations), checkfc (repeated or unknown types in the five context
+   files) and `sepolicy_tests` (every platform neverallow). A failure there is fixed in
+   `tools/sepolicy_port`, never by hand in `sepolicy/hyperos`, and the output regenerated.
+3. After flashing, let the phone run a while (camera, calls, NFC, charging, Wi-Fi, Bluetooth),
+   then take the denials: `adb shell logcat -d -b all | grep "avc: *denied" > avc.txt` and
+   `adb shell dmesg | grep "avc: *denied"`.
+4. `python3 tools/sepolicy_port/avc.py avc.txt <CIL files of that build> <its vendor_sepolicy.cil>
+   sepolicy/hyperos`. In the new build the phone's vendor_sepolicy.cil already holds the port, so
+   it goes where the combined CIL went before. What it leaves out is what to write by hand.
+5. Rules found by hand go in `sepolicy/vendor` of this tree, not in `sepolicy/hyperos`, which
+   `emit.py` rewrites. Known cases from the denials of build 20261204-0307 to decide with
+   real logs: binder from `platform_app` (`vendor.qti.hardware.cacert.server`) to `vendor_cnd`
+   (13), `rild` to `platform_app` (2), `radio` to `vendor_dpmd_vndr` (1), and `nfc` writing
+   `/data/nfc/event_log.binpb` labeled `system_data_file` (platform file_contexts has no entry).
+6. Repeat 3 to 5 until no denial of a service that matters is left, and only then remove
+   `BOARD_BOOTCONFIG += androidboot.selinux=permissive` in a separate build, checking that the
+   phone boots, charges, rings and takes photos while enforcing (`adb shell getenforce`).
+7. If the MiuiCamera branches go in first, merge and regenerate with `emit.py` (tried in a
+   copy: the merge is clean, two tests fail until it is regenerated, then all 7 pass).
+
+Rules to cut when reviewing `hyperos.te`: the port gives 164 platform types extra attributes
+that stock HyperOS had. Most are harmless (`vendor_service` on the `hal_*_service` types), but
+`untrusted_app*` gain `vendor_hal_soter_client`, `vendor_hal_dspmanager_client`,
+`hal_mlipay_client`, `hal_tidaservice_client` and `hal_otrpagent_client`, and `shell` gains
+`vendor_hal_dspmanager_client`: third party apps can then reach those Xiaomi and Qualcomm HALs.
+Stock needs it for Xiaomi Pay and similar; this ROM may not ship those HALs.

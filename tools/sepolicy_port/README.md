@@ -77,3 +77,8 @@ can compile it: `python3 tools/sepolicy_port/conf.py <CIL dir> <trees dir> polic
 release). It found that `emit.py` wrote 2272 `typeattribute` lines before the declaration of
 their type, which CIL accepts and checkpolicy does not; `emit.py` now writes declarations
 first. It does not replace the Android build: m4, checkfc and `sepolicy_tests` stay for it.
+
+The vendor file_contexts (those of the running build plus `sepolicy/hyperos/file_contexts`) also
+pass `sefcontext_compile -p` against the policy secilc builds with the port (libselinux 3.12):
+every context names a type of the policy, and a made up type fails it. It does not look for
+repeated entries, which the tests and the port tools check

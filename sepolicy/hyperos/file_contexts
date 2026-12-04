@@ -164,7 +164,7 @@
 /(vendor|system/vendor)/bin/hw/vendor.xiaomi.hardware.cld@1.0-service     u:object_r:hal_health_storage_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor.xiaomi.hardware.fbo@1.0-service     u:object_r:hal_fbo_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor.xiaomi.hardware.misight.service     u:object_r:hal_misight_default_exec:s0
-/data/(misc|vendor)/hbtp(/.*)?                                      u:object_r:vendor_hbtp_log_file:s0
+/data/vendor/hbtp(/.*)?                                      u:object_r:vendor_hbtp_log_file:s0
 /dev/sg[0-9]+                                   u:object_r:vendor_sg_device:s0
 /dev/smd.*                                      u:object_r:vendor_smd_device:s0
 /dev/at_.*                                      u:object_r:vendor_at_device:s0

@@ -192,6 +192,10 @@ def merge(name, ours_files, key=lambda l: l.split()[0]):
     for l in open(f'{stockdir}/{name}', errors='replace'):
         l = l.strip()
         if not l or l.startswith('#'): continue
+        # A vendor entry may not label /data outside /data/vendor: stock writes the Qualcomm
+        # /data/(misc|vendor)/hbtp, and only its /data/vendor half is the vendor's
+        if name == 'vendor_file_contexts' and l.startswith('/data/(misc|vendor)/'):
+            l = '/data/vendor/' + l[len('/data/(misc|vendor)/'):]
         if key(l) in have: skipped += 1; continue
         t = ctx_type(l)
         if t and t not in known: unknown.append(l); continue

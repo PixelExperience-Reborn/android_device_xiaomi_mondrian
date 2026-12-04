@@ -19,6 +19,20 @@ def declared(path):
 
 
 class HyperosPolicyTest(unittest.TestCase):
+    def test_core_data_entries_use_core_data_types(self):
+        # Treble (as TestCoreDataTypeViolations): outside /data/vendor a /data entry needs a
+        # core_data_file_type type; a type the port declares must say so in hyperos.te
+        te = (HYPEROS / "hyperos.te").read_text()
+        ported = set(re.findall(r"(?m)^type ([\w-]+);", te))
+        core = set(re.findall(r"(?m)^typeattribute ([\w-]+) core_data_file_type;", te))
+        for line in (HYPEROS / "file_contexts").read_text().splitlines():
+            if not line.strip() or line.startswith("#") or not line.startswith("/data"):
+                continue
+            if re.match(r"/data/vendor(_ce|_de)?(/|\(|$)", line):
+                continue
+            t = re.search(r"u:object_r:([\w-]+):s0", line).group(1)
+            self.assertTrue(t not in ported or t in core, line)
+
     def test_declarations_come_before_their_use(self):
         # checkpolicy rejects a typeattribute or a rule that names a type or attribute declared
         # further down, which CIL does not care about

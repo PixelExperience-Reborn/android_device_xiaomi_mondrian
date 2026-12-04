@@ -82,3 +82,19 @@ The vendor file_contexts (those of the running build plus `sepolicy/hyperos/file
 pass `sefcontext_compile -p` against the policy secilc builds with the port (libselinux 3.12):
 every context names a type of the policy, and a made up type fails it. It does not look for
 repeated entries, which the tests and the port tools check
+
+Treble checks done by hand on the expanded policy (in the spirit of `sepolicy_tests`): every
+`/vendor` and `/odm` entry has `vendor_file_type`, no `/data/vendor` type is
+`core_data_file_type`, the genfs types have `sysfs_type`, `proc_type` or `debugfs_type`, no
+domain with its executable in `/vendor` is `coredomain`, and no hwservice uses a domain type.
+Two findings, both from stock:
+- `/data/(misc|vendor)/hbtp(/.*)?` also labeled the core `/data/misc/hbtp`. `emit.py` now
+  keeps only `/data/vendor/hbtp`, and a test checks that an entry outside `/data/vendor`
+  uses a `core_data_file_type` type, as `/data/uwb` of stock does.
+- 9 properties the port declares (`vendor_wlan_logs_prop`, `vendor_boostfwk_*`,
+  `vendor_miui_*`, `vendor_wlan_chip_prop`, `vendor_sensors_log_prop`...) are
+  `system_public_property_type` as in stock. Moving them to `vendor_public_property_type`
+  breaks the neverallow of `private/property.te:496` (a coredomain may not set a vendor
+  property) because stock lets `system_app` set them, so they stay. If the build's tests reject
+  a system property type declared by the vendor, drop the `set` rules of coredomains for them
+  (the MIUI apps that use them are not in this ROM) and then move them.

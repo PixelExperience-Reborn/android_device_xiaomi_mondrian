@@ -1,0 +1,4 @@
+# Written by hand (not generated): sysfs nodes of drivers used by services of this tree.
+
+# xiaomi_touch: a finger on the fingerprint sensor area (fingerprint-on-display mode).
+genfscon sysfs /devices/virtual/touch/touch_dev/fod_press_status u:object_r:vendor_sysfs_touch_fod:s0

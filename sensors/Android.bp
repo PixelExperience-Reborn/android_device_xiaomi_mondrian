@@ -1,0 +1,31 @@
+//
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Sensors sub-HAL with the finger-on-the-fingerprint-sensor sensor that SystemUI uses to wake
+// from doze (UdfpsSubHal.cpp). The multihal service of sm8450-common loads it after the stock
+// sub-HALs, see hals.conf.
+cc_library_shared {
+    name: "sensors.mondrian.udfps",
+    vendor: true,
+    srcs: ["UdfpsSubHal.cpp"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+    ],
+    header_libs: [
+        "android.hardware.sensors@2.X-multihal.header",
+    ],
+    shared_libs: [
+        "android.hardware.sensors@1.0",
+        "android.hardware.sensors@2.0",
+        "android.hardware.sensors@2.0-ScopedWakelock",
+        "android.hardware.sensors@2.1",
+        "libbase",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+}

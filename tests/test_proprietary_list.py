@@ -76,8 +76,7 @@ class MondrianProprietaryList(unittest.TestCase):
                          "vendor/lib64/hw/camera.qcom.so", "vendor/firmware/CAMERA_ICP.mdt",
                          "vendor/firmware/goodix_firmware_m11a.bin", "vendor/firmware/goodix_cfg_group_m11a.bin",
                          "vendor/firmware/aw882xx_acf.bin", "vendor/bin/hw/mfp-daemon",
-                         "odm/lib64/vendor.xiaomi.hardware.fx.tunnel@1.0.so",
-                         "vendor/etc/sensors/hals.conf"):
+                         "odm/lib64/vendor.xiaomi.hardware.fx.tunnel@1.0.so"):
             self.assertIn(required, self.paths)
 
     def test_header_states_provenance_and_no_redistribution(self):

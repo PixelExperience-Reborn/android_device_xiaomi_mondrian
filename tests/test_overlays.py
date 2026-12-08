@@ -88,11 +88,17 @@ class MondrianOverlayTest(unittest.TestCase):
         self.assertEqual(value(config, "config_defaultPeakRefreshRate"), "120")
 
     def test_udfps_sensor(self):
-        # Centre and radius of the Goodix FOD circle, from the stock props
-        # persist.vendor.sys.fp.fod.location.X_Y=596,2758 and size 248x248.
-        props = [int(v) for v in value(FRAMEWORKS / "values/config.xml", "config_udfps_sensor_props")]
-        self.assertEqual(props, [596 + 248 // 2, 2758 + 248 // 2, 248 // 2])
-        self.assertTrue(0 < props[0] < 1440 and 0 < props[1] < 3200)
+        # The AIDL fingerprint HAL reports the sensor; the HIDL-only sensor props must not be
+        # set (the framework ignores them for AIDL HALs).
+        config = FRAMEWORKS / "values/config.xml"
+        with self.assertRaises(KeyError):
+            value(config, "config_udfps_sensor_props")
+        # Screen-off unlock: SystemUI wakes from doze on the sensor of sensors/UdfpsSubHal.cpp.
+        sensor_type = value(config, "config_dozeUdfpsLongPressSensorType")
+        subhal = (ROOT / "sensors/UdfpsSubHal.cpp").read_text()
+        self.assertIn(f'kStringType[] = "{sensor_type}";', subhal)
+        self.assertEqual(value(config, "config_screen_off_udfps_enabled"), "true")
+        self.assertEqual(value(config, "config_screen_off_udfps_default_on"), "true")
 
     def test_power_profiles_differ_only_in_battery(self):
         cn = (FRAMEWORKS / "xml/power_profile.xml").read_text()

@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# The AIDL fingerprint HAL over the stock mfp-daemon (vendor.mfp-daemon.rc). It runs as system
+# like the daemon: it keeps its lockout state in the fingerprint directory of each user
+# (/data/vendor_de/<user>/fpdata, 0700 system) and sets the fingerprint-on-display mode on
+# /dev/xiaomi-touch (0664 system, touch_report.rc).
+
+service vendor.fingerprint-mondrian /vendor/bin/hw/android.hardware.biometrics.fingerprint-service.mondrian
+    class hal
+    user system
+    group system input
+    interface aidl android.hardware.biometrics.fingerprint.IFingerprint/default

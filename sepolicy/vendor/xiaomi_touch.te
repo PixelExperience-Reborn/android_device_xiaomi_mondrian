@@ -1,0 +1,12 @@
+# Hand-written (not generated): the control node of the Xiaomi touch driver and its
+# fingerprint-on-display press node, with their users.
+type vendor_xiaomi_touch_device, dev_type;
+type vendor_sysfs_touch_fod, sysfs_type, fs_type;
+
+# touch_report (THP) reads the frames and sets the touch modes.
+allow touchreport vendor_xiaomi_touch_device:chr_file rw_file_perms;
+
+# fod_press_status: the FodEngine of mfp-daemon and the UDFPS sensor of the sensors
+# multihal (sensors/UdfpsSubHal.cpp) wait on it for a finger on the sensor.
+allow vendor_mfp-daemon vendor_sysfs_touch_fod:file r_file_perms;
+allow hal_sensors_default vendor_sysfs_touch_fod:file r_file_perms;

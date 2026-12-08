@@ -100,12 +100,15 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/com.nxp.mifare.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/com.nxp.mifare.xml
 
 # Fingerprint under the display: the stock Goodix daemon (proprietary-files.txt) with
-# its own rc, see rootdir/etc/init/vendor.mfp-daemon.rc. xiaomi-touch-fod turns on the
-# fingerprint-on-display mode of the touch driver, which the left-out touchfeature HAL
-# does on MIUI (fod/xiaomi-touch-fod.cpp).
+# its own rc, see rootdir/etc/init/vendor.mfp-daemon.rc, behind the AIDL fingerprint HAL
+# of this tree (fingerprint/), which Android 17 needs to know the sensor: it drives the
+# daemon and its FodEngine (local high brightness mode under the finger) and the
+# fingerprint-on-display mode of the touch driver. The sensors sub-HAL of sensors/ lets
+# SystemUI wake from doze on a finger on the sensor; hals.conf is the stock one plus it.
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/init/vendor.mfp-daemon.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.mfp-daemon.rc \
-    device/xiaomi/mondrian/rootdir/etc/init/vendor.xiaomi-touch-fod.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.xiaomi-touch-fod.rc
+    device/xiaomi/mondrian/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 
 PRODUCT_PACKAGES += \
-    xiaomi-touch-fod
+    android.hardware.biometrics.fingerprint-service.mondrian \
+    sensors.mondrian.udfps

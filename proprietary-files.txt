@@ -856,7 +856,6 @@ vendor/etc/sensors/config/sns_tilt_to_wake.json|1dad5a030f942cdfbf8d00b34ad37bd8
 vendor/etc/sensors/config/sns_wrist_pedo.json|c104445109ee315d82630b75f7b07e05bf42e30bdb2bc2ef0a4d30fb113c705a
 vendor/etc/sensors/config/stk3bcx_0.json|2a02163682df10b74d6143c5af8033fb3fb9a3962602613a9297ca87f4eaf0d0
 vendor/etc/sensors/config/sx933x_0.json|cec7b32ffbc9295d5fa43ebcac8a77a5794d86c36aef2245005c46d0bd72606a
-vendor/etc/sensors/hals.conf|534045fb992fd89ee5da6284683067ee0b1d4c77b51a67b1c064034ad203e346
 vendor/etc/sensors/judge_calibrated.json|f67d179ea72910619e8ab625e5744535fc3d680ccf65fdb9b89b0526cf5f8a89
 vendor/etc/sensors/sns_reg_config|d89a5dfd69b9681f6864bca8d24c17fb922cb19a9ed3a0f7f5c00e4b5dc1089b
 
@@ -908,7 +907,8 @@ vendor/firmware/aw882xx_acf.bin|ce0e16d22380565114f56e6a02e4f85959160baccc6c163d
 # === Fingerprint: Xiaomi fingerprint daemon (mfp-daemon) ===
 # No source exists. Kernel: goodix_fp. mfp-daemon links the odm library vendor.xiaomi.hardware.fx.tunnel@1.0.
 # This build runs the stock daemon as it is: it registers fingerprint HIDL 2.1 (accepted by the level 7
-# framework matrix, the framework adapts it to its AIDL provider) and the Xiaomi extensions. It is started
+# framework matrix) and the Xiaomi extensions, and the AIDL fingerprint HAL of the tree (fingerprint/),
+# which Android 17 needs, drives it through both. It is started
 # by an own rc (mondrian rootdir/etc/init/vendor.mfp-daemon.rc), not the stock one, which makes
 # /dev/goodix_fp world-writable. It loads the sensor module fingerprint.goodix_fod.so by name
 # (hw_get_module, ro.hardware.fp.fod); the Fpc variant is not listed, mondrian has the Goodix sensor.

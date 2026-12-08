@@ -1,42 +1,156 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Fingerprint under the display: mfp-daemon watches fod_press_status, which the
-touch driver only reports with Touch_Fod_Enable on. xiaomi-touch-fod turns it on
-(the left-out touchfeature HAL does it on MIUI). Values checked on a device:
-ioctl 0x5400 on /dev/xiaomi-touch with {0, 10, 1}."""
+"""Fingerprint under the display. Android 17 only takes AIDL fingerprint HALs, and
+without one the framework has no sensor (Settings falls back to a rear sensor). The
+AIDL HAL of fingerprint/ reports the Goodix sensor under the display and drives the
+stock mfp-daemon (fingerprint HIDL 2.1 + IXiaomiFingerprint::extCmd): extCmd 4 tells
+the FodEngine of the daemon the fingerprint state, without which it logs "skip enable
+lhbm as fingerprint is idle"; Touch_Fod_Enable (ioctl 0x5400 {0, 10, value} on
+/dev/xiaomi-touch) makes the touch driver report the finger in fod_press_status, also
+with the panel off. The sensors sub-HAL of sensors/ turns that node into the UDFPS
+sensor SystemUI wakes from doze on (screen-off unlock)."""
 import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FP = ROOT / "fingerprint"
+HAL = "android.hardware.biometrics.fingerprint-service.mondrian"
 
 
-class FingerprintTest(unittest.TestCase):
-    def test_fod_helper_sets_touch_fod_enable(self):
-        src = (ROOT / "fod/xiaomi-touch-fod.cpp").read_text()
+def read(path):
+    return (ROOT / path).read_text()
+
+
+class FingerprintHalTest(unittest.TestCase):
+    def test_hal_is_built_installed_and_declared(self):
+        bp = (FP / "Android.bp").read_text()
+        self.assertIn(f'name: "{HAL}"', bp)
+        self.assertIn("vendor: true", bp)
+        self.assertIn('relative_install_path: "hw"', bp)
+        for lib in ("android.hardware.biometrics.fingerprint-V5-ndk",
+                    "android.hardware.biometrics.common-V4-ndk",
+                    "android.hardware.keymaster-V4-ndk",
+                    "android.hardware.biometrics.fingerprint@2.1",
+                    "android.hardware.biometrics.common.thread"):
+            self.assertIn(f'"{lib}"', bp)
+        for src in re.findall(r'"(\w+\.cpp)"', bp):
+            self.assertTrue((FP / src).is_file(), src)
+        self.assertIn(f"    {HAL} \\\n", read("device.mk"))
+
+        rc = (FP / f"{HAL}.rc").read_text()
+        self.assertIn(f"service vendor.fingerprint-mondrian /vendor/bin/hw/{HAL}", rc)
+        self.assertRegex(rc, r"\n\s+user system\n")
+        self.assertIn("interface aidl android.hardware.biometrics.fingerprint.IFingerprint/default", rc)
+
+        xml = (FP / f"{HAL}.xml").read_text()
+        self.assertIn("<name>android.hardware.biometrics.fingerprint</name>", xml)
+        self.assertIn("<version>5</version>", xml)
+        self.assertIn("<fqname>IFingerprint/default</fqname>", xml)
+
+    def test_colleague_helper_is_gone(self):
+        self.assertFalse((ROOT / "fod").exists())
+        self.assertFalse((ROOT / "rootdir/etc/init/vendor.xiaomi-touch-fod.rc").exists())
+        self.assertNotIn("xiaomi-touch-fod", read("device.mk"))
+
+    def test_sensor_props(self):
+        src = (FP / "Fingerprint.cpp").read_text()
+        self.assertIn("FingerprintSensorType::UNDER_DISPLAY_OPTICAL", src)
+        self.assertIn("SensorStrength::STRONG", src)
+        self.assertIn("props.halControlsIllumination = true;", src)
+        self.assertIn("props.halHandlesDisplayTouches = false;", src)
+        self.assertIn("props.supportsDetectInteraction = true;", src)
+        self.assertIn("SensorLocationData::underDisplayLocation", src)
+        # The place of the sensor comes from the stock props; the defaults are their values.
+        prop = read("vendor.prop")
+        x, y = re.search(r"persist\.vendor\.sys\.fp\.fod\.location\.X_Y=(\d+),(\d+)", prop).groups()
+        w, h = re.search(r"persist\.vendor\.sys\.fp\.fod\.size\.width_height=(\d+),(\d+)", prop).groups()
+        self.assertIn('"persist.vendor.sys.fp.fod.location.X_Y"', src)
+        self.assertIn('"persist.vendor.sys.fp.fod.size.width_height"', src)
+        self.assertIn(f"kDefaultLeft = {x};", src)
+        self.assertIn(f"kDefaultTop = {y};", src)
+        self.assertEqual(w, h)
+        self.assertIn(f"kDefaultSize = {w};", src)
+
+    def test_daemon_extension_and_fod_engine_states(self):
+        daemon = (FP / "MfpDaemon.cpp").read_text()
+        self.assertIn('"vendor.xiaomi.hardware.fingerprintextension@1.0::IXiaomiFingerprint"', daemon)
+        self.assertIn("kExtCmdTransaction = 1;", daemon)
+        header = (FP / "MfpDaemon.h").read_text()
+        for name, value in (("kFingerprintState", 4), ("kEnrollStart", 1), ("kEnrollStop", 2),
+                            ("kAuthStart", 3), ("kAuthStop", 4)):
+            self.assertIn(f"constexpr int32_t {name} = {value};", header)
+        session = (FP / "Session.cpp").read_text()
+        # A detection authenticates as well: the detect state (7) of the FodEngine does not
+        # light the panel under the finger.
+        self.assertIn("op == Op::kEnroll ? ext::kEnrollStart : ext::kAuthStart", session)
+        self.assertIn("op == Op::kEnroll ? ext::kEnrollStop : ext::kAuthStop", session)
+        self.assertIn('StringPrintf("/data/vendor_de/%d/fpdata", userId)', session)
+
+    def test_touch_fod_mode(self):
+        src = (FP / "FodTouch.cpp").read_text()
         self.assertIn('"/dev/xiaomi-touch"', src)
         self.assertIn("_IO('T', 0)", src)
-        self.assertRegex(src, r"kTouchFodEnable = 10;")
-        self.assertRegex(src, r"\{kTouchId, kTouchFodEnable, 1\}")
+        self.assertIn("kTouchFodEnable = 10;", src)
+        # xiaomi_touch copies 1024 bytes from the argument.
+        self.assertIn("kIoctlBufferWords = 1024 / sizeof(int32_t);", src)
+        self.assertIn("{kTouchId, kTouchFodEnable, enabled ? 1 : 0}", src)
+        self.assertEqual(hex(ord("T") << 8), "0x5400")
 
-    def test_fod_helper_is_installed_and_started(self):
-        mk = (ROOT / "device.mk").read_text()
-        self.assertRegex(mk, r"PRODUCT_PACKAGES \+= \\\n\s+xiaomi-touch-fod\n")
-        self.assertIn("rootdir/etc/init/vendor.xiaomi-touch-fod.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/", mk)
-        rc = (ROOT / "rootdir/etc/init/vendor.xiaomi-touch-fod.rc").read_text()
-        self.assertIn("service vendor.xiaomi-touch-fod /vendor/bin/xiaomi-touch-fod", rc)
-        self.assertRegex(rc, r"on property:sys.boot_completed=1\n\s+start vendor.xiaomi-touch-fod")
+    def test_lockout(self):
+        src = (FP / "LockoutTracker.h").read_text()
+        self.assertIn("kFailuresForTimed = 5;", src)
+        self.assertIn("kFailuresForPermanent = 20;", src)
+        self.assertIn("kTimedMs = 30 * 1000;", src)
 
-    def test_touch_node_has_its_own_label(self):
-        # Generic "device" is neverallowed for domains; both users get the new type.
-        # Hand-written: the generator rewrites sepolicy/vendor/file_contexts.
-        fc = (ROOT / "sepolicy/source/file_contexts").read_text()
+
+class UdfpsSensorTest(unittest.TestCase):
+    def test_sub_hal_is_built_and_loaded_after_the_stock_ones(self):
+        bp = read("sensors/Android.bp")
+        self.assertIn('name: "sensors.mondrian.udfps"', bp)
+        self.assertIn('"android.hardware.sensors@2.X-multihal.header"', bp)
+        self.assertEqual(read("sensors/hals.conf").splitlines(),
+                         ["sensors.ssc.so", "sensors.touch.detect.so", "sensors.mondrian.udfps.so"])
+        mk = read("device.mk")
+        self.assertIn("    sensors.mondrian.udfps\n", mk)
+        self.assertIn("sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf", mk)
+        # The stock hals.conf is no longer extracted.
+        self.assertNotIn("vendor/etc/sensors/hals.conf", read("proprietary-files.txt"))
+
+    def test_sensor(self):
+        src = read("sensors/UdfpsSubHal.cpp")
+        self.assertIn('"/sys/class/touch/touch_dev/fod_press_status"', src)
+        self.assertIn("SensorFlagBits::WAKE_UP", src)
+        self.assertIn("SensorFlagBits::ONE_SHOT_MODE", src)
+        self.assertIn("info.minDelay = -1;", src)
+        self.assertIn("*version = SUB_HAL_2_1_VERSION;", src)
+        self.assertIn("POLLPRI", src)
+
+
+class FingerprintSepolicyTest(unittest.TestCase):
+    def test_contexts(self):
+        fc = read("sepolicy/source/file_contexts")
         self.assertRegex(fc, r"(?m)^/dev/xiaomi-touch\s+u:object_r:vendor_xiaomi_touch_device:s0$")
-        te = (ROOT / "sepolicy/vendor/xiaomi_touch_fod.te").read_text()
-        for domain in ("vendor_xiaomi_touch_fod", "touchreport"):
-            self.assertIn(f"allow {domain} vendor_xiaomi_touch_device:chr_file rw_file_perms;", te)
-        self.assertIn("init_daemon_domain(vendor_xiaomi_touch_fod)", te)
-        self.assertIn("BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/source",
-                      (ROOT / "BoardConfig.mk").read_text())
+        self.assertIn(r"/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.mondrian "
+                      "u:object_r:hal_fingerprint_mondrian_exec:s0", fc)
+        self.assertNotIn("xiaomi-touch-fod", fc)
+        genfs = read("sepolicy/source/genfs_contexts")
+        self.assertIn("genfscon sysfs /devices/virtual/touch/touch_dev/fod_press_status "
+                      "u:object_r:vendor_sysfs_touch_fod:s0", genfs)
+        self.assertIn("BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/source", read("BoardConfig.mk"))
+
+    def test_rules(self):
+        hal = read("sepolicy/vendor/hal_fingerprint_mondrian.te")
+        self.assertIn("hal_server_domain(hal_fingerprint_mondrian, hal_fingerprint)", hal)
+        self.assertIn("init_daemon_domain(hal_fingerprint_mondrian)", hal)
+        self.assertIn("allow hal_fingerprint_mondrian vendor_hal_fingerprint_hwservice_xiaomi:hwservice_manager find;", hal)
+        self.assertIn("binder_call(hal_fingerprint_mondrian, vendor_mfp-daemon)", hal)
+        self.assertIn("binder_call(vendor_mfp-daemon, hal_fingerprint_mondrian)", hal)
+        self.assertIn("allowxperm hal_fingerprint_mondrian vendor_xiaomi_touch_device:chr_file ioctl 0x5400;", hal)
+        touch = read("sepolicy/vendor/xiaomi_touch.te")
+        self.assertIn("allow touchreport vendor_xiaomi_touch_device:chr_file rw_file_perms;", touch)
+        for domain in ("vendor_mfp-daemon", "hal_sensors_default"):
+            self.assertIn(f"allow {domain} vendor_sysfs_touch_fod:file r_file_perms;", touch)
+        self.assertFalse((ROOT / "sepolicy/vendor/xiaomi_touch_fod.te").exists())
 
 
 if __name__ == "__main__":

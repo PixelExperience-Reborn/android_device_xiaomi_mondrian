@@ -1,0 +1,47 @@
+//
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// The AIDL fingerprint HAL of mondrian over the stock Goodix daemon (mfp-daemon): Android 17
+// takes only AIDL fingerprint HALs, the daemon serves fingerprint HIDL 2.1 and the Xiaomi
+// extension the FodEngine of the daemon listens to.
+cc_binary {
+    name: "android.hardware.biometrics.fingerprint-service.mondrian",
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.biometrics.fingerprint-service.mondrian.rc"],
+    vintf_fragments: ["android.hardware.biometrics.fingerprint-service.mondrian.xml"],
+    srcs: [
+        "AuthToken.cpp",
+        "Fingerprint.cpp",
+        "FodTouch.cpp",
+        "LockoutTracker.cpp",
+        "MfpDaemon.cpp",
+        "Session.cpp",
+        "service.cpp",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+    ],
+    header_libs: [
+        // hardware/hw_auth_token.h
+        "libhardware_headers",
+    ],
+    static_libs: [
+        "android.hardware.biometrics.common.thread",
+    ],
+    shared_libs: [
+        "android.hardware.biometrics.common-V4-ndk",
+        "android.hardware.biometrics.fingerprint-V5-ndk",
+        "android.hardware.biometrics.fingerprint@2.1",
+        "android.hardware.keymaster-V4-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+}

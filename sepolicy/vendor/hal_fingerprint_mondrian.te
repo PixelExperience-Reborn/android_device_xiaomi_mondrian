@@ -1,0 +1,18 @@
+# Hand-written (not generated): the AIDL fingerprint HAL of this tree (fingerprint/), a client
+# of the stock mfp-daemon. hal_fingerprint gives it the fingerprint directories of the users
+# (fingerprint_vendor_data_file), where it keeps its lockout state.
+type hal_fingerprint_mondrian, domain;
+hal_server_domain(hal_fingerprint_mondrian, hal_fingerprint)
+
+type hal_fingerprint_mondrian_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(hal_fingerprint_mondrian)
+
+# mfp-daemon: fingerprint HIDL 2.1 and the Xiaomi extension (extCmd); the daemon calls back.
+allow hal_fingerprint_mondrian hal_fingerprint_hwservice:hwservice_manager find;
+allow hal_fingerprint_mondrian vendor_hal_fingerprint_hwservice_xiaomi:hwservice_manager find;
+binder_call(hal_fingerprint_mondrian, vendor_mfp-daemon)
+binder_call(vendor_mfp-daemon, hal_fingerprint_mondrian)
+
+# The fingerprint-on-display mode of the touch driver: SET_CUR_VALUE of xiaomi_touch only.
+allow hal_fingerprint_mondrian vendor_xiaomi_touch_device:chr_file rw_file_perms;
+allowxperm hal_fingerprint_mondrian vendor_xiaomi_touch_device:chr_file ioctl 0x5400;

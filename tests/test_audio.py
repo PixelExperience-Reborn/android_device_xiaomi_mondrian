@@ -33,8 +33,9 @@ AOSP_FILES = {
     "libbundlewrapper.so": "libbundlewrapper", "libreverbwrapper.so": "libreverbwrapper",
     "libvisualizer.so": "libvisualizer", "libdownmix.so": "libdownmix", "libldnhncr.so": "libldnhncr",
     "libdynproc.so": "libdynproc", "libeffectproxy.so": "libeffectproxy",
-    "/vendor/etc/r_submix_audio_policy_configuration.xml": "r_submix_audio_policy_configuration.xml",
-    "/vendor/etc/default_volume_tables.xml": "default_volume_tables.xml",
+    # sm8450-common installs the AOSP policy files as vendor modules (aosp_*).
+    "/vendor/etc/r_submix_audio_policy_configuration.xml": "aosp_r_submix_audio_policy_configuration.xml",
+    "/vendor/etc/default_volume_tables.xml": "aosp_default_volume_tables.xml",
 }
 
 

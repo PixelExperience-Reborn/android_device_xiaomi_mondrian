@@ -2,6 +2,9 @@
 type batterysecret_exec, exec_type, vendor_file_type, file_type;
 type batterysecret, domain;
 init_daemon_domain(batterysecret)
+type mi_thermald_exec, exec_type, vendor_file_type, file_type;
+type mi_thermald, domain;
+init_daemon_domain(mi_thermald)
 type touchreport_exec, exec_type, vendor_file_type, file_type;
 type touchreport, domain;
 init_daemon_domain(touchreport)

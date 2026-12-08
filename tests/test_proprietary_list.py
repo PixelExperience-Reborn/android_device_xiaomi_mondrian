@@ -14,7 +14,10 @@ LINE = re.compile(r"^((?:vendor|odm)/[A-Za-z0-9_@+.,/-]+)(?:;[A-Z_]+(?:=[A-Za-z0
 
 FORBIDDEN = [
     r"libmialgoengine\.so$", r"/com\.xiaomi\.plugin\.", r"campostproc", r"/camera\.xiaomi\.so$",
-    r"/bin/hw/vendor\.xiaomi\.", r"soter", r"mlipay", r"dolby", r"wfd", r"perf-hal",
+    r"/bin/hw/vendor\.xiaomi\.", r"soter", r"mlipay", r"wfd", r"perf-hal",
+    # No Dolby component; the mi_thermald configuration of its video scene
+    # (thermal-map.conf, scene 7) is thermal data only.
+    r"^(?!vendor/etc/thermal-dolbyvision\.conf$).*dolby",
     r"^vendor/etc/vintf/", r"/init\.(qcom|target)\.rc$", r"/rfsa/adsp/libVpp", r"tracker_6dof",
     r"_(8250|8350)\.so$",
     # IR is our own AIDL HAL over the kernel's /dev/ir_spi (CONFIG_IR_SPI); no IR blob.

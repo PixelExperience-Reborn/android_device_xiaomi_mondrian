@@ -940,10 +940,52 @@ vendor/firmware/goodix_normalize_1.csv|74f2e0cb55ee55d3f717c3929f3cb0ffb569269d1
 vendor/bin/batterysecret|7a450cdd5c1b65f584f470bb31d4c7a3b4c9cfd6b8cab4473dda6a06e084a1e0
 vendor/etc/init/hw/init.batterysecret.rc|925fcfbf7479dea9a9f9a1940679a8a4c568a2fe2a6b107755d47698711c8ac5
 
+# === Xiaomi thermal daemon (mi_thermald) ===
+# No source exists. init.target.rc of sm8450-common imports its rc, as stock.
+# It reads the temperatures, applies the limits of the scene system writes to
+# thermal_message/sconfig (thermal-map.conf: 0 is thermal-normal.conf) through
+# the stock mi_thermal_interface module, and lifts them while the perf HAL
+# boosts (thermal_message/boost). The configurations are read as shipped.
+vendor/bin/mi_thermald|4b7043146a5ecb7afb1dc7ee855450fed4da1e65dfa329fee060a77907310c4b
+vendor/etc/init/hw/init.mi_thermald.rc|68c94bfebde4a1ab4d7bc14353a7211e0702fd3caba68922d39d7157bdb8950c
+vendor/etc/thermal-4k.conf|87e446dd2689097238bb65ad6c2d0cfd7a47c5b9e9d5d08ba0188680cdc1775a
+vendor/etc/thermal-8k.conf|3ededfecb4da2713857d67549ba7aa70af874397b1842f9c949c03a0ab74d854
+vendor/etc/thermal-arvr.conf|5f91b00d9e67becaeda437352144e0e78f963bce2872769004e19a740ad49f98
+vendor/etc/thermal-camera.conf|525ed11dc3776205a84b39c015f0efd9858b9d6e258bb476646dd40f30591860
+vendor/etc/thermal-cclassvideo.conf|2390855851b6608aec214e98d1232ea5f611f8e35b44f07f07eefebbaea8ff34
+vendor/etc/thermal-cgame.conf|228fc46c6ca1f13e5550e09a66fb1c55f6956c547208028bf657b036c0025e3e
+vendor/etc/thermal-chg-only.conf|204fdd2d0cd03a88702af1d6e2004228ab0909d1aaa9dfead388995cc7fcda75
+vendor/etc/thermal-class0.conf|0cd666120b7ec1fe1abba1290dea6a2026686364260a4fe7c79b8aa65b421270
+vendor/etc/thermal-cmgame.conf|255eb40c86c0079da08a5232c46da345737bdc1c8db17861a456b4ce16535528
+vendor/etc/thermal-cyuanshen.conf|71732a77735810da728b059864245a8edcc7d2c4c8591974cdbc7f137c979936
+vendor/etc/thermal-dolbyvision.conf|26968b67d2f27788c8fcab7828a3cfd37cb5500719e5dfc0a62aa25881697ab8
+vendor/etc/thermal-hp-mgame.conf|5c9263613f20cad60a546f86686bf57c69b9418984b0f76789b70a2cced22d1e
+vendor/etc/thermal-hp-normal.conf|50fa92a1569e57f11fd96ffc6f5c72f7e263df860ff4d14ec95d54a548fa6f3b
+vendor/etc/thermal-huanji.conf|9f4bd01dbc11e70fdd3fe4fca1c3461c55f20218ba479d566fb3c35797d85c1d
+vendor/etc/thermal-l18a-map.conf|27e90f513b71cec73091f2bd317c4810ec23021dfd0baddbbdb5b588bdbdf238
+vendor/etc/thermal-map-india.conf|b76f2e1efc325ceac0717517d7b82e953b69ca44286c4fabcc60137304732c37
+vendor/etc/thermal-map.conf|50e9f3f17f23b0b50db8c4012451ad157d7b97e7bfebb70d88b9033140b79f18
+vendor/etc/thermal-mgame.conf|f9e79023ba914bc27637fa0cc5171e544e5be95b9c089d36a0eba8c50aaef6cd
+vendor/etc/thermal-navigation.conf|eccde663afae6c0e8a149ba03141a146fb0ad25176abdd88561ff7e37aa91a4c
+vendor/etc/thermal-nolimits.conf|e6082e29c6b10183f5d9c9e1a202943bd9fc7dd688e946c73d796daebdbee730
+vendor/etc/thermal-normal.conf|53f2c12294cb5a36fa26d8dc46aa743ec30d7a3584e73f79394b7d4efa417860
+vendor/etc/thermal-per-cclassvideo.conf|1f290eee26cd2ff019d0c6355cc5b4cf7c71449542920ac4244f232f8808e3e3
+vendor/etc/thermal-per-cgame.conf|3dd36c4bcccb39927f498da359f0746d4d8211b381600f9661d8fedddbca6607
+vendor/etc/thermal-per-class0.conf|146de6f1895f71b49f138ffb2ad74efd875b9e73a2673fba946115e3135d36b3
+vendor/etc/thermal-per-navigation.conf|6f1564e97a6dcaf2ff949ebb86b201cfb14707e65d8f6e1d19a925a9726ac282
+vendor/etc/thermal-per-normal.conf|08fc55f42eaf73e29ba12aa58fd108f568f846a0d292ace67e64798ee33f53c3
+vendor/etc/thermal-per-video.conf|1314c01383e95af81640a71b3822eb1a4ed42a97f0ce2f88434994f8cd07bab8
+vendor/etc/thermal-phone.conf|26ed2f352ed3dd4d47ef18f6fed34601fe170cf5012ff969abb7282ac388ad15
+vendor/etc/thermal-region-map.conf|3248d577d14ac742823861eaafc9581fb2408272049da2d5da3e2521ad5c1a39
+vendor/etc/thermal-tgame.conf|e32cf5d793f6b4fa63a71ad7e335f1daf5e233be8736c68a677f8e0510f11f90
+vendor/etc/thermal-video.conf|42df9cc5ad6f45bf22c66a675bbd9b9a769863c0e9a604e46ccfa9ff85735fe9
+vendor/etc/thermal-videochat.conf|55124707232c4d567effce868a3a3ad89d12f7019d08cf2869632e4433bd3e1e
+vendor/etc/thermal-yuanshen.conf|d418d0dbce5cf450148105162d8f503c24030cc1266d2d4b7ce6b0cfaa642241
+vendor/etc/thermald-devices.conf|d1b129f1ef37ac4efc584ee14cdff1e56c14a17e1cf70fbf04523407ad63df92
+
 # === Thermal engine configuration ===
 # Data for thermal-engine.
 vendor/etc/thermal-engine.conf|c32b39af7a19759a7db7f8b2d92d069a0534848aa7a195ca2cec24aa6c317cb3
-vendor/etc/thermald-devices.conf|d1b129f1ef37ac4efc584ee14cdff1e56c14a17e1cf70fbf04523407ad63df92
 
 # === NFC configuration ===
 # The NXP NFC HAL comes from source (hardware/nxp/nfc); it loads the firmware of

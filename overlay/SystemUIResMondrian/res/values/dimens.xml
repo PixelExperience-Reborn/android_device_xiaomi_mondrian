@@ -11,4 +11,16 @@
          thousands of pixels wide, a piece of its white strokes covering the sensor on
          the lock screen and nothing of it on the always-on display. -->
     <item name="pixel_pitch" format="float" type="dimen">48.27</item>
+
+    <!-- Indications at the bottom of the lock screen and of the always-on display (charging,
+         biometric and trust messages), under the fingerprint sensor: its bottom edge is 194 px
+         (55 dp) above the bottom of the 3200 px panel (vendor.prop, 2758 + 248), the top of
+         the gesture handle 18 dp. A smaller text (12sp) in a 32 dp row 20 dp above
+         the bottom keeps one or two lines of the lock screen between the two, and the
+         always-on display line, which moves 15 dp up and down against burn-in, on the screen
+         and under the sensor. With the default 32 dp margin and 48 dp row the line was centred
+         on the bottom edge of the sensor. -->
+    <dimen name="keyguard_indication_area_text_size">12sp</dimen>
+    <dimen name="keyguard_indication_margin_bottom">20dp</dimen>
+    <dimen name="keyguard_indication_text_min_height">32dp</dimen>
 </resources>

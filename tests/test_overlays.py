@@ -100,6 +100,35 @@ class MondrianOverlayTest(unittest.TestCase):
         self.assertEqual(value(config, "config_screen_off_udfps_enabled"), "true")
         self.assertEqual(value(config, "config_screen_off_udfps_default_on"), "true")
 
+    def test_keyguard_indications_below_the_sensor(self):
+        # The lock screen and always-on display indications fit between the fingerprint sensor
+        # (vendor.prop) and the bottom of the 3200 px panel at 560 dpi. Heights in dp, measured
+        # from the bottom of the screen; a line takes 1.4 times the text size.
+        dp = 560 / 160
+        prop = (ROOT / "vendor.prop").read_text()
+        top = int(re.search(r"persist\.vendor\.sys\.fp\.fod\.location\.X_Y=\d+,(\d+)", prop)[1])
+        size = int(re.search(r"persist\.vendor\.sys\.fp\.fod\.size\.width_height=\d+,(\d+)", prop)[1])
+        sensor = (3200 - (top + size)) / dp
+        handle = 18  # top of the gesture handle
+        burn_in = 15  # default_burn_in_prevention_offset of SystemUI, up and down on the AOD
+
+        dimens = ROOT / "overlay/SystemUIResMondrian/res/values/dimens.xml"
+        text = float(value(dimens, "keyguard_indication_area_text_size").removesuffix("sp"))
+        margin = float(value(dimens, "keyguard_indication_margin_bottom").removesuffix("dp"))
+        row = float(value(dimens, "keyguard_indication_text_min_height").removesuffix("dp"))
+        line = 1.4 * text
+
+        # Lock screen: the bottom row (at least its minimum height, growing upwards), one or
+        # two lines centred in it, no burn-in.
+        for lines in (1, 2):
+            height = max(row, lines * line)
+            centre = margin + height / 2
+            self.assertGreaterEqual(centre - lines * line / 2, handle, lines)
+            self.assertLessEqual(centre + lines * line / 2, sensor, lines)
+        # Always-on display: the top row, one line, moved against burn-in.
+        self.assertGreaterEqual(margin - burn_in, 0)
+        self.assertLessEqual(margin + line + burn_in, sensor)
+
     def test_power_profiles_differ_only_in_battery(self):
         cn = (FRAMEWORKS / "xml/power_profile.xml").read_text()
         gl = (ROOT / "overlay/FrameworksResMondrianGlobal/res/xml/power_profile.xml").read_text()

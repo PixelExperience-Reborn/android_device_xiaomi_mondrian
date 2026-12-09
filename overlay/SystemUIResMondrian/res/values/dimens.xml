@@ -3,4 +3,12 @@
 <resources>
     <!-- Keep status bar icons clear of the 120px corners (1440x3200). -->
     <dimen name="rounded_corner_content_padding">49px</dimen>
+
+    <!-- Pixel pitch of the panel in microns: 69.5 x 154.5 mm for 1440 x 3200 pixels
+         (qcom,mdss-pan-physical-*-dimension of the panel), about 526 ppi. SystemUI
+         sizes the fingerprint icon from it (udfps_icon_size, 6 mm: 124 of the 248
+         pixels of the sensor). Unset (-1), the icon got a negative size and was drawn
+         thousands of pixels wide, a piece of its white strokes covering the sensor on
+         the lock screen and nothing of it on the always-on display. -->
+    <item name="pixel_pitch" format="float" type="dimen">48.27</item>
 </resources>

@@ -155,3 +155,39 @@ class FingerprintSepolicyTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FingerprintIconTest(unittest.TestCase):
+    # The panel of mondrian: 1440 x 3200 pixels, 69.5 x 154.5 mm (the physical
+    # dimensions of the panel in its device tree)
+    PANEL_PX = (1440, 3200)
+    PANEL_UM = (69500, 154500)
+    SENSOR_PX = 248  # persist.vendor.sys.fp.fod.size.width_height
+    ICON_UM = 6000  # udfps_icon_size of SystemUI
+
+    def test_pixel_pitch_sizes_the_icon_inside_the_sensor(self):
+        dimens = read("overlay/SystemUIResMondrian/res/values/dimens.xml")
+        m = re.search(r'<item name="pixel_pitch" format="float" type="dimen">([\d.]+)</item>', dimens)
+        self.assertIsNotNone(m, "without pixel_pitch SystemUI draws the icon thousands of pixels wide")
+        pitch = float(m.group(1))
+        for px, um in zip(self.PANEL_PX, self.PANEL_UM):
+            self.assertAlmostEqual(pitch, um / px, delta=0.05)
+        icon = int(self.ICON_UM / pitch)
+        # As UdfpsOverlayInteractor: the padding around the icon in the sensor
+        padding = (self.SENSOR_PX - icon) // 2
+        self.assertGreater(icon, 0)
+        self.assertGreater(padding, 0)
+        self.assertEqual((icon, padding), (124, 62))
+
+    def test_sensor_ring_with_the_screen_off_unlock(self):
+        # The ring shows with the screen off only where the sensor unlocks from there: the
+        # long-press sensor of the sub-HAL and screen-off unlock on by default
+        sysui = read("overlay/SystemUIResMondrian/res/values/config.xml")
+        self.assertIn('<bool name="config_udfpsSensorRing">true</bool>', sysui)
+        fw = read("overlay/FrameworksResMondrian/res/values/config.xml")
+        self.assertIn('<bool name="config_screen_off_udfps_enabled">true</bool>', fw)
+        self.assertIn('<bool name="config_screen_off_udfps_default_on">true</bool>', fw)
+        self.assertIn(
+            '<string name="config_dozeUdfpsLongPressSensorType" translatable="false">'
+            "org.pixelexperience.sensor.udfps</string>", fw)
+

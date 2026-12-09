@@ -16,4 +16,9 @@
     <string name="quick_settings_tiles_default_split" translatable="false">
         wifi,bt,cell,cast,dnd,wallet,airplane,rotation,flashlight,battery,alarm,controls,screenrecord
     </string>
+
+    <!-- A faint ring around the fingerprint sensor under the display while the device is
+         locked, as on HyperOS: on the lock screen, the always-on display and with the screen
+         off, which the sensor unlocks (config_screen_off_udfps_enabled of the framework). -->
+    <bool name="config_udfpsSensorRing">true</bool>
 </resources>

@@ -285,4 +285,36 @@
     <string name="config_dozeUdfpsLongPressSensorType" translatable="false">org.pixelexperience.sensor.udfps</string>
     <bool name="config_screen_off_udfps_enabled">true</bool>
     <bool name="config_screen_off_udfps_default_on">true</bool>
+    <!-- Color modes, as the panel calibration of the stock firmware defines them (QDCM data
+         qdcm_calib_data_xiaomi_42_02_0a_cmd_mode_dsc_dsi_panel.json): Natural and Boosted are
+         color managed (sRGB, DCI-P3 for wide-gamut content; Boosted 10% more saturated), 256 is
+         its hal_native mode, the full gamut of the panel without mapping ("Saturated" in
+         Settings). With nothing chosen the display starts in Boosted, as HyperOS does. -->
+    <integer-array name="config_availableColorModes">
+        <item>0</item>
+        <item>1</item>
+        <item>256</item>
+    </integer-array>
+    <!-- In its own gamut the user's white balance works on the primaries of the panel. -->
+    <integer-array name="config_displayCalibrationNativeColorModes">
+        <item>2</item>
+        <item>256</item>
+    </integer-array>
+    <!-- Primaries of the panel in CIE 1931 XYZ, white at D65 with Y = 1, from the chromaticities
+         of the hal_native mode of the QDCM data: red 0.674/0.322, green 0.268/0.690, blue
+         0.150/0.060. -->
+    <string-array name="config_displayWhiteBalanceDisplayPrimaries">
+        <!-- Red X -->   <item>0.484483</item>
+        <!-- Red Y -->   <item>0.231459</item>
+        <!-- Red Z -->   <item>0.002875</item>
+        <!-- Green X --> <item>0.267702</item>
+        <!-- Green Y --> <item>0.689232</item>
+        <!-- Green Z --> <item>0.041953</item>
+        <!-- Blue X -->  <item>0.198271</item>
+        <!-- Blue Y -->  <item>0.079309</item>
+        <!-- Blue Z -->  <item>1.044229</item>
+        <!-- White X --> <item>0.950456</item>
+        <!-- White Y --> <item>1.000000</item>
+        <!-- White Z --> <item>1.089058</item>
+    </string-array>
 </resources>

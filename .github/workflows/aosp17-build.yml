@@ -1,8 +1,10 @@
 name: PixelExperience-Reborn build (mondrian, ServerHive)
-# Title of each run in the Actions list: device, stage, variant and release.
+# Title of each run in the Actions list: device, stage, variant, Android
+# release and the release of PixelExperience Reborn.
 run-name: >-
   PixelExperience-Reborn · mondrian · ${{ inputs.stage || 'graph' }} ·
-  ${{ inputs.variant || 'userdebug' }} · ${{ inputs.release || 'cp2a' }}
+  ${{ inputs.variant || 'userdebug' }} · ${{ inputs.release || 'cp2a' }} ·
+  ${{ inputs.version && format('v{0}', inputs.version) || 'default release' }}
 
 # GitHub disabled Actions for the manifest fork, so the real build runs
 # from this repository. The build itself is unchanged: it syncs the
@@ -26,6 +28,10 @@ on:
         type: choice
         default: userdebug
         options: [userdebug, eng, user]
+      version:
+        description: 'Release of PixelExperience Reborn, as 1.0, 1.1 or 1.0.1: shown on the Android version screen (empty: the default of vendor/aosp, 1.0)'
+        type: string
+        default: '1.0'
 
 concurrency:
   group: aosp17-mondrian-build
@@ -75,6 +81,8 @@ jobs:
           STAGE: ${{ inputs.stage || 'graph' }}
           RELEASE: ${{ inputs.release || 'cp2a' }}
           VARIANT: ${{ inputs.variant || 'userdebug' }}
+          # Checked by the build script: digits and dots only, as 1.0.
+          PE_RELEASE: ${{ inputs.version || '' }}
           DO_SYNC: 'true'
         run: bash "$RUNNER_TEMP/manifest/tools/aosp17_mondrian_build.sh"
       - name: Save build logs

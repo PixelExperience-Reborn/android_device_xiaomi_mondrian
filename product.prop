@@ -1,10 +1,19 @@
-# PixelExperience: names on the Android version screen that the system cannot
-# read from the hardware (packages/apps/Settings, PeFirmwareHeader). Memory,
-# storage, display resolution and refresh rate, battery capacity and camera
-# resolution are read at runtime.
+# PixelExperience: specs on the Android version screen that the system cannot
+# read from the hardware (packages/apps/Settings, PeFirmwareHeader), the same on
+# POCO F5 Pro and Redmi K60: display diagonal in inches, megapixels of the rear
+# cameras and of the front one (the sensor modules of the stock vendor: OmniVision
+# OV64B40 main, OV08D10 ultra wide, OV02B10 macro, OV16A1Q front), highest wired
+# charging power in watts. Memory, storage, display resolution and refresh rate
+# and the battery capacity of each model (the power_profile.xml overlays) are read
+# at runtime. The camera HAL gives the quad Bayer OV64B40 as 16 MP, its binned
+# output.
 org.pixelexperience.device.alt_name=Redmi K60
 org.pixelexperience.device.soc=Snapdragon 8+ Gen 1
 org.pixelexperience.device.display=AMOLED
+org.pixelexperience.device.display.size=6.67
+org.pixelexperience.device.camera.rear=64,8,2
+org.pixelexperience.device.camera.front=16
+org.pixelexperience.device.charging=67
 
 # SurfaceFlinger: keep composing while the previous present fence is pending, as the
 # stock OS3.0.8.0 product/etc/build.prop does on this command mode panel (frameworks/native

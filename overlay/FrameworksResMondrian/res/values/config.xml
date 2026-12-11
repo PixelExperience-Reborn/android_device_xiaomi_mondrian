@@ -267,6 +267,10 @@
     <!-- 120 Hz panel: no fixed default rate, peak 120 Hz (the Smooth display setting). -->
     <integer name="config_defaultRefreshRate">0</integer>
     <integer name="config_defaultPeakRefreshRate">120</integer>
+    <!-- Always-on display and doze pulses at 60 Hz at most, whatever rate the user chose. The
+         panel has 60, 90 and 120 Hz modes and no lower one; in doze its kernel commands put it
+         in its own idle mode (DCS 0x39). The UDFPS refresh rate request stays above this cap. -->
+    <integer name="config_maxRefreshRateInDoze">60</integer>
     <!-- OLED panel: shift the always-on display. -->
     <bool name="config_enableBurnInProtection">true</bool>
     <!-- Two physical SIM slots. -->

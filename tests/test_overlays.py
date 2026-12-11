@@ -86,6 +86,8 @@ class MondrianOverlayTest(unittest.TestCase):
         portrait = int(value(dimens, "status_bar_height_portrait").removesuffix("px"))
         self.assertGreaterEqual(portrait, height, "the status bar must cover the camera cutout")
         self.assertEqual(value(config, "config_defaultPeakRefreshRate"), "120")
+        # The always-on display runs at 60 Hz at most (DisplayModeDirector doze vote).
+        self.assertEqual(value(config, "config_maxRefreshRateInDoze"), "60")
 
     def test_udfps_sensor(self):
         # The AIDL fingerprint HAL reports the sensor; the HIDL-only sensor props must not be

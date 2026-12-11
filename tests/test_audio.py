@@ -118,6 +118,25 @@ class AudioConfigTest(unittest.TestCase):
                     self.assertIn(target.lstrip("/"), self.listed)
         self.assertNotIn("bluetooth_qti", text)
 
+    def test_bluetooth_audio(self):
+        # A2DP is offloaded through the primary module (stock PAL); hearing
+        # aids go to the "bluetooth" module, audio.bluetooth.default with the
+        # AIDL Bluetooth Audio provider of sm8450-common.
+        root = ET.fromstring((SKU / "audio_policy_configuration.xml").read_bytes())
+        modules = {m.get("name"): m for m in root.iter("module")}
+        self.assertIn("bluetooth", modules)
+
+        def device_types(module):
+            return {d.get("type") for d in module.iter("devicePort")}
+
+        self.assertEqual(device_types(modules["bluetooth"]), {"AUDIO_DEVICE_OUT_HEARING_AID"})
+        self.assertTrue({"AUDIO_DEVICE_OUT_BLUETOOTH_A2DP", "AUDIO_DEVICE_OUT_BLUETOOTH_SCO"}
+                        <= device_types(modules["primary"]))
+        sinks = {r.get("sink") for r in modules["bluetooth"].iter("route")}
+        self.assertEqual(sinks, {"BT Hearing Aid Out"})
+        for module in ("audio.bluetooth.default", "android.hardware.bluetooth.audio-impl"):
+            self.assertRegex(self.common, rf"(?m)^\s+{re.escape(module)}:64( \\)?$", module)
+
     def test_only_the_cape_sku(self):
         skus = {m[1] for p in self.listed for m in [re.match(r"vendor/etc/audio/(sku_[^/]+)/", p)] if m}
         self.assertEqual(skus, {"sku_cape"})

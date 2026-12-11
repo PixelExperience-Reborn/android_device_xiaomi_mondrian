@@ -405,6 +405,26 @@
             </routes>
         </module>
 
+        <!-- Bluetooth Audio HAL (audio.bluetooth.default with the AIDL Bluetooth
+             Audio provider): hearing aids, as the Qualcomm Bluetooth audio
+             module of the stock policy. A2DP is offloaded by the primary module. -->
+        <module name="bluetooth" halVersion="2.0">
+            <mixPorts>
+                <mixPort name="hearing aid output" role="source">
+                    <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+                             samplingRates="24000 16000"
+                             channelMasks="AUDIO_CHANNEL_OUT_STEREO"/>
+                </mixPort>
+            </mixPorts>
+            <devicePorts>
+                <devicePort tagName="BT Hearing Aid Out" type="AUDIO_DEVICE_OUT_HEARING_AID" role="sink"/>
+            </devicePorts>
+            <routes>
+                <route type="mix" sink="BT Hearing Aid Out"
+                       sources="hearing aid output"/>
+            </routes>
+        </module>
+
         <!-- Remote Submix Audio HAL -->
         <xi:include href="/vendor/etc/r_submix_audio_policy_configuration.xml"/>
 

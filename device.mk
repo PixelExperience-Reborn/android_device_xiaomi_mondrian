@@ -27,7 +27,8 @@ PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/init/init.mondrian.memory.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.mondrian.memory.rc
 
 # Audio configuration of sku_cape (rootdir/etc/audio): the stock one without
-# the MiSound effect and without the Qualcomm Bluetooth audio HAL.
+# the MiSound effect; its Bluetooth module (hearing aids) is the AOSP one of
+# sm8450-common instead of the Qualcomm Bluetooth audio HAL.
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/audio/sku_cape/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_cape/audio_effects.xml \
     device/xiaomi/mondrian/rootdir/etc/audio/sku_cape/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_cape/audio_policy_configuration.xml

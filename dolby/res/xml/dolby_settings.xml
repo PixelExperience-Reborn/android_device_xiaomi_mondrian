@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/dolby_title">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="dolby_enable"
+        android:title="@string/dolby_enable_title"
+        android:persistent="false" />
+
+    <Preference
+        android:key="dolby_unavailable"
+        android:summary="@string/dolby_unavailable"
+        android:selectable="false"
+        android:persistent="false"
+        app:isPreferenceVisible="false" />
+
+    <PreferenceCategory
+        android:key="dolby_profiles"
+        android:title="@string/dolby_profile_category">
+
+        <com.android.settingslib.widget.SelectorWithWidgetPreference
+            android:key="dolby_profile_0"
+            android:title="@string/dolby_profile_dynamic"
+            android:summary="@string/dolby_profile_dynamic_summary"
+            android:persistent="false" />
+
+        <com.android.settingslib.widget.SelectorWithWidgetPreference
+            android:key="dolby_profile_1"
+            android:title="@string/dolby_profile_movie"
+            android:summary="@string/dolby_profile_movie_summary"
+            android:persistent="false" />
+
+        <com.android.settingslib.widget.SelectorWithWidgetPreference
+            android:key="dolby_profile_2"
+            android:title="@string/dolby_profile_music"
+            android:summary="@string/dolby_profile_music_summary"
+            android:persistent="false" />
+
+        <com.android.settingslib.widget.SelectorWithWidgetPreference
+            android:key="dolby_profile_8"
+            android:title="@string/dolby_profile_voice"
+            android:summary="@string/dolby_profile_voice_summary"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="dolby_sound"
+        android:title="@string/dolby_sound_category">
+
+        <Preference
+            android:key="dolby_equalizer"
+            android:title="@string/dolby_equalizer_title"
+            android:persistent="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

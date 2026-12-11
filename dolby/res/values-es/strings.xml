@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="dolby_enable_title">Usar Dolby Atmos</string>
+    <string name="dolby_unavailable">El procesamiento de audio Dolby no está disponible ahora</string>
+    <string name="dolby_off">Desactivado</string>
+    <string name="dolby_on_profile">Activado · <xliff:g id="profile" example="Música">%1$s</xliff:g></string>
+
+    <string name="dolby_profile_category">Modo de sonido</string>
+    <string name="dolby_profile_dynamic">Dinámico</string>
+    <string name="dolby_profile_dynamic_summary">Se adapta a lo que se reproduce</string>
+    <string name="dolby_profile_movie">Vídeo</string>
+    <string name="dolby_profile_movie_summary">Sonido envolvente y diálogos claros para películas y series</string>
+    <string name="dolby_profile_music">Música</string>
+    <string name="dolby_profile_music_summary">Sonido rico y equilibrado para la música</string>
+    <string name="dolby_profile_voice">Voz</string>
+    <string name="dolby_profile_voice_summary">Voz nítida para pódcasts y audiolibros</string>
+
+    <string name="dolby_sound_category">Ajuste del sonido</string>
+    <string name="dolby_equalizer_title">Ecualizador gráfico</string>
+    <string name="dolby_eq_presets_category">Ajustes predefinidos</string>
+    <string name="dolby_eq_footer">El ecualizador se aplica a todos los modos de sonido</string>
+
+    <string name="dolby_eq_preset_default">Estándar</string>
+    <string name="dolby_eq_preset_rock">Rock</string>
+    <string name="dolby_eq_preset_jazz">Jazz</string>
+    <string name="dolby_eq_preset_pop">Pop</string>
+    <string name="dolby_eq_preset_classical">Clásica</string>
+    <string name="dolby_eq_preset_hiphop">Hip hop</string>
+    <string name="dolby_eq_preset_blues">Blues</string>
+    <string name="dolby_eq_preset_electronic">Electrónica</string>
+    <string name="dolby_eq_preset_metal">Metal</string>
+    <string name="dolby_eq_preset_custom">Personalizado</string>
+
+    <string name="dolby_eq_khz_short"><xliff:g id="khz" example="1">%1$d</xliff:g>k</string>
+    <string name="dolby_eq_hz_unit">Hz</string>
+    <string name="dolby_eq_db_unit">dB</string>
+    <string name="dolby_eq_hz"><xliff:g id="hz" example="500">%1$d</xliff:g> Hz</string>
+    <string name="dolby_eq_khz"><xliff:g id="khz" example="2">%1$d</xliff:g> kHz</string>
+    <string name="dolby_eq_db"><xliff:g id="db" example="+1,5">%1$s</xliff:g> dB</string>
+</resources>

@@ -51,8 +51,11 @@ PRODUCT_PACKAGES += \
 # decoders (AC-3, E-AC-3, E-AC-3 JOC, AC-4) in the AOSP OMX service, which loads
 # their plugin when ro.vendor.audio.dolby.dax.support is set (frameworks/av), and
 # the Dolby Vision decoders of dolbycodec2, whose list Codec2 reads through
-# media_codecs_c2.xml.
+# media_codecs_c2.xml. The control is ours (dolby/): a persistent app that holds
+# the Dolby effect, Settings > Sound > Dolby Atmos and a quick settings tile that
+# is not in the default set.
 PRODUCT_PACKAGES += \
+    MondrianDolby \
     android.hardware.media.omx@1.0-service
 
 PRODUCT_COPY_FILES += \

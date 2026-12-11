@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.pixelexperience.dolby">
+
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- Persistent and direct boot aware: the process starts with the system,
+         before the first unlock, creates the Dolby effect and keeps it, as the
+         stock AudioFlinger does. Its state lives in device protected storage. -->
+    <application
+        android:name=".DolbyApplication"
+        android:label="@string/dolby_title"
+        android:icon="@drawable/ic_dolby"
+        android:persistent="true"
+        android:directBootAware="true"
+        android:defaultToDeviceProtectedStorage="true"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+
+        <!-- Settings > Sound, in the Audio group before Spatial audio (-107). -->
+        <activity
+            android:name=".DolbyActivity"
+            android:exported="true"
+            android:label="@string/dolby_title"
+            android:theme="@style/Theme.SubSettingsBase">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.sound" />
+            <meta-data
+                android:name="com.android.settings.group_key"
+                android:value="audio_category" />
+            <meta-data
+                android:name="com.android.settings.order"
+                android:value="-108" />
+            <meta-data
+                android:name="com.android.settings.title"
+                android:resource="@string/dolby_title" />
+            <meta-data
+                android:name="com.android.settings.summary_uri"
+                android:value="content://org.pixelexperience.dolby.summary/getDynamicSummary/dolby" />
+        </activity>
+
+        <activity
+            android:name=".EqualizerActivity"
+            android:exported="false"
+            android:label="@string/dolby_equalizer_title"
+            android:theme="@style/Theme.SubSettingsBase" />
+
+        <!-- Summary of the Settings entry (Settings calls getDynamicSummary). -->
+        <provider
+            android:name=".DolbySummaryProvider"
+            android:authorities="org.pixelexperience.dolby.summary"
+            android:exported="true" />
+
+        <!-- Available in the quick settings editor; not in the default tiles. -->
+        <service
+            android:name=".DolbyTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_dolby"
+            android:label="@string/dolby_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+    </application>
+</manifest>

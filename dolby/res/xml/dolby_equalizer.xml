@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/dolby_equalizer_title">
+
+    <org.pixelexperience.dolby.EqualizerPreference
+        android:key="dolby_eq_graph"
+        android:summary="@string/dolby_eq_footer" />
+
+    <!-- Filled in code, one entry per preset. -->
+    <PreferenceCategory
+        android:key="dolby_eq_presets"
+        android:title="@string/dolby_eq_presets_category" />
+</PreferenceScreen>

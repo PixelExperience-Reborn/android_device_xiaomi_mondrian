@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="dolby_enable_title">Использовать Dolby Atmos</string>
+    <string name="dolby_unavailable">Обработка звука Dolby сейчас недоступна</string>
+    <string name="dolby_off">Выкл.</string>
+    <string name="dolby_on_profile">Вкл. · <xliff:g id="profile" example="Музыка">%1$s</xliff:g></string>
+
+    <string name="dolby_profile_category">Режим звука</string>
+    <string name="dolby_profile_dynamic">Динамический</string>
+    <string name="dolby_profile_dynamic_summary">Подстраивается под то, что звучит</string>
+    <string name="dolby_profile_movie">Видео</string>
+    <string name="dolby_profile_movie_summary">Объёмный звук и чёткие диалоги для фильмов и сериалов</string>
+    <string name="dolby_profile_music">Музыка</string>
+    <string name="dolby_profile_music_summary">Насыщенный и сбалансированный звук для музыки</string>
+    <string name="dolby_profile_voice">Голос</string>
+    <string name="dolby_profile_voice_summary">Разборчивая речь для подкастов и аудиокниг</string>
+
+    <string name="dolby_sound_category">Настройка звука</string>
+    <string name="dolby_equalizer_title">Графический эквалайзер</string>
+    <string name="dolby_eq_presets_category">Пресеты</string>
+    <string name="dolby_eq_footer">Эквалайзер действует во всех режимах звука</string>
+
+    <string name="dolby_eq_preset_default">Стандартный</string>
+    <string name="dolby_eq_preset_rock">Рок</string>
+    <string name="dolby_eq_preset_jazz">Джаз</string>
+    <string name="dolby_eq_preset_pop">Поп</string>
+    <string name="dolby_eq_preset_classical">Классика</string>
+    <string name="dolby_eq_preset_hiphop">Хип-хоп</string>
+    <string name="dolby_eq_preset_blues">Блюз</string>
+    <string name="dolby_eq_preset_electronic">Электроника</string>
+    <string name="dolby_eq_preset_metal">Метал</string>
+    <string name="dolby_eq_preset_custom">Пользовательский</string>
+
+    <string name="dolby_eq_khz_short"><xliff:g id="khz" example="1">%1$d</xliff:g>к</string>
+    <string name="dolby_eq_hz_unit">Гц</string>
+    <string name="dolby_eq_db_unit">дБ</string>
+    <string name="dolby_eq_hz"><xliff:g id="hz" example="500">%1$d</xliff:g> Гц</string>
+    <string name="dolby_eq_khz"><xliff:g id="khz" example="2">%1$d</xliff:g> кГц</string>
+    <string name="dolby_eq_db"><xliff:g id="db" example="+1,5">%1$s</xliff:g> дБ</string>
+</resources>

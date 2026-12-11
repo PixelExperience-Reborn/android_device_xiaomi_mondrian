@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# Components and preferences of the app are created by name (manifest, XML).
+-keep class org.pixelexperience.dolby.** { *; }

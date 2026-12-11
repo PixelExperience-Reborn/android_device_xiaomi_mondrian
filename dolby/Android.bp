@@ -1,0 +1,32 @@
+//
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// Dolby Atmos control of mondrian, our own code. The stock HyperOS keeps the
+// Dolby (DAX3) effect alive in its patched AudioFlinger (EffectDapController)
+// and drives it from MiSound, which needs the MIUI framework. Here a persistent
+// process holds the DAP effect on the output mix, restores the state at boot
+// and after an audioserver restart, and offers Settings > Sound > Dolby Atmos
+// and a quick settings tile that is not in the default set. The effect is
+// created by UUID with hidden AudioEffect APIs, hence the platform key.
+android_app {
+    name: "MondrianDolby",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    static_libs: [
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "SettingsLibMainSwitchPreference",
+        "SettingsLibSelectorWithWidgetPreference",
+        "SettingsLibSettingsTheme",
+        "androidx.core_core",
+        "androidx.customview_customview",
+        "androidx.preference_preference",
+    ],
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
+}

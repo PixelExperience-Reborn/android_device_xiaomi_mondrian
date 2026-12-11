@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    SPDX-License-Identifier: Apache-2.0
+
+    PixelExperience-Reborn Android 17: Codec2 codec list of mondrian. Codec2
+    (Codec2InfoBuilder) reads media_codecs_c2.xml next to media_codecs_cape.xml;
+    this one adds the Dolby Vision decoders of IComponentStore/dolby with the
+    stock list, which the stock media_codecs_cape.xml leaves to the MIUI-only
+    media_codecs_cape_vendor.xml.
+-->
+<MediaCodecs>
+    <Include href="media_codecs_with_dolby_taro.xml" />
+</MediaCodecs>

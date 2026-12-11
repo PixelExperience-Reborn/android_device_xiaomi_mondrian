@@ -862,7 +862,7 @@ vendor/etc/sensors/sns_reg_config|d89a5dfd69b9681f6864bca8d24c17fb922cb19a9ed3a0
 # === Audio calibration (ACDB), mixer paths, PAL/AGM configuration, amplifier firmware ===
 # Data for the stock PAL/AGM and audio HAL; includes ultrasound proximity paths. Kernel: aw882xx requests aw882xx_acf.bin.
 # sku_cape only (SM8475, soc_id 530/531/540); its audio_effects.xml and audio_policy_configuration.xml
-# are written in rootdir/etc/audio (no MiSound/Dolby, no Qualcomm Bluetooth audio HAL).
+# are written in rootdir/etc/audio (the Dolby effects, no MiSound, no Qualcomm Bluetooth audio HAL).
 vendor/etc/acdbdata/IDP_UPD/IDP_UPD_acdb_cal.acdb|b47b9e5a6a5622bb68e08d1eeea71be61d8e76c8e56713cd39a154184f452d32
 vendor/etc/acdbdata/IDP_UPD/IDP_UPD_workspaceFileXml.qwsp|2e2e3dd7e9db591e3721c70929392d306d3b6f7c8f78b6294cda03fe69194eea
 vendor/etc/acdbdata/IDP_UPD_diwali/IDP_UPD_diwali_acdb_cal.acdb|608235ed93cb2fd8ddf31928a925c62aa0b94cfa03e9e8692f0c7ce8e75c4e6f
@@ -903,6 +903,53 @@ vendor/etc/audio_cloud_control_white_list.xml|45b6e1ad753ea708e02dc414020a4b3113
 vendor/etc/audio_policy_volumes.xml|6732440a6237e80159e71cd4b861d94b9aed6908070a43786f9e216bfbb3f2c7
 vendor/etc/usecaseKvManager.xml|20d70c26d7188f581e02b66135e060c4bdf5daefcaecc3ee9a863bff51708cd4
 vendor/firmware/aw882xx_acf.bin|ce0e16d22380565114f56e6a02e4f85959160baccc6c163df6ecaf9db20cbf9e
+
+# === Dolby Atmos (DAX3): Dolby media service and audio effects ===
+# The Dolby media service (DMS) keeps the DAX3 tuning of dax-default.xml and the user settings in
+# /data/vendor/dolby; the effects load in the AOSP audio HAL service (rootdir/etc/audio/sku_cape/
+# audio_effects.xml, as stock): DAP on the ADSP (libhwdap, through libqtigefar), game DAP and VQE.
+# The control is ours (dolby/ of this tree): stock MiSound needs the MIUI framework.
+vendor/bin/hw/vendor.dolby.hardware.dms@2.0-service|129c62754362c330eebb43286d9554e1f9b745fe6bb41d39415c36ec2be8df32
+vendor/etc/dolby/dax-default.xml|3a98c0845b199b4bf09e61feb54607ecc27e0f0e21ff5f44fbb04ab3596496ee
+vendor/etc/init/vendor.dolby.hardware.dms@2.0-service.rc|4e51845631d8f9765761892a5a01a883ebc3c21a9227c251969356c9b60f9d52
+vendor/lib64/libdapparamstorage.so|4c7fef859410b7f541594564e372cf3978f6581f06f8a69110cbd45cb5fd0aac
+vendor/lib64/libdlbdsservice.so|40c7980178f743e514acd967cc01df69429e45336be45702907d38580b5bb68e
+vendor/lib64/soundfx/libhwdap.so|9cd6ed226fd3db1edbb8c4dc184b3e3a39bd3daf1758bc2ef577d912d121cbea
+vendor/lib64/soundfx/libswgamedap.so|2fa024a6400b2c37792d53c38f344708eeb79116650fa89d7f3d20696e8f02b6
+vendor/lib64/soundfx/libswvqe.so|2b0ecff555bdb9cf7550a58dae78218c2a192937647970d0355e8aa29e880378
+vendor/lib64/vendor.dolby.hardware.dms@2.0-impl.so|5fc3f5fcd1a91d51826bade7ae4e30b523c23c3ac158fe158f4773c39bb44697
+vendor/lib64/vendor.dolby.hardware.dms@2.0.so|16cbdfbcdeb92fc7764a2e3612671192bc3639892c016261c74e03cce24159a0
+
+# === Dolby audio decoders: AC-3, E-AC-3, E-AC-3 JOC and AC-4 (OMX) ===
+# The OMX plugin the AOSP OMX service (android.hardware.media.omx@1.0-service, 32-bit) loads when
+# ro.vendor.audio.dolby.dax.support is set (frameworks/av OMXStore); media_codecs_c2_audio.xml of
+# sm8450-common includes the codec list.
+vendor/etc/media_codecs_dolby_audio.xml|a9f06021f402c68080e5b83e9af30ee38629f776d59f4d6ba417e28b75f71a65
+vendor/lib/libdeccfg.so|6357551d7ef4ddc1a0b096e4e862740dfe916f76c89e024b17cc0af06ce9555b
+vendor/lib/libstagefright_soft_ac4dec.so|c9a6132dbc893f62af9ce52e0a73f9f64a33e7418d8c1efee6604b50f50f9147
+vendor/lib/libstagefright_soft_ddpdec.so|194443b5cd8b8ff2dc9e87711189a7ed717647fb7c81bd2514f4e8d08aa654ba
+vendor/lib/libstagefrightdolby.so|dc98ea96bb89ee2bc82b5f2a6b886f87904f18639c7d950e565d39e574799b42
+vendor/lib/vendor.dolby.hardware.dms@2.0.so|ea04240177c6df26e408ca5402d396df4b612ff6132e326298ecae72406c0769
+
+# === Dolby Vision: Codec2 service and decoders ===
+# IComponentStore/dolby (vintf/manifest.xml) of dolbycodec2 (32-bit): the c2.dolby.* decoders run
+# the Qualcomm decoders of IComponentStore/default and the Dolby Vision display management of
+# dolby_vision.cfg (M11A panel). rootdir/etc/media_codecs_c2.xml includes the codec list.
+# frameworks/av keeps utils::ComponentStore at the size dolbycodec2 allocates (100 bytes).
+vendor/bin/hw/dolbycodec2|b4de7dc1b2ab972ca96c35a8d7c91434ec5a1624c8d9edcc629fa7f1e381535b
+vendor/etc/dolby_vision.cfg|47273f21187899b0004de7eebdc50a79c286bac8e865b9f8aa688fd379c8a712
+vendor/etc/init/vendor.dolby.media.c2@1.0-service.rc|e94cefe7aa90d46a9c9294cfebbeee0090e0172e2591606c282c033e4e320ff3
+vendor/etc/media_codecs_with_dolby_taro.xml|2b187e5ee27a8b7e437fd26f3381b6735ca1505dbb32a0f11bb6014fea3915de
+vendor/lib/c2.dolby.avc.dec.so|57ba3a7a1485cf933784b8a935e1481944c3abcf62b37e95e1854d3bc742bb0d
+vendor/lib/c2.dolby.avc.sec.dec.so|ef61e07e49ac1211cd7d4c1f3d5b27982407d25399d4b2211d76b78a1b545acb
+vendor/lib/c2.dolby.client.so|f39427cdd3cadf57b2e23feca9a2e64cd96956b537fd08a926c08b98553c94bf
+vendor/lib/c2.dolby.egl.so|b652e762c0a372bceca49216c5bb02943d8135706b23e2142285878c7489b169
+vendor/lib/c2.dolby.hevc.dec.so|b107f6f8717030ead3ef432f5f3e9e126b09e0421f115e9ba43adf395443f9b9
+vendor/lib/c2.dolby.hevc.enc.so|10e804ac00cbeab7826049887eb8af8deaa659df70f99ba048f01f8ec5901f43
+vendor/lib/c2.dolby.hevc.sec.dec.so|a1078d1ddb56f833e8fea63753e318873507b44ec9f6d4ca86bf650774edb47c
+vendor/lib/c2.dolby.store.so|3603b7ca3bf287c38e270caac0723edd1782982ac194482c4b52cec3c1afd289
+vendor/lib/libdolbyottcameracontrol.so|596e58df02be3c7d4b354a960b448a2be64764c88ea7621faa41609417d88c10
+vendor/lib/libdolbyvision.so|284bf5daa42c083995dd86703c81e6e53c78461a7b62a0fca19c8dbbb08ff8fb
 
 # === Fingerprint: Xiaomi fingerprint daemon (mfp-daemon) ===
 # No source exists. Kernel: goodix_fp. mfp-daemon links the odm library vendor.xiaomi.hardware.fx.tunnel@1.0.

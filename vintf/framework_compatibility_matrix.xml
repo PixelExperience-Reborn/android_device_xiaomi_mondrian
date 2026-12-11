@@ -3,8 +3,8 @@
     SPDX-License-Identifier: Apache-2.0
 
     PixelExperience-Reborn Android 17: framework compatibility matrix extension
-    for the Qualcomm camera services of mondrian's vintf/manifest.xml and the
-    NXP NFC extension of the source NFC HAL.
+    for the Qualcomm camera services and the Dolby services of mondrian's
+    vintf/manifest.xml and the NXP NFC extension of the source NFC HAL.
 -->
 <compatibility-matrix version="1.0" type="framework">
     <hal format="hidl">
@@ -21,6 +21,24 @@
         <interface>
             <name>IPostProcService</name>
             <instance>camerapostprocservice</instance>
+        </interface>
+    </hal>
+    <!-- The Dolby Vision Codec2 store: the AOSP matrices accept only "software",
+         "default[0-9]*" and "vendor[0-9]*_software" for IComponentStore. -->
+    <hal format="hidl">
+        <name>android.hardware.media.c2</name>
+        <version>1.0</version>
+        <interface>
+            <name>IComponentStore</name>
+            <instance>dolby</instance>
+        </interface>
+    </hal>
+    <hal format="hidl">
+        <name>vendor.dolby.hardware.dms</name>
+        <version>2.0</version>
+        <interface>
+            <name>IDms</name>
+            <instance>default</instance>
         </interface>
     </hal>
     <!-- NXP extension interface of the source NFC HAL (android.hardware.nfc-service.nxp,

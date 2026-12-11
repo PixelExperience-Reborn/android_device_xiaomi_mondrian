@@ -4,7 +4,10 @@
 
     PixelExperience-Reborn Android 17: device HAL manifest of mondrian. The
     stock OS3.0.8.0 camera provider (CamX/CHI) and the camera services the CHI
-    override registers (post-processing, always-on camera). See the platform
+    override registers (post-processing, always-on camera); the stock Dolby
+    services: the Dolby media service of the DAX3 effects, the Codec2 store of
+    the Dolby Vision decoders (dolbycodec2, instance "dolby" as stock) and the
+    AOSP OMX service, which loads the Dolby audio decoders. See the platform
     manifest of sm8450-common.
 -->
 <manifest version="1.0" type="device" target-level="7">
@@ -22,5 +25,21 @@
         <name>vendor.qti.hardware.camera.postproc</name>
         <transport>hwbinder</transport>
         <fqname>@1.0::IPostProcService/camerapostprocservice</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.media.c2</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IComponentStore/dolby</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.media.omx</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IOmx/default</fqname>
+        <fqname>@1.0::IOmxStore/default</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>vendor.dolby.hardware.dms</name>
+        <transport>hwbinder</transport>
+        <fqname>@2.0::IDms/default</fqname>
     </hal>
 </manifest>

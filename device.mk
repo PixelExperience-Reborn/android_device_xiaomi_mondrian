@@ -27,7 +27,7 @@ PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/init/init.mondrian.memory.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.mondrian.memory.rc
 
 # Audio configuration of sku_cape (rootdir/etc/audio): the stock one without
-# the MiSound and Dolby effects and without the Qualcomm Bluetooth audio HAL.
+# the MiSound effect and without the Qualcomm Bluetooth audio HAL.
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/audio/sku_cape/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_cape/audio_effects.xml \
     device/xiaomi/mondrian/rootdir/etc/audio/sku_cape/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_cape/audio_policy_configuration.xml
@@ -45,6 +45,18 @@ PRODUCT_PACKAGES += \
     SystemUIResMondrian \
     WifiResMondrian \
     WifiResMondrianCN
+
+# Dolby, the stock OS3.0.8.0 components (proprietary-files.txt): the Dolby Atmos
+# (DAX3) effects of the audio HAL with the Dolby media service, the Dolby audio
+# decoders (AC-3, E-AC-3, E-AC-3 JOC, AC-4) in the AOSP OMX service, which loads
+# their plugin when ro.vendor.audio.dolby.dax.support is set (frameworks/av), and
+# the Dolby Vision decoders of dolbycodec2, whose list Codec2 reads through
+# media_codecs_c2.xml.
+PRODUCT_PACKAGES += \
+    android.hardware.media.omx@1.0-service
+
+PRODUCT_COPY_FILES += \
+    device/xiaomi/mondrian/rootdir/etc/media_codecs_c2.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_c2.xml
 
 # Kernel image: the stock GKI kernel taken from the OTA (see BoardConfig.mk).
 PRODUCT_COPY_FILES += \

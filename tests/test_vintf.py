@@ -1,7 +1,10 @@
 """VINTF of mondrian: the stock camera provider and the camera services the
-CHI override registers, checked with the rules of sm8450-common's VINTF test
-(FCM level 7, the framework matrix extension, servers in the lists)."""
+CHI override registers, and the stock Dolby services (the Dolby media service,
+the Dolby Vision Codec2 store, the OMX service of the Dolby audio decoders),
+checked with the rules of sm8450-common's VINTF test (FCM level 7, the
+framework matrix extension, servers in the lists)."""
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 
@@ -34,6 +37,16 @@ SERVERS = {
     "vendor.qti.hardware.camera.postproc": [
         "vendor/lib64/hw/com.qti.chi.override.so",
         "vendor/lib64/vendor.qti.hardware.camera.postproc@1.0-service-impl.so"],
+    # IComponentStore/dolby; IComponentStore/default is sm8450-common's.
+    "android.hardware.media.c2": ["vendor/bin/hw/dolbycodec2", "vendor/lib/c2.dolby.store.so"],
+    # The AOSP OMX service (BUILT) with the Dolby OMX plugin.
+    "android.hardware.media.omx": ["vendor/lib/libstagefrightdolby.so"],
+    "vendor.dolby.hardware.dms": ["vendor/bin/hw/vendor.dolby.hardware.dms@2.0-service",
+                                  "vendor/lib64/vendor.dolby.hardware.dms@2.0-impl.so"],
+}
+# Declared HALs whose service is built from AOSP 17 (PRODUCT_PACKAGES of device.mk).
+BUILT = {
+    "android.hardware.media.omx": ["android.hardware.media.omx@1.0-service"],
 }
 
 
@@ -54,14 +67,19 @@ class MondrianVintfTest(common.VintfTest):
     # (hardware/nxp/nfc, aidl/1.0/nfc-service-nxp.xml). The build's VINTF check
     # needs it in the framework matrix.
     FROM_FRAGMENTS = {("aidl", "vendor.nxp.nxpnfc_aidl", "INxpNfc", "default")}
+    # The Dolby Vision store keeps its stock instance name, which the AOSP
+    # matrices do not accept (as the stock system matrix of OS3.0.8.0 does).
+    ANDROID_EXTENSIONS = frozenset({("hidl", "android.hardware.media.c2", "IComponentStore", "dolby")})
 
     def test_framework_matrix_extension_matches_the_manifest(self):
-        declared = {(f, n, i, x) for f, n, _, i, x in self.instances if not n.startswith("android.")}
+        declared = {(f, n, i, x) for f, n, _, i, x in self.instances
+                    if not n.startswith("android.") or (f, n, i, x) in self.ANDROID_EXTENSIONS}
         in_fcm = {(f, n, i, x) for f, n, i, _, xs in self.fcm for x in xs}
         self.assertEqual(declared | self.FROM_FRAGMENTS, in_fcm)
         fragment_names = {n for _, n, _, _ in self.FROM_FRAGMENTS}
         for fmt, name, interface, versions, instances in self.fcm:
-            self.assertFalse(name.startswith("android."), name)
+            if name.startswith("android."):
+                self.assertTrue({(fmt, name, interface, x) for x in instances} <= self.ANDROID_EXTENSIONS, name)
             if name in fragment_names:
                 continue
             for v in versions:
@@ -80,6 +98,19 @@ class MondrianVintfTest(common.VintfTest):
 
     def test_device_matrix_has_no_vendor_ndk(self):
         self.skipTest("the device matrix is sm8450-common's")
+
+    def test_aosp_built_servers_are_in_the_product(self):
+        device = (ROOT / "device.mk").read_text()
+        for name in {n for _, n, _, _, _ in self.instances} & set(BUILT):
+            for module in BUILT[name]:
+                self.assertRegex(device, rf"(?m)^\s+{re.escape(module)}( \\)?$", (name, module))
+
+    def test_dolby_vision_store_is_the_stock_service(self):
+        # The stock rc starts dolbycodec2, which registers IComponentStore/dolby.
+        self.assertIn(("hidl", "android.hardware.media.c2", (1, 0), "IComponentStore", "dolby"),
+                      self.instances)
+        self.assertIn("vendor/etc/init/vendor.dolby.media.c2@1.0-service.rc", self.listed)
+        self.assertIn("vendor/etc/init/vendor.dolby.hardware.dms@2.0-service.rc", self.listed)
 
     def test_board_wiring(self):
         board = (ROOT / "BoardConfig.mk").read_text()

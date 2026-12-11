@@ -6,8 +6,9 @@
 # components this build ships (stock Qualcomm/Xiaomi vendor files listed in
 # proprietary-files.txt) and AOSP read. Left out: values the build system
 # generates (build, product, board, bionic, VNDK), MIUI features and their
-# services (display feature, MiSound, Dolby, karaoke, haptic effects,
-# charging policy, region and roaming defaults), video VPP/FRC, FM radio.
+# services (display feature, MiSound, karaoke, haptic effects, charging
+# policy, region and roaming defaults), video VPP/FRC, FM radio. Of the Dolby
+# properties only the DAX one is kept: no stock vendor file reads the others.
 
 # Fingerprint under the display (FOD): Goodix sensor; location and size in 1440x3200 panel pixels
 persist.vendor.sys.fp.expolevel=0x88
@@ -59,3 +60,8 @@ dalvik.vm.heaptargetutilization=0.75
 # Audio: stereo speakers
 persist.vendor.audio.voicecall.speaker.stereo=true
 ro.vendor.audio.spk.stereo=true
+
+# Dolby Atmos (DAX3) of the stock vendor: the AOSP OMX service loads the Dolby
+# decoders' plugin (frameworks/av OMXStore) and the control app (dolby/) shows
+# itself only with it
+ro.vendor.audio.dolby.dax.support=true

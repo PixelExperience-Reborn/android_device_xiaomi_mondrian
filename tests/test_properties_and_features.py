@@ -66,7 +66,13 @@ class PropertiesTest(unittest.TestCase):
             self.assertRegex(key, r"^(ro\.hardware\.fp\.|persist\.vendor\.sys\.fp\.|"
                                   r"ro\.surface_flinger\.|debug\.sf\.|dalvik\.vm\.heap|"
                                   r"ro\.vendor\.audio\.spk\.stereo$|"
-                                  r"persist\.vendor\.audio\.voicecall\.speaker\.stereo$)")
+                                  r"persist\.vendor\.audio\.voicecall\.speaker\.stereo$|"
+                                  r"ro\.vendor\.audio\.dolby\.dax\.support$)")
+
+    def test_dolby_dax_is_announced(self):
+        # Read by the OMXStore of frameworks/av (the Dolby OMX plugin) and by
+        # the control app; the stock value.
+        self.assertEqual(self.props["ro.vendor.audio.dolby.dax.support"], "true")
 
     def test_board_config_appends_after_common(self):
         board = (ROOT / "BoardConfig.mk").read_text()

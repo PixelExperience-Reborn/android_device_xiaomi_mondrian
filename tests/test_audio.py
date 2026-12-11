@@ -1,9 +1,10 @@
 """Audio configuration of mondrian (rootdir/etc/audio/sku_cape).
 
-The stock OS3.0.8.0 sku_cape files without the MiSound and Dolby effects and
-without the Qualcomm Bluetooth audio HAL. Everything they load must be
-shipped: the AOSP effect libraries and policy files by sm8450-common's
-PRODUCT_PACKAGES, the stock ones by the proprietary lists.
+The stock OS3.0.8.0 sku_cape files without the MiSound effect and without the
+Qualcomm Bluetooth audio HAL; the Dolby effects (DAP on the ADSP, game DAP,
+VQE) are the stock ones. Everything they load must be shipped: the AOSP effect
+libraries and policy files by sm8450-common's PRODUCT_PACKAGES, the stock ones
+by the proprietary lists.
 """
 import re
 import unittest
@@ -28,6 +29,12 @@ if COMMON is None:
     raise unittest.SkipTest("needs the sm8450-common tree next to this one or in .ci/")
 SKU = ROOT / "rootdir/etc/audio/sku_cape"
 NS = {"e": "http://schemas.android.com/audio/audio_effects_conf/v2_0"}
+# The stock Dolby effects: name -> (library, uuid of the effect descriptor in it).
+DOLBY = {
+    "dap": ("libhwdap.so", "9d4921da-8225-4f29-aefa-39537a04bcaa"),
+    "gamedap": ("libswgamedap.so", "3783c334-d3a0-4d13-874f-0032e5fb80e2"),
+    "vqe": ("libswvqe.so", "64a0f614-7fa4-48b8-b081-d59dc954616f"),
+}
 # AOSP 17 vendor modules: installed name -> module name.
 AOSP_FILES = {
     "libbundlewrapper.so": "libbundlewrapper", "libreverbwrapper.so": "libreverbwrapper",
@@ -64,11 +71,28 @@ class AudioConfigTest(unittest.TestCase):
                           f"$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_cape/{name}", device)
             self.assertNotIn(f"vendor/etc/audio/sku_cape/{name}", self.listed)
 
-    def test_no_misound_or_dolby(self):
+    def test_no_misound(self):
         for name in ("audio_effects.xml", "audio_policy_configuration.xml"):
             text = (SKU / name).read_text()
             code = re.sub(r"<!--.*?-->", "", text, flags=re.S)
-            self.assertIsNone(re.search(r"(?i)dolby|misound|libhwdap|libswdap|libswgamedap|libswvqe", code), name)
+            self.assertIsNone(re.search(r"(?i)misound", code), name)
+
+    def test_dolby_effects_are_the_stock_ones(self):
+        root = ET.parse(SKU / "audio_effects.xml").getroot()
+        libraries = {lib.get("name"): lib.get("path") for lib in root.find("e:libraries", NS)}
+        effects = {e.get("name"): (e.get("library"), e.get("uuid"))
+                   for e in root.find("e:effects", NS) if e.tag.endswith("}effect")}
+        for name, (path, uuid) in DOLBY.items():
+            with self.subTest(effect=name):
+                self.assertEqual(libraries.get(name), path)
+                self.assertEqual(effects.get(name), (name, uuid))
+        # The Dolby media service the effects connect to.
+        for path in ("vendor/bin/hw/vendor.dolby.hardware.dms@2.0-service", "vendor/etc/dolby/dax-default.xml",
+                     "vendor/lib64/libdapparamstorage.so", "vendor/lib64/libqtigefar.so"):
+            self.assertIn(path, self.listed)
+        # Dolby processes no audio policy stream by itself: the control app attaches DAP.
+        self.assertIsNone(re.search(r'apply effect="(dap|gamedap|vqe)"',
+                                    (SKU / "audio_effects.xml").read_text()))
 
     def test_effect_libraries_are_shipped(self):
         root = ET.parse(SKU / "audio_effects.xml").getroot()

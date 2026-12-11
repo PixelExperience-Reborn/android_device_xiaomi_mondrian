@@ -35,6 +35,8 @@ class DoubleTapToWakeTest(unittest.TestCase):
         config = ET.parse(ROOT / "overlay/FrameworksResMondrian/res/values/config.xml").getroot()
         values = {e.get("name"): e.text for e in config if e.tag == "bool"}
         self.assertEqual(values.get("config_supportDoubleTapWake"), "true")
+        # Double tap to sleep on the lock screen, under the same switch (SystemUI)
+        self.assertEqual(values.get("config_supportDoubleTapSleep"), "true")
 
     def test_power_hal_may_write_it(self):
         rc = read("rootdir/etc/init/touch_report.rc")

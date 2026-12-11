@@ -277,6 +277,9 @@
          touch controller (KEY_WAKEUP), armed by the power HAL (tap_to_wake_node, BoardConfig.mk)
          from Settings.Secure.DOUBLE_TAP_TO_WAKE, on by default (def_double_tap_to_wake). -->
     <bool name="config_supportDoubleTapWake">true</bool>
+    <!-- Double tap to sleep on the empty lock screen (SystemUI) and on the empty home screen
+         (Launcher3). The same switch, Settings.Secure.DOUBLE_TAP_TO_WAKE, turns it on and off. -->
+    <bool name="config_supportDoubleTapSleep">true</bool>
     <!-- Two physical SIM slots. -->
     <integer name="config_num_physical_slots">2</integer>
     <!-- Punch-hole camera at the top center, in 1440x3200 panel pixels. The stock overlays give

@@ -90,6 +90,15 @@ AB_OTA_PARTITIONS += $(MONDRIAN_FIRMWARE_PARTITIONS)
 # Display: M11A, 1440x3200 WQHD+.
 TARGET_SCREEN_DENSITY := 560
 
+# Double tap to wake: the gesture of the stock goodix_core. With the screen off
+# or in doze (always-on display) the touch controller is in its gesture mode and
+# a double tap makes the driver report KEY_WAKEUP. The driver's double_tap_enable
+# attribute (on its "goodix_ts" platform device) arms the gesture as the stock
+# touch feature mode 14 (Touch_Doubletap_Mode) does through /dev/xiaomi-touch:
+# both set the same flag and recompute the gesture mask. The Qualcomm power HAL
+# writes it on setMode(DOUBLE_TAP_TO_WAKE) (Settings > Display > Tap to wake).
+$(call soong_config_set,qti_power,tap_to_wake_node,/sys/devices/platform/goodix_ts.0/double_tap_enable)
+
 # Properties of the stock OS3.0.8.0 vendor specific to mondrian (fingerprint
 # under the display, panel, Dalvik heap), after those of sm8450-common.
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop

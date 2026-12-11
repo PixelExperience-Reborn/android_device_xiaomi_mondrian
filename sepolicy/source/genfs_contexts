@@ -2,3 +2,6 @@
 
 # xiaomi_touch: a finger on the fingerprint sensor area (fingerprint-on-display mode).
 genfscon sysfs /devices/virtual/touch/touch_dev/fod_press_status u:object_r:vendor_sysfs_touch_fod:s0
+
+# goodix_core: the double tap to wake gesture (its "goodix_ts" platform device).
+genfscon sysfs /devices/platform/goodix_ts.0/double_tap_enable u:object_r:vendor_sysfs_touch_double_tap:s0

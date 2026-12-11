@@ -273,6 +273,10 @@
     <integer name="config_maxRefreshRateInDoze">60</integer>
     <!-- OLED panel: shift the always-on display. -->
     <bool name="config_enableBurnInProtection">true</bool>
+    <!-- Double tap to wake with the screen off and on the always-on display: the gesture of the
+         touch controller (KEY_WAKEUP), armed by the power HAL (tap_to_wake_node, BoardConfig.mk)
+         from Settings.Secure.DOUBLE_TAP_TO_WAKE, on by default (def_double_tap_to_wake). -->
+    <bool name="config_supportDoubleTapWake">true</bool>
     <!-- Two physical SIM slots. -->
     <integer name="config_num_physical_slots">2</integer>
     <!-- Punch-hole camera at the top center, in 1440x3200 panel pixels. The stock overlays give

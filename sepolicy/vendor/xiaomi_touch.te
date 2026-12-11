@@ -1,7 +1,9 @@
-# Hand-written (not generated): the control node of the Xiaomi touch driver and its
-# fingerprint-on-display press node, with their users.
+# Hand-written (not generated): the control node of the Xiaomi touch driver, its
+# fingerprint-on-display press node and the double tap to wake node of goodix_core,
+# with their users.
 type vendor_xiaomi_touch_device, dev_type;
 type vendor_sysfs_touch_fod, sysfs_type, fs_type;
+type vendor_sysfs_touch_double_tap, sysfs_type, fs_type;
 
 # touch_report (THP) reads the frames and sets the touch modes.
 allow touchreport vendor_xiaomi_touch_device:chr_file rw_file_perms;
@@ -10,3 +12,7 @@ allow touchreport vendor_xiaomi_touch_device:chr_file rw_file_perms;
 # multihal (sensors/UdfpsSubHal.cpp) wait on it for a finger on the sensor.
 allow vendor_mfp-daemon vendor_sysfs_touch_fod:file r_file_perms;
 allow hal_sensors_default vendor_sysfs_touch_fod:file r_file_perms;
+
+# double_tap_enable of goodix_core: the power HAL arms the double tap to wake gesture
+# (setMode(DOUBLE_TAP_TO_WAKE), tap_to_wake_node of BoardConfig.mk).
+allow hal_power_default vendor_sysfs_touch_double_tap:file rw_file_perms;

@@ -73,12 +73,20 @@ final class Equalizer {
 
     /**
      * Gains of the Dolby bands, in 1/16 dB, interpolated on a logarithmic frequency axis between
-     * the user bands and held flat beyond the first and the last one.
+     * the user bands and held flat beyond the first and the last one. Like MiSound on HyperOS,
+     * the mean of the bands is taken out so the equalizer shapes the sound without raising or
+     * lowering its overall level.
      */
     static int[] toDaxBands(float[] gains) {
         int[] bands = new int[DAX_FREQUENCIES.length];
+        int sum = 0;
         for (int i = 0; i < bands.length; i++) {
             bands[i] = Math.round(gainAt(gains, DAX_FREQUENCIES[i]) * 16f);
+            sum += bands[i];
+        }
+        int mean = sum / bands.length;
+        for (int i = 0; i < bands.length; i++) {
+            bands[i] -= mean;
         }
         return bands;
     }

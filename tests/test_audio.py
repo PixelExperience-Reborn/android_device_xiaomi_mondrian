@@ -71,6 +71,12 @@ class AudioConfigTest(unittest.TestCase):
                           f"$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_cape/{name}", device)
             self.assertNotIn(f"vendor/etc/audio/sku_cape/{name}", self.listed)
 
+    def test_adsp_misound_resources_are_shipped(self):
+        # The ADSP opens them through audioadsprpcd when the speaker and
+        # headphone graphs start; a missing one faults the audio PD.
+        for name in ("hrtf5c.bin", "misound_res_headphone.bin", "misound_res_spk.bin"):
+            self.assertIn(f"vendor/lib/rfsa/adsp/{name}", self.listed)
+
     def test_no_misound(self):
         for name in ("audio_effects.xml", "audio_policy_configuration.xml"):
             text = (SKU / name).read_text()

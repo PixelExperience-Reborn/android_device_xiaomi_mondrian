@@ -739,6 +739,8 @@ vendor/lib64/vendor.qti.hardware.vpp@1.2.so|109e4cd5571ec2ef498cf5f322dae38acf7d
 # Loaded by name (dlopen) by the listed blobs, with their dependencies (stock OS3.0.8.0).
 # misound_*: resources the ADSP opens through audioadsprpcd when the speaker
 # graph starts; without misound_res_spk.bin the audio PD faults on every playback.
+# hrtf5c.bin: the HRTF tables the MiSound spatial module of the headphone graph
+# opens the same way; without it every A2DP playback faults the audio PD.
 vendor/lib/rfsa/adsp/bm2n00.bin|a57a85159033fe6ffac9e28b9924fedb76020e68bdb583cfbb1979d686127e8f
 vendor/lib/rfsa/adsp/bm2n01.bin|b66b00f37726f20440de3452edb6411c6706917dc9a615b8231f652df6bd4ad4
 vendor/lib/rfsa/adsp/bm2n02.bin|0b9ce63bdefcf3ad843149675fac5cecfe05f1aec54f36925600e18656590dd6
@@ -772,6 +774,7 @@ vendor/lib/rfsa/adsp/bm2n33.bin|0dde2310e8b4ba5f15734d3ebdfd6123dd2c6c5689b210e1
 vendor/lib/rfsa/adsp/bm2n34.bin|676e48aa38696d9b709e4637f57074d7762eb41f6989dbcee20e3131c7820be5
 vendor/lib/rfsa/adsp/bm2n35.bin|68bd6250ff6acb0e42c78f14e720d5a16c91dd7df7002a3201a24a4462a19658
 vendor/lib/rfsa/adsp/bm2n36.bin|f1333dec6a0221e4b012d5f81e3be28ee78f8fc659d75895a549ef269a10a5d7
+vendor/lib/rfsa/adsp/hrtf5c.bin|50930205493925d5efdbbf14f7761970767e41654b82c7180196d745d2b94316
 vendor/lib/rfsa/adsp/libQnnHtpAltPrepV69Skel.so|0d4cfd87647c0f8dcc729773ef6afb18749a8d32430f36d32eb08c0e4f258668
 vendor/lib/rfsa/adsp/libSnpeHtpV69Skel.so|5f12becb3e44d7fe0122b55ca406cf8f4d5a4e5e77d418db3a49831c570a153d
 vendor/lib/rfsa/adsp/libbitml_nsp_v2_skel.so|01a28ebd3a975d35b1edf0d6ca57f639925a75b103d4093a656c840e8e0ff88f

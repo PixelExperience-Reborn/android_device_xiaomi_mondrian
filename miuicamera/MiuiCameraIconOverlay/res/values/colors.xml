@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <color name="miuicamera_icon_background">#FF1D1E22</color>
+    <color name="miuicamera_icon_body">#FFF4F4F6</color>
+    <color name="miuicamera_icon_lens">#FF1D1E22</color>
+    <color name="miuicamera_icon_accent">#FFFF7A3D</color>
+</resources>

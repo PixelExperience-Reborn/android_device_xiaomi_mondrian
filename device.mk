@@ -84,8 +84,10 @@ PRODUCT_SHIPPING_API_LEVEL := 33
 # (ro.hardware.camera, vendor.prop). The app loads the vendor algorithm libraries
 # of its uses-native-library list (public.libraries.txt), holds the privileged
 # permissions stock grants it and uses hidden framework APIs, as on stock.
+# MiuiCameraIconOverlay gives it an adaptive launcher icon with a themed layer.
 PRODUCT_PACKAGES += \
-    MiuiCamera
+    MiuiCamera \
+    MiuiCameraIconOverlay
 
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/miuicamera/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt \

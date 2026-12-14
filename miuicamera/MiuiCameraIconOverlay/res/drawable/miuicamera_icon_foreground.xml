@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- A camera body with a lens, inside the 66dp safe zone of the 108dp icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Body with the viewfinder hump. -->
+    <path
+        android:fillColor="@color/miuicamera_icon_body"
+        android:pathData="M38,40H42V37A4,4 0,0 1,46 33H62A4,4 0,0 1,66 37V40H70A9,9 0,0 1,79 49V65A9,9 0,0 1,70 74H38A9,9 0,0 1,29 65V49A9,9 0,0 1,38 40Z" />
+    <!-- Lens barrel. -->
+    <path
+        android:fillColor="@color/miuicamera_icon_lens"
+        android:pathData="M41,57a13,13 0,1 0,26 0a13,13 0,1 0,-26 0Z" />
+    <!-- Lens ring. -->
+    <path
+        android:fillColor="@color/miuicamera_icon_accent"
+        android:pathData="M43.5,57a10.5,10.5 0,1 0,21 0a10.5,10.5 0,1 0,-21 0Z" />
+    <!-- Glass. -->
+    <path
+        android:fillColor="@color/miuicamera_icon_lens"
+        android:pathData="M46.5,57a7.5,7.5 0,1 0,15 0a7.5,7.5 0,1 0,-15 0Z" />
+    <!-- Reflection. -->
+    <path
+        android:fillColor="@color/miuicamera_icon_body"
+        android:fillAlpha="0.9"
+        android:pathData="M48.6,53.8a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0Z" />
+    <!-- Flash. -->
+    <path
+        android:fillColor="@color/miuicamera_icon_accent"
+        android:pathData="M69,46a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0Z" />
+</vector>

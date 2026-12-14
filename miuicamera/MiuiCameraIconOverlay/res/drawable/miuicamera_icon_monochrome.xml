@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The themed icon: the foreground's outline in one colour (the launcher
+     tints it with the wallpaper colours), the lens and flash cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.86"
+        android:scaleY="0.86">
+        <path
+            android:fillColor="#FF000000"
+            android:fillType="evenOdd"
+            android:pathData="M38,40H42V37A4,4 0,0 1,46 33H62A4,4 0,0 1,66 37V40H70A9,9 0,0 1,79 49V65A9,9 0,0 1,70 74H38A9,9 0,0 1,29 65V49A9,9 0,0 1,38 40Z M41,57a13,13 0,1 0,26 0a13,13 0,1 0,-26 0Z M43.5,57a10.5,10.5 0,1 0,21 0a10.5,10.5 0,1 0,-21 0Z M46.5,57a7.5,7.5 0,1 0,15 0a7.5,7.5 0,1 0,-15 0Z M48.6,53.8a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0Z M69,46a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0Z" />
+    </group>
+</vector>

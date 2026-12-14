@@ -78,10 +78,19 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 # mondrian launched with Android 13 (stock ro.product.first_api_level=33).
 PRODUCT_SHIPPING_API_LEVEL := 33
 
-# Camera app: Aperture (packages/apps/Aperture, LineageOS lineage-24.0 for
-# Android 17) instead of AOSP Camera2, which it overrides. vendor/aosp adds
-# it to the product (config/common.mk) when this is true.
-PE_A17_PORT_APERTURE := true
+# Camera app: the HyperOS camera app of stock OS3.0.8.0 (MiuiCamera, with the
+# Xiaomi signature, in system_ext; proprietary-files.txt), which overrides AOSP
+# Camera2. The camera provider runs its HAL extension and algorithm engine
+# (ro.hardware.camera, vendor.prop). The app loads the vendor algorithm libraries
+# of its uses-native-library list (public.libraries.txt), holds the privileged
+# permissions stock grants it and uses hidden framework APIs, as on stock.
+PRODUCT_PACKAGES += \
+    MiuiCamera
+
+PRODUCT_COPY_FILES += \
+    device/xiaomi/mondrian/miuicamera/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt \
+    device/xiaomi/mondrian/miuicamera/privapp-permissions-miuicamera.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-miuicamera.xml \
+    device/xiaomi/mondrian/miuicamera/hiddenapi-miuicamera.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/sysconfig/hiddenapi-miuicamera.xml
 
 # Hardware features of mondrian: the cameras and the sensors of the stock
 # OS3.0.8.0 vendor (sku_cape), Android 17 definitions of frameworks/native.

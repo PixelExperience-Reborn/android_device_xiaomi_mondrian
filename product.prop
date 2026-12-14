@@ -19,3 +19,7 @@ org.pixelexperience.device.charging=67
 # stock OS3.0.8.0 product/etc/build.prop does on this command mode panel (frameworks/native
 # brings the switch back, off by default)
 debug.sf.disable_backpressure=1
+
+# MIUI Camera: the HyperOS camera app lays out its controls around the punch-hole
+# camera when this is 1, as the stock product/etc/build.prop sets it
+ro.miui.notch=1

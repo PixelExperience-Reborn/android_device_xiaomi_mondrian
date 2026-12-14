@@ -65,3 +65,8 @@ ro.vendor.audio.spk.stereo=true
 # decoders' plugin (frameworks/av OMXStore) and the control app (dolby/) shows
 # itself only with it
 ro.vendor.audio.dolby.dax.support=true
+
+# MIUI Camera: the camera provider loads the HAL module camera.xiaomi.so
+# (hw_get_module "camera"), as stock; it wraps camera.qcom.so and runs the MIVI
+# algorithm engine of the HyperOS camera app (proprietary-files.txt)
+ro.hardware.camera=xiaomi

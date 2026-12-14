@@ -4,7 +4,8 @@
 # Source (pinned in device/xiaomi/sm8450-common/proprietary/ota-source.json):
 #   official Xiaomi OTA OS3.0.8.0.VMNCNXM, Redmi/mondrian/mondrian:15/AQ3A.250226.002
 #   vendor partition: Redmi/mondrian/mondrian:12/SKQ1.230401.001 (vendor API 31)
-# Format: <partition>/<path>|<SHA-256 of the file in that OTA>  (vendor/ or odm/)
+# Format: <partition>/<path>|<SHA-256 of the file in that OTA>  (vendor/, odm/ or system_ext/);
+#   <source>:<installed path>|<SHA-256 of the source> installs a stock file elsewhere.
 #
 # Only closed components without source are listed. Everything we build from
 # source (display, audio PAL/AGM/HAL, IPACM, power, thermal HAL, Wi-Fi HAL, ...)
@@ -13,7 +14,7 @@
 # reproduces them from the official OTA and verifies every hash.
 
 # === Camera: Qualcomm CamX/CHI HAL with Xiaomi nodes, mondrian sensor modules and tuning ===
-# No source exists. All 5 mondrian cameras (ov64b40 x2 vendors, ov16a1q, ov08d10, ov02b10); the HAL itself references 24 Xiaomi nodes. The MIUI camera app engine (libmialgoengine, com.xiaomi.plugin.*, campostproc, camera.xiaomi.so) is excluded. Kernel: camera requests CAMERA_ICP.
+# No source exists. All 5 mondrian cameras (ov64b40 x2 vendors, ov16a1q, ov08d10, ov02b10); the HAL itself references 24 Xiaomi nodes. The MIUI camera app and its engine are listed in their own section below. Kernel: camera requests CAMERA_ICP.
 # Loaded by name (dlopen) by the listed blobs, with their dependencies (stock OS3.0.8.0).
 vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64|97a03a729e26f5f1e3cf2ce41ac5c03fc959bb079a911ce8307f115645606daf
 vendor/etc/camera/CFR_para_UW_V01.bin|85965fa8ff50c419491126bcae0477bf608cda97bde45ffa11d5033d4817b6f0
@@ -733,6 +734,89 @@ vendor/lib64/vendor.qti.hardware.camera.aon@1.0-service-impl.so|32ad839a578fb1f9
 vendor/lib64/vendor.qti.hardware.camera.postproc@1.0-service-impl.so|77bb99f8e3362fae3d306da3c39fe4d0306954df49bab7a67c76253ffd9f4768
 vendor/lib64/vendor.qti.hardware.vpp@1.1.so|7f3f91fb52763fbc5d2e6a0a71b98734b274cece54831a8758e30d7401d6e1c5
 vendor/lib64/vendor.qti.hardware.vpp@1.2.so|109e4cd5571ec2ef498cf5f322dae38acf7d398c0d874c4d9d44340d98346a61
+
+# === MIUI Camera: the HyperOS camera app, its HAL extension and the MIVI algorithm engine ===
+# The camera app of the stock OS3.0.8.0 (com.android.camera, MiuiCamera 6.1.000610.0) instead of the
+# AOSP camera (OVERRIDES=Camera2). It keeps the Xiaomi signature (PRESIGNED; the stock APK is already
+# zipaligned with stored dex and JNI libraries, so it is installed byte for byte) and runs as a
+# privileged app of system_ext (priv_app domain); device.mk adds its privileged permissions and the
+# hidden API allowlist of stock. The app reaches the vendor algorithm libraries of its
+# uses-native-library list through /vendor/etc/public.libraries.txt (device.mk).
+# ro.hardware.camera=xiaomi (vendor.prop) makes the camera provider load camera.xiaomi.so, which wraps
+# camera.qcom.so, runs the MIVI engine (libmialgoengine, plugins in vendor/lib64/camera/plugins, loaded
+# by name with the algorithm libraries they link) and registers IBGService and IMiPostProcService
+# (vintf/manifest.xml). system_ext: the JNI libraries of the app and the client of IMiPostProcService,
+# which libcamera_algoup_jni loads by its path; its interface library has a system copy as in stock
+# (MODULE_SUFFIX: the vendor one keeps the plain module name). sm8450-common tools/blob_fixups.py
+# adapts the JNI libraries to the Android 17 libgui and the GraphicBuffer allocations to the Android 17
+# libui. QuickCamera (fast start from the lock screen through the MIUI framework) is not listed: the
+# HAL and the app start without it.
+odm/etc/camera/ocr_aio|0154a5e40ebc04f3516795e7b681745571ced49fda0d9dbe74c5824f3a8a5859
+odm/lib64/libmiocr.so|9f937d45c816d36b8c4835876dc596734439e07d806a86c3d9975f6968734f32
+system_ext/lib64/libcamera_algoup_jni.xiaomi.so|d879481f764343e0e4b58f3631637774b95c3c6fc00a254bc6e26c783359a7aa
+system_ext/lib64/libcamera_mianode_jni.xiaomi.so|b08f787c8fa65c73cf6a3b432145228ec832798051a45a8b4f5ca2e530ad9aa7
+system_ext/lib64/libmicampostproc_client.so|7a69c56153821d2a31e9d5d29a49fbb8a36d4915281ec1509f959cb753f10aab
+system_ext/lib64/vendor.xiaomi.hardware.campostproc@1.0.so;MODULE_SUFFIX=_system_ext|924566bd34a6021a5e02d96877e9bcb1282a6413ce9619b4b5d535437ba66538
+product/priv-app/MiuiCamera/MiuiCamera.apk:system_ext/priv-app/MiuiCamera/MiuiCamera.apk;PRESIGNED;OVERRIDES=Camera2|dfb0c5feb4944503c35afe79b791a73773756e706782ac82d24018e7ee80004a
+vendor/etc/eva/facedetection/model3.dat|a164cd710227af05b96926a253ed3220da1e9d2b6cc7d762272750b686bc941d
+vendor/lib64/camera/plugins/com.xiaomi.plugin.anchor.so|ee4c2a09f7740b6b207cca6c24c67d6a5c918bc1a2ab9b5f7dad5416d3197368
+vendor/lib64/camera/plugins/com.xiaomi.plugin.arcsoftsll.so|8a3b33cb4d0c87f0d39a33144a12fc8baba0b0cada0ccc74a448d3496f8f001f
+vendor/lib64/camera/plugins/com.xiaomi.plugin.capbokeh.so|a395c1462e267090765e0f8b8ab6e84eaf8234a5c13aff51abd75d519dd6f3f0
+vendor/lib64/camera/plugins/com.xiaomi.plugin.depurple.so|daf21027eb3ba875c15e6cd9ed50db8f2152919a2c82912882a4a1231779204b
+vendor/lib64/camera/plugins/com.xiaomi.plugin.frontbokeh.so|c78c3413440f56097ca77dc3663e8d6227be274794965718bb2e9d014c10fe28
+vendor/lib64/camera/plugins/com.xiaomi.plugin.fusion.so|de41867efc8ebf858982098feedbe10f660615da5133172da2cbbd53cbbcc75b
+vendor/lib64/camera/plugins/com.xiaomi.plugin.gpu.so|c7059de0979220958d20a45c2977f066aa6fe4a7c1e318cb8196aa9d09ba9a7a
+vendor/lib64/camera/plugins/com.xiaomi.plugin.hdr.so|2917248157ec7a5947fabd661d7a90bdf8f155afef170c958e19a560067fc0bb
+vendor/lib64/camera/plugins/com.xiaomi.plugin.ldc.so|4524eaa546e74cdfbc6e60bbc3eacb534b26649e69d587a0e6476d5622c6aaec
+vendor/lib64/camera/plugins/com.xiaomi.plugin.memcpy.so|b78b60079e391f62aea3f44b481a17c91140fe9c5c7e5a6bd7385af4808fd528
+vendor/lib64/camera/plugins/com.xiaomi.plugin.miaideblur.so|5cd555f94f29f174ac69899cc5cce1a75cbdcaee2459689a1de1091fa535dc09
+vendor/lib64/camera/plugins/com.xiaomi.plugin.miaiie.so|7a780eb5fb55218582d676521dc76ff661c11754172b67bdf101ac67ecd03909
+vendor/lib64/camera/plugins/com.xiaomi.plugin.miaiportraitsupernight.so|2fba3c2a83e25ab7fc0239573d35f8acce020e89ea8b8862c19e5b9dc9c18407
+vendor/lib64/camera/plugins/com.xiaomi.plugin.mialgoellc.so|d8c8750a9e1c8bae5366f2c676c2c5e8a66dcedebbd1125c2aa0f792957e8ce2
+vendor/lib64/camera/plugins/com.xiaomi.plugin.misegment.so|fd724b57cf642e3dd20e39db662ed3473f59d01a2cd1a8ff2e90a8c75b7eb47f
+vendor/lib64/camera/plugins/com.xiaomi.plugin.offlinepostproc.so|58739f3a9a15aac27ea8af77f8f69aa24ddd5ca0482351a9ed797e304a0ae1e4
+vendor/lib64/camera/plugins/com.xiaomi.plugin.pureview.so|0db729864873444522671840d222eb487197a625bf5aa002e53b236b1d79ae4e
+vendor/lib64/camera/plugins/com.xiaomi.plugin.relight.so|5f9536f772979a183d89e5918b10291eb2405340ba6b0e9134fa69c8ad704e12
+vendor/lib64/camera/plugins/com.xiaomi.plugin.skinbeautifier.so|4ff48506b570e5d1b901e1c4cf658ddc6c157264c4120bd178bfb2dee7030dce
+vendor/lib64/camera/plugins/com.xiaomi.plugin.sr.so|99800959c083348dc09e7a82a7968969334309a3ab4cafd9705ebf7bb717ac1e
+vendor/lib64/camera/plugins/com.xiaomi.plugin.supermoon.so|d8c8459f4155935a3763a2bb06eb4c10393faf9e7c2ef3365485cfde002324ad
+vendor/lib64/camera/plugins/com.xiaomi.plugin.swjpegencode.so|2d3e692f5c6f2df518fcfb8c1c57d9e5d4a9175a763914e68cade7d525cd3e3d
+vendor/lib64/camera/plugins/com.xiaomi.plugin.tsskinbeautifier.so|f9106ae1824e37fe3275c4baff97f93b6315747758d590098b5ef55aaa2056cd
+vendor/lib64/hw/camera.xiaomi.so|565f3b93ac9666962d889db2291f30fb6e6c5b163961a4025bb5069d2e62d2ea
+vendor/lib64/libalAILDC.so|11faaa653127491c4926c433c74e95c8220acf7badcc3f6272b8d4c6b533fb5d
+vendor/lib64/libalAI_Seg.so|70d3b9532251e297477ee324fd3f22c9af3b4ff1a5b3358dead966209d755a41
+vendor/lib64/libalCFR.so|bf8a0f1de604232d9eeb2f72bc38238840232f0e1b4ee0bb926711d50c174cb1
+vendor/lib64/libalNN.so|39fed1c43a6ce880172891027b2d0adf0be4ea46d8729afe32cf22d42e91eae1
+vendor/lib64/libalNN_engine.so|d40799c61f7be6209fb15f096bd6733099c3af93e9b8e07863c7e1de51e8f89e
+vendor/lib64/libalNN_gpu.so|2e5c28640e90c72e0193add40013007a9a58bf6edcb7ec137b67a157da07b6ed
+vendor/lib64/libalNN_snpe.so|108cb81961bf8f7b6bb1e5abcd30351ae5726b309a2de1774bc51267ac6347de
+vendor/lib64/libanc_dc_base.so|aa31c2509dbf92570fdeb569eb785d3e88566d84b990bfe84002c96ac5eb03ab
+vendor/lib64/libarcsoft_dualcam_refocus_image.so|7788cf466180a15e346415a47436661f425883c0ad3def21906088a6184c1111
+vendor/lib64/libarcsoft_high_dynamic_range.so|4ec58b4080b6f66946540c50b7f0a9b535cca7f5a272aae1129b8e3208ef171f
+vendor/lib64/libarcsoft_low_light_hdr.so|23866ba5cbfe49a60a50c296ed43bdf5e6f8adbe25d03969a813cf0cfb276b00
+vendor/lib64/libarcsoft_mf_superresolution.so|22ddd09a751493835dcfeb869624d8a49a77228bf1ad52a1e3fb3e5c01ea8b8f
+vendor/lib64/libarcsoft_qnnhtp.so|ee54c58754958c5ee4891dc6b6691980cf4059bef61139ac88e6d65e19cf778f
+vendor/lib64/libarcsoft_super_night_raw.so|867e382562c332708c1c529fa3f43e4cc0fe964a51fc18e7cb902d9f7ca14a2e
+vendor/lib64/libarcsoft_zoom_high_dynamic_range.so|3c5c06e4794c53bc6fffd96bcb12a0e9f345c9a0523a30c2c8d006e12abb253b
+vendor/lib64/libbeauty_face_interface.so|199f4123990b8e372b03f433d4eeb2bb546a7a1214cf91b135b600a5e925ff22
+vendor/lib64/libcom.xiaomi.debug.so|ed2ad54994a05dd5e0426f2047b06f77ee8085783b32a2f9ba5173422da15b21
+vendor/lib64/libcom.xiaomi.grallocutils.so|c22cdd7b7bfec9dcb48e2e45384a1fd2127d0e39d73620e1fb7e22bb23bb1d92
+vendor/lib64/libcom.xiaomi.metadatautils.so|313ed66e2bac4fd6342548c21070886a44a73eb9833748c62aadfa6bc8a6e57e
+vendor/lib64/libcom.xiaomi.pluginutils.so|c1e3000011c02f24c56cdf7208a5710cc70fcbc3571d2af9e9ba9b7b3f40412f
+vendor/lib64/libmiai_deblur.so|5acda3c3d7a9b0fa2b789115381f65aa611c3e912088472fc28fcec660a20977
+vendor/lib64/libmiai_portraitsupernight.so|ff31e4bb0b9390f686a6417d1d197b8b1ee4122e088a3c691d45cc388ff7f827
+vendor/lib64/libmialgo_ellc.so|dcb517e788cef5093d3c5b2b415cecb12438c9d943caf495d031ea5e063b1ebb
+vendor/lib64/libmialgo_ie_capture.so|c93213025a434dff2c05a1358f9b90c025c53ac55c42c7f1f12e9ab6f2bf3b1a
+vendor/lib64/libmialgo_pureView.so|e2fda9f64e965539043d2100cf5700b5ec2d338acb4413f9b7ac4b647571fad9
+vendor/lib64/libmialgoengine.so|18f4922a32fb5411c05862106baaf5c0c93e57a549b1aec3e6d0d7266212d4ca
+vendor/lib64/libmiphone_capture_bokeh_front.so|24a7e6891212c99eb9eebc6aed5449ee40bdeff9c2bcd587306dd6759d51bd7e
+vendor/lib64/librelight_only.so|aea81741e404212dd9588a0341afffa088e2e823edcb39c4b56d5e0869de09d3
+vendor/lib64/libsupermoon.so|8cfe43770690d08814392d79dc786ecb0a9ca83bdf5c5daf4d18305692f0975f
+vendor/lib64/libwa_opticalzoom_fusion.so|a433aec26b447e86355a7eb0479a2f5b2ec2f93c4310d0300402240d77caf473
+vendor/lib64/vendor.xiaomi.hardware.bgservice@1.0-impl.so|ee0861ddb4635b22e2a82b561ec6802bf0cd948eeed987a8a1374dc99aaf8d89
+vendor/lib64/vendor.xiaomi.hardware.bgservice@1.0.so|1532252ccc762bd3db8cc1cd105cf390e210fcf450d246b5fad974bf99d1332b
+vendor/lib64/vendor.xiaomi.hardware.campostproc@1.0-service-impl.so|60fc4625afd473dd41efb1fd86bdd94e66ec3dd7fb8608a350298d14f8e17af3
+vendor/lib64/vendor.xiaomi.hardware.campostproc@1.0.so|e9beab95c0e4ae7001f9f52f6b9d904e6e34274e58de02f758bc85e9e2bd44c5
 
 # === DSP modules loaded by the camera, sensors and audio stacks ===
 # Only modules referenced by listed blobs plus Hexagon v69 SNPE/QNN and EVA runtimes; VPP, XR tracking and other SoCs' modules are excluded.

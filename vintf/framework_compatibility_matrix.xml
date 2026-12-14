@@ -3,7 +3,8 @@
     SPDX-License-Identifier: Apache-2.0
 
     PixelExperience-Reborn Android 17: framework compatibility matrix extension
-    for the Qualcomm camera services and the Dolby services of mondrian's
+    for the Qualcomm camera services, the MIUI camera services (used by the MIUI
+    camera app through libmicampostproc_client) and the Dolby services of mondrian's
     vintf/manifest.xml and the NXP NFC extension of the source NFC HAL.
 -->
 <compatibility-matrix version="1.0" type="framework">
@@ -21,6 +22,22 @@
         <interface>
             <name>IPostProcService</name>
             <instance>camerapostprocservice</instance>
+        </interface>
+    </hal>
+    <hal format="hidl">
+        <name>vendor.xiaomi.hardware.bgservice</name>
+        <version>1.0</version>
+        <interface>
+            <name>IBGService</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl">
+        <name>vendor.xiaomi.hardware.campostproc</name>
+        <version>1.0</version>
+        <interface>
+            <name>IMiPostProcService</name>
+            <instance>default</instance>
         </interface>
     </hal>
     <!-- The Dolby Vision Codec2 store: the AOSP matrices accept only "software",

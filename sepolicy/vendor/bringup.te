@@ -23,4 +23,5 @@ hal_server_domain(vendor_mfp-daemon, hal_fingerprint)
 init_daemon_domain(vendor_mfp-daemon)
 type vendor_hal_camera_aon_hwservice, hwservice_manager_type;
 type vendor_hal_camera_postproc_hwservice, hwservice_manager_type;
+type vendor_hal_camerapostproc_xiaomi_hwservice, hwservice_manager_type;
 type hal_dms_hwservice, hwservice_manager_type;

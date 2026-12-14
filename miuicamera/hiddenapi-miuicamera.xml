@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: PixelExperience-Reborn
+    SPDX-License-Identifier: Apache-2.0
+
+    The HyperOS camera app uses hidden framework APIs: the camera2 metadata and
+    capture result internals in Java, and fields of android.view.Surface from its
+    JNI libraries. Stock allows them in system/etc/sysconfig/
+    hiddenapi-package-whitelist.xml.
+-->
+<config>
+    <hidden-api-whitelisted-app package="com.android.camera" />
+</config>

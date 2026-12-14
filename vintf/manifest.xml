@@ -4,7 +4,10 @@
 
     PixelExperience-Reborn Android 17: device HAL manifest of mondrian. The
     stock OS3.0.8.0 camera provider (CamX/CHI) and the camera services the CHI
-    override registers (post-processing, always-on camera); the stock Dolby
+    override registers (post-processing, always-on camera); the MIUI camera
+    services the Xiaomi HAL module (camera.xiaomi.so) registers in the provider:
+    the post-processing service of the MIUI camera app (campostproc) and its
+    background capture service (bgservice), as stock; the stock Dolby
     services: the Dolby media service of the DAX3 effects, the Codec2 store of
     the Dolby Vision decoders (dolbycodec2, instance "dolby" as stock) and the
     AOSP OMX service, which loads the Dolby audio decoders. See the platform
@@ -25,6 +28,16 @@
         <name>vendor.qti.hardware.camera.postproc</name>
         <transport>hwbinder</transport>
         <fqname>@1.0::IPostProcService/camerapostprocservice</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>vendor.xiaomi.hardware.bgservice</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IBGService/default</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>vendor.xiaomi.hardware.campostproc</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IMiPostProcService/default</fqname>
     </hal>
     <hal format="hidl">
         <name>android.hardware.media.c2</name>

@@ -67,7 +67,13 @@ class PropertiesTest(unittest.TestCase):
                                   r"ro\.surface_flinger\.|debug\.sf\.|dalvik\.vm\.heap|"
                                   r"ro\.vendor\.audio\.spk\.stereo$|"
                                   r"persist\.vendor\.audio\.voicecall\.speaker\.stereo$|"
-                                  r"ro\.vendor\.audio\.dolby\.dax\.support$)")
+                                  r"ro\.vendor\.audio\.dolby\.dax\.support$|"
+                                  r"ro\.hardware\.camera$)")
+
+    def test_camera_provider_loads_the_xiaomi_hal_module(self):
+        # camera.xiaomi.so wraps camera.qcom.so and runs the MIUI camera engine;
+        # the stock value.
+        self.assertEqual(self.props["ro.hardware.camera"], "xiaomi")
 
     def test_dolby_dax_is_announced(self):
         # Read by the OMXStore of frameworks/av (the Dolby OMX plugin) and by

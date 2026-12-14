@@ -9,12 +9,17 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LIST = ROOT / "proprietary-files.txt"
-# <file>[;<extract-utils argument>...]|<sha256>, as tools/extract_proprietary.py reads it.
-LINE = re.compile(r"^((?:vendor|odm)/[A-Za-z0-9_@+.,/-]+)(?:;[A-Z_]+(?:=[A-Za-z0-9_@+.,/-]+)?)*\|([0-9a-f]{64})$")
+# <file>[:<installed path>][;<extract-utils argument>...]|<sha256>, as tools/extract_proprietary.py
+# reads it; the source of a relocated file may be any stock partition.
+_PATH = r"(?:vendor|odm|system_ext|product|system)/[A-Za-z0-9_@+.,/-]+"
+LINE = re.compile(rf"^({_PATH})(?::({_PATH}))?((?:;[A-Z_]+(?:=[A-Za-z0-9_@+.,/-]+)?)*)\|([0-9a-f]{{64}})$")
+# The partitions this list installs to.
+INSTALLED = re.compile(r"^(vendor|odm|system_ext)/")
 
 FORBIDDEN = [
-    r"libmialgoengine\.so$", r"/com\.xiaomi\.plugin\.", r"campostproc", r"/camera\.xiaomi\.so$",
     r"/bin/hw/vendor\.xiaomi\.", r"soter", r"mlipay", r"wfd", r"perf-hal",
+    # MIUI camera: the QuickCamera service needs the MIUI framework (MIUI_CAMERA below).
+    r"quickcamera",
     # Dolby: only the sections of DOLBY below (MiSound needs the MIUI
     # framework; the 64-bit Codec2 and OMX copies have no user here).
     r"/libmisoundfx\.so$", r"^vendor/lib64/(c2\.dolby\.|libdolbyvision|libdolbyottcameracontrol|libstagefright_soft_|"
@@ -47,6 +52,16 @@ DOLBY = {
         "vendor/lib/c2.dolby.hevc.sec.dec.so", "vendor/lib/c2.dolby.store.so",
         "vendor/lib/libdolbyottcameracontrol.so", "vendor/lib/libdolbyvision.so"},
 }
+# The MIUI camera section: what it installs outside vendor and odm, as
+# "<installed path>;<arguments>".
+MIUI_CAMERA = "MIUI Camera: the HyperOS camera app, its HAL extension and the MIVI algorithm engine"
+MIUI_CAMERA_SYSTEM_EXT = {
+    "system_ext/priv-app/MiuiCamera/MiuiCamera.apk;PRESIGNED;OVERRIDES=Camera2",
+    "system_ext/lib64/libcamera_algoup_jni.xiaomi.so;",
+    "system_ext/lib64/libcamera_mianode_jni.xiaomi.so;",
+    "system_ext/lib64/libmicampostproc_client.so;",
+    "system_ext/lib64/vendor.xiaomi.hardware.campostproc@1.0.so;MODULE_SUFFIX=_system_ext",
+}
 # The five mondrian cameras: wide (two module vendors), front, ultra-wide, macro.
 CAMERA_SENSORS = ["mondrian_aac_ov64b40_wide_ii", "mondrian_sunny_ov64b40_wide_i", "ov16a1q_front",
                   "ov08d10_ultra", "ov02b10_macro"]
@@ -66,10 +81,17 @@ def entries():
         match = LINE.match(line)
         assert match, f"line {number}: {raw!r}"
         assert section, f"line {number}: entry before the first section"
-        assert match.group(1) not in seen, f"line {number}: duplicate {match.group(1)}"
-        seen.add(match.group(1))
-        rows.append((section, match.group(1)))
+        path = match.group(2) or match.group(1)
+        assert INSTALLED.match(path), f"line {number}: installs {path}"
+        assert path not in seen, f"line {number}: duplicate {path}"
+        seen.add(path)
+        rows.append((section, path))
+        ARGS[path] = match.group(3).lstrip(";")
     return rows
+
+
+# The extract-utils arguments of each installed path.
+ARGS = {}
 
 
 class MondrianProprietaryList(unittest.TestCase):
@@ -101,6 +123,32 @@ class MondrianProprietaryList(unittest.TestCase):
         named = {p for _, p in self.rows if "dolby" in p.lower()}
         dolby_sections = {p for s, p in self.rows if s in DOLBY}
         self.assertEqual(named - dolby_sections, {"vendor/etc/thermal-dolbyvision.conf"})
+
+    def test_miui_camera(self):
+        section = {p for s, p in self.rows if s == MIUI_CAMERA}
+        outside = {f"{p};{ARGS[p]}" for p in self.paths if not p.startswith(("vendor/", "odm/"))}
+        self.assertEqual(outside, MIUI_CAMERA_SYSTEM_EXT)
+        self.assertLessEqual({p.split(";")[0] for p in outside}, section)
+        for required in ("vendor/lib64/hw/camera.xiaomi.so", "vendor/lib64/libmialgoengine.so",
+                         "vendor/lib64/vendor.xiaomi.hardware.bgservice@1.0-impl.so",
+                         "vendor/lib64/vendor.xiaomi.hardware.campostproc@1.0-service-impl.so"):
+            self.assertIn(required, section)
+        self.assertGreaterEqual(sum("/camera/plugins/com.xiaomi.plugin." in p for p in section), 20)
+        shipped = set(self.paths)
+        common = next((d / "proprietary-files.txt" for d in (ROOT.parent / "android_device_xiaomi_sm8450-common",
+                                                              ROOT.parent / "sm8450-common") if d.is_dir()), None)
+        if common:  # the Qualcomm libraries (libOpenCL, libcdsprpc, libSNPE) come from the common list
+            shipped |= {line.split("|")[0].split(";")[0] for line in common.read_text().splitlines()
+                        if line and not line.startswith("#")}
+        # The vendor libraries the app may load (miuicamera/public.libraries.txt) are shipped.
+        public = [line.split()[0] for line in (ROOT / "miuicamera/public.libraries.txt").read_text().splitlines()
+                  if line.strip() and not line.startswith("#")]
+        self.assertTrue(public)
+        for lib in public:
+            if common or lib.startswith(("libmi", "libxmi")):
+                self.assertTrue({f"vendor/lib64/{lib}", f"odm/lib64/{lib}"} & shipped, lib)
+        # The provider loads camera.xiaomi.so (hw_get_module "camera", ro.hardware.camera).
+        self.assertRegex((ROOT / "vendor.prop").read_text(), r"(?m)^ro\.hardware\.camera=xiaomi$")
 
     def test_device_hardware_is_covered(self):
         for sensor in CAMERA_SENSORS:

@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# Vendor libraries that apps may load (libnativeloader, sphal namespace).
+# These are the vendor libraries the HyperOS camera app (com.android.camera)
+# declares with uses-native-library and its JNI libraries link: Snapdragon
+# neural processing, OpenCL, the CDSP RPC and the Xiaomi algorithms of AI
+# vision, slow motion and the document OCR (odm). 64-bit only, as the app.
+libSNPE.so 64
+libOpenCL.so 64
+libcdsprpc.so 64
+libmialgo_ai_vision.so 64
+libmialgo_utils.so 64
+libxmi_slow_motion_mein.so 64
+libmiocr.so 64

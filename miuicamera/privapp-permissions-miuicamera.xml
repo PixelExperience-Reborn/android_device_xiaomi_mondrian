@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: PixelExperience-Reborn
+    SPDX-License-Identifier: Apache-2.0
+
+    Privileged permissions of the HyperOS camera app (system_ext/priv-app/MiuiCamera):
+    every signature|privileged permission of the Android 17 framework that it
+    requests, as the stock privapp-permissions-product.xml grants them. Its
+    signature-only requests (DEVICE_POWER, INJECT_EVENTS, CONTROL_DISPLAY_BRIGHTNESS,
+    CONTROL_DEVICE_STATE, INTERACT_ACROSS_USERS_FULL) stay denied: the app catches
+    the failure, and only the brightness boost of its viewfinder is lost.
+-->
+<permissions>
+    <privapp-permissions package="com.android.camera">
+        <permission name="android.permission.INTERACT_ACROSS_USERS" />
+        <permission name="android.permission.LOG_COMPAT_CHANGE" />
+        <permission name="android.permission.MANAGE_USB" />
+        <permission name="android.permission.READ_COMPAT_CHANGE_CONFIG" />
+        <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
+        <permission name="android.permission.SYSTEM_CAMERA" />
+        <permission name="android.permission.TURN_SCREEN_ON" />
+        <permission name="android.permission.WRITE_MEDIA_STORAGE" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+</permissions>

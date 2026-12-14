@@ -1,5 +1,6 @@
-"""VINTF of mondrian: the stock camera provider and the camera services the
-CHI override registers, and the stock Dolby services (the Dolby media service,
+"""VINTF of mondrian: the stock camera provider, the camera services the
+CHI override registers and the services of the MIUI camera HAL extension
+(camera.xiaomi.so), and the stock Dolby services (the Dolby media service,
 the Dolby Vision Codec2 store, the OMX service of the Dolby audio decoders),
 checked with the rules of sm8450-common's VINTF test (FCM level 7, the
 framework matrix extension, servers in the lists)."""
@@ -37,6 +38,14 @@ SERVERS = {
     "vendor.qti.hardware.camera.postproc": [
         "vendor/lib64/hw/com.qti.chi.override.so",
         "vendor/lib64/vendor.qti.hardware.camera.postproc@1.0-service-impl.so"],
+    # Registered by the MIUI camera HAL extension (ro.hardware.camera=xiaomi)
+    # inside the camera provider.
+    "vendor.xiaomi.hardware.bgservice": [
+        "vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64", "vendor/lib64/hw/camera.xiaomi.so",
+        "vendor/lib64/vendor.xiaomi.hardware.bgservice@1.0-impl.so"],
+    "vendor.xiaomi.hardware.campostproc": [
+        "vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64", "vendor/lib64/hw/camera.xiaomi.so",
+        "vendor/lib64/vendor.xiaomi.hardware.campostproc@1.0-service-impl.so"],
     # IComponentStore/dolby; IComponentStore/default is sm8450-common's.
     "android.hardware.media.c2": ["vendor/bin/hw/dolbycodec2", "vendor/lib/c2.dolby.store.so"],
     # The AOSP OMX service (BUILT) with the Dolby OMX plugin.
@@ -70,6 +79,19 @@ class MondrianVintfTest(common.VintfTest):
     # The Dolby Vision store keeps its stock instance name, which the AOSP
     # matrices do not accept (as the stock system matrix of OS3.0.8.0 does).
     ANDROID_EXTENSIONS = frozenset({("hidl", "android.hardware.media.c2", "IComponentStore", "dolby")})
+
+    # The vendor.xiaomi services sm8450-common leaves out that mondrian declares:
+    # those of the MIUI camera HAL extension, which the HyperOS camera app uses.
+    MIUI_CAMERA = frozenset({"vendor.xiaomi.hardware.bgservice", "vendor.xiaomi.hardware.campostproc"})
+
+    def test_left_out_stays_out(self):
+        instances = self.instances
+        try:
+            self.instances = [i for i in instances if i[1] not in self.MIUI_CAMERA]
+            super().test_left_out_stays_out()
+        finally:
+            self.instances = instances
+        self.assertEqual({i[1] for i in instances if i[1] in self.MIUI_CAMERA}, self.MIUI_CAMERA)
 
     def test_framework_matrix_extension_matches_the_manifest(self):
         declared = {(f, n, i, x) for f, n, _, i, x in self.instances

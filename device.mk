@@ -21,6 +21,11 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/init/touch_report.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/touch_report.rc
 
+# High touch polling rate: touch/ applies the choice of Settings (Display > Refresh rate)
+# to the report rate of goodix_core, 240 or 480 Hz.
+PRODUCT_PACKAGES += \
+    touch_polling
+
 # Memory: the watermark scale factor of the stock post_boot script for mondrian
 # (rootdir/etc/init/init.mondrian.memory.rc).
 PRODUCT_COPY_FILES += \

@@ -1,0 +1,21 @@
+//
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// High touch polling rate: applies the choice of Settings (persist.sys.pe.touch_high_polling_rate)
+// to the report rate of goodix_core, again after every resume of the touch controller.
+cc_binary {
+    name: "touch_polling",
+    vendor: true,
+    init_rc: ["touch_polling.rc"],
+    srcs: ["touch_polling.cpp"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+    ],
+    shared_libs: [
+        "libbase",
+    ],
+}

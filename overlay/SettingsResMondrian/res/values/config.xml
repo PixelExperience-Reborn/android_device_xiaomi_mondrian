@@ -3,6 +3,8 @@
 <resources>
     <!-- 120 Hz panel: Smooth display setting. -->
     <bool name="config_show_smooth_display">true</bool>
+    <!-- High touch polling rate (240 / 480 Hz of goodix_core), applied by touch_polling. -->
+    <bool name="config_pe_supportsHighTouchPollingRate">true</bool>
     <!-- Color modes: the "Saturated" name goes to the panel's native mode 256
          (config_availableColorModes of FrameworksResMondrian). -->
     <integer-array name="config_color_mode_options_values" translatable="false">

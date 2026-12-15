@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# High touch polling rate (touch/touch_polling.cpp). It starts once the boot is over, when
+# touch_report has set up the controller and the persistent properties are loaded; the
+# report rate node goes to system in touch_report.rc.
+
+service vendor.touch_polling /vendor/bin/touch_polling
+    class hal
+    user system
+    group system
+    disabled
+
+on property:sys.boot_completed=1
+    start vendor.touch_polling

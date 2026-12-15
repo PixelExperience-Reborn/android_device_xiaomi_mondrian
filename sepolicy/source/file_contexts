@@ -12,3 +12,6 @@
 # AIDL fingerprint HAL of fingerprint/.
 /dev/xiaomi-touch                                                   u:object_r:vendor_xiaomi_touch_device:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.mondrian u:object_r:hal_fingerprint_mondrian_exec:s0
+
+# High touch polling rate: the service of touch/ (types in sepolicy/vendor/touch_polling.te).
+/(vendor|system/vendor)/bin/touch_polling                           u:object_r:touch_polling_exec:s0

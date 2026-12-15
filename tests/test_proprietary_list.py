@@ -3,8 +3,10 @@
 The list is consumed by device/xiaomi/sm8450-common/tools/extract_proprietary.py,
 which reproduces every file from the pinned official OTA and checks its SHA-256.
 """
+import os
 from pathlib import Path
 import re
+import struct
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +96,44 @@ def entries():
 ARGS = {}
 
 
+def elf_soname(path):
+    """DT_SONAME of an ELF shared library, or None (read from the dynamic segment)."""
+    data = Path(path).read_bytes()
+    if data[:4] != b"\x7fELF":
+        return None
+    wide, end = data[4] == 2, "<" if data[5] == 1 else ">"
+    if wide:
+        phoff, phentsize, phnum = struct.unpack_from(end + "Q", data, 0x20)[0], *struct.unpack_from(end + "HH", data, 0x36)
+        ph, dyn = end + "IIQQQQQQ", end + "qQ"
+    else:
+        phoff, phentsize, phnum = struct.unpack_from(end + "I", data, 0x1C)[0], *struct.unpack_from(end + "HH", data, 0x2A)
+        ph, dyn = end + "IIIIIIII", end + "iI"
+    loads, dynamic = [], None
+    for i in range(phnum):
+        fields = struct.unpack_from(ph, data, phoff + i * phentsize)
+        if wide:
+            kind, offset, vaddr, filesz = fields[0], fields[2], fields[3], fields[5]
+        else:
+            kind, offset, vaddr, filesz = fields[0], fields[1], fields[2], fields[4]
+        if kind == 1:
+            loads.append((vaddr, offset, filesz))
+        elif kind == 2:
+            dynamic = (offset, filesz)
+    if dynamic is None:
+        return None
+    tags, step = {}, struct.calcsize(dyn)
+    for pos in range(dynamic[0], dynamic[0] + dynamic[1], step):
+        tag, value = struct.unpack_from(dyn, data, pos)
+        if tag == 0:
+            break
+        tags.setdefault(tag, value)
+    if 14 not in tags or 5 not in tags:  # DT_SONAME, DT_STRTAB
+        return None
+    strtab = next(off + tags[5] - va for va, off, size in loads if va <= tags[5] < va + size)
+    start = strtab + tags[14]
+    return data[start:data.index(b"\0", start)].decode()
+
+
 class MondrianProprietaryList(unittest.TestCase):
     rows = entries()
     paths = {path for _, path in rows}
@@ -159,6 +199,33 @@ class MondrianProprietaryList(unittest.TestCase):
                          "vendor/firmware/aw882xx_acf.bin", "vendor/bin/hw/mfp-daemon",
                          "odm/lib64/vendor.xiaomi.hardware.fx.tunnel@1.0.so"):
             self.assertIn(required, self.paths)
+
+    def test_soname_matches_the_installed_name(self):
+        # Soong's check_elf_files refuses a prebuilt whose DT_SONAME is not its file name. A stock
+        # library loaded only with dlopen() by its file name (libalNN_snpe.so keeps the SONAME
+        # libalNN.so) is listed with DISABLE_CHECKELF so that the blob stays as stock.
+        stock = os.environ.get("MONDRIAN_STOCK_FS")
+        if not stock:
+            self.skipTest("needs MONDRIAN_STOCK_FS (the extracted stock OS3.0.8.0)")
+        sources = {}
+        for raw in LIST.read_text().splitlines():
+            match = LINE.match(raw.strip())
+            if match:
+                sources[match.group(2) or match.group(1)] = match.group(1)
+        checked = 0
+        for path, source in sorted(sources.items()):
+            # extract-utils writes prebuilt_rfsa (DSP) and kernel module rules for these, not cc_prebuilt.
+            if not re.search(r"/lib(64)?/.+\.so$", path) or re.search(r"/lib/(rfsa|modules)/", path):
+                continue
+            soname = elf_soname(Path(stock) / source)
+            checked += 1
+            with self.subTest(path=path):
+                if soname not in (None, path.rsplit("/", 1)[1]):
+                    self.assertTrue({"DISABLE_CHECKELF", "FIX_SONAME"} & set(ARGS[path].split(";")),
+                                    f"SONAME {soname}")
+        self.assertGreater(checked, 300)
+        self.assertEqual(elf_soname(Path(stock) / "vendor/lib64/libalNN_snpe.so"), "libalNN.so")
+        self.assertEqual(ARGS["vendor/lib64/libalNN_snpe.so"], "DISABLE_CHECKELF")
 
     def test_header_states_provenance_and_no_redistribution(self):
         head = LIST.read_text().split("# ===", 1)[0]

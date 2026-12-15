@@ -789,7 +789,10 @@ vendor/lib64/libalCFR.so|bf8a0f1de604232d9eeb2f72bc38238840232f0e1b4ee0bb926711d
 vendor/lib64/libalNN.so|39fed1c43a6ce880172891027b2d0adf0be4ea46d8729afe32cf22d42e91eae1
 vendor/lib64/libalNN_engine.so|d40799c61f7be6209fb15f096bd6733099c3af93e9b8e07863c7e1de51e8f89e
 vendor/lib64/libalNN_gpu.so|2e5c28640e90c72e0193add40013007a9a58bf6edcb7ec137b67a157da07b6ed
-vendor/lib64/libalNN_snpe.so|108cb81961bf8f7b6bb1e5abcd30351ae5726b309a2de1774bc51267ac6347de
+# libalNN_snpe.so is the SNPE build of libalNN: stock ships it with the SONAME libalNN.so and
+# libalAI_Seg opens it with dlopen() by its file name, so nothing links it. The blob stays as
+# stock (no FIX_SONAME) and only its SONAME check is skipped (DISABLE_CHECKELF).
+vendor/lib64/libalNN_snpe.so;DISABLE_CHECKELF|108cb81961bf8f7b6bb1e5abcd30351ae5726b309a2de1774bc51267ac6347de
 vendor/lib64/libanc_dc_base.so|aa31c2509dbf92570fdeb569eb785d3e88566d84b990bfe84002c96ac5eb03ab
 vendor/lib64/libarcsoft_dualcam_refocus_image.so|7788cf466180a15e346415a47436661f425883c0ad3def21906088a6184c1111
 vendor/lib64/libarcsoft_high_dynamic_range.so|4ec58b4080b6f66946540c50b7f0a9b535cca7f5a272aae1129b8e3208ef171f

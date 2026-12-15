@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Partial update: the panel declares it in the DTBO and display_partial_update applies the
+         switch to the stock composer. -->
+    <bool name="config_partialUpdateAvailable">true</bool>
+</resources>

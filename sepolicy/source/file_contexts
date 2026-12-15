@@ -15,3 +15,6 @@
 
 # High touch polling rate: the service of touch/ (types in sepolicy/vendor/touch_polling.te).
 /(vendor|system/vendor)/bin/touch_polling                           u:object_r:touch_polling_exec:s0
+
+# Partial update switch: the service of display/ (types in sepolicy/vendor/display_partial_update.te).
+/(vendor|system/vendor)/bin/display_partial_update                  u:object_r:display_partial_update_exec:s0

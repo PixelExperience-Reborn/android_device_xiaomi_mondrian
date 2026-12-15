@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# Partial update switch (display/display_partial_update.cpp). It starts with the display
+# composer, whose IDisplayConfig service it calls, and follows the composer across restarts.
+
+service vendor.display_partial_update /vendor/bin/display_partial_update
+    class hal
+    user system
+    group system graphics
+    disabled
+
+on property:init.svc.vendor.qti.hardware.display.composer=running
+    start vendor.display_partial_update

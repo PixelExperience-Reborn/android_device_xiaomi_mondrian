@@ -46,7 +46,7 @@ class MondrianOverlayTest(unittest.TestCase):
         self.assertEqual(set(found), {
             "FrameworksResMondrian", "FrameworksResMondrianGlobal", "SettingsProviderResMondrian",
             "SettingsProviderResMondrianCN", "SettingsResMondrian", "SystemUIResMondrian",
-            "WifiResMondrian", "WifiResMondrianCN"})
+            "ScreenResolutionResMondrian", "WifiResMondrian", "WifiResMondrianCN"})
         # Region overlays apply over the default ones.
         for name, region in [("FrameworksResMondrianGlobal", "GL"), ("SettingsProviderResMondrianCN", "CN"),
                              ("WifiResMondrianCN", "CN")]:

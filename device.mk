@@ -26,6 +26,16 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     touch_polling
 
+# Screen resolution: Settings > Display > Screen resolution (packages/apps/ScreenResolution),
+# WQHD+ or FHD+ through the forced display size of the window manager, with the density
+# following it (config_densityFollowsForcedSize in FrameworksResMondrian). Its partial update
+# switch is applied to the stock composer by display/; the panel declares partial update in
+# the DTBO (tools/stock_kernel.py of sm8450-common).
+PRODUCT_PACKAGES += \
+    ScreenResolution \
+    ScreenResolutionResMondrian \
+    display_partial_update
+
 # Memory: the watermark scale factor of the stock post_boot script for mondrian
 # (rootdir/etc/init/init.mondrian.memory.rc).
 PRODUCT_COPY_FILES += \

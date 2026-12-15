@@ -1,0 +1,23 @@
+//
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Partial update switch: applies the choice of Settings > Display > Screen resolution
+// (persist.sys.pe.partial_update) to the stock display composer through its IDisplayConfig
+// AIDL service, again after every restart of the composer.
+cc_binary {
+    name: "display_partial_update",
+    vendor: true,
+    init_rc: ["display_partial_update.rc"],
+    srcs: ["display_partial_update.cpp"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+    ],
+}

@@ -328,4 +328,9 @@
         <!-- White Y --> <item>1.000000</item>
         <!-- White Z --> <item>1.089058</item>
     </string-array>
+    <!-- Screen resolution (Settings > Display > Screen resolution) forces 1080x2400 on the
+         1440x3200 panel: the density follows the forced size (560 -> 420 dpi), so the interface
+         keeps its physical size and apps that compare it with the physical DPI (MIUI Camera)
+         lay out as on the native resolution. -->
+    <bool name="config_densityFollowsForcedSize">true</bool>
 </resources>

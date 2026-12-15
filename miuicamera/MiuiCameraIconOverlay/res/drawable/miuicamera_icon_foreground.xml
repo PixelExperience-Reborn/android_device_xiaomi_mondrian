@@ -1,34 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- A camera body with a lens, inside the 66dp safe zone of the 108dp icon. -->
+<!-- A black lens seen from the front (body, knurled grip ring, groove, glass
+     with its iris and reflections) and a red dot beside it, all inside the
+     66dp safe zone of the 108dp adaptive icon, so every launcher shape shows
+     it whole. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Body with the viewfinder hump. -->
-    <path
-        android:fillColor="@color/miuicamera_icon_body"
-        android:pathData="M38,40H42V37A4,4 0,0 1,46 33H62A4,4 0,0 1,66 37V40H70A9,9 0,0 1,79 49V65A9,9 0,0 1,70 74H38A9,9 0,0 1,29 65V49A9,9 0,0 1,38 40Z" />
-    <!-- Lens barrel. -->
+    <!-- Lens body. -->
     <path
         android:fillColor="@color/miuicamera_icon_lens"
-        android:pathData="M41,57a13,13 0,1 0,26 0a13,13 0,1 0,-26 0Z" />
-    <!-- Lens ring. -->
+        android:pathData="M29,54a25,25 0,1 0,50 0a25,25 0,1 0,-50 0Z" />
+    <!-- Grip ring, lit from the top left. -->
+    <path android:pathData="M32.5,54a21.5,21.5 0,1 0,43 0a21.5,21.5 0,1 0,-43 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="39"
+                android:startY="35"
+                android:endX="69"
+                android:endY="73"
+                android:startColor="#FF55575E"
+                android:endColor="#FF1E1F23" />
+        </aapt:attr>
+    </path>
+    <!-- Groove between the ring and the glass. -->
     <path
-        android:fillColor="@color/miuicamera_icon_accent"
-        android:pathData="M43.5,57a10.5,10.5 0,1 0,21 0a10.5,10.5 0,1 0,-21 0Z" />
+        android:fillColor="@color/miuicamera_icon_groove"
+        android:pathData="M35,54a19,19 0,1 0,38 0a19,19 0,1 0,-38 0Z" />
     <!-- Glass. -->
+    <path android:pathData="M38.5,54a15.5,15.5 0,1 0,31 0a15.5,15.5 0,1 0,-31 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="50"
+                android:centerY="49"
+                android:gradientRadius="19"
+                android:startColor="#FF384052"
+                android:endColor="#FF07080B" />
+        </aapt:attr>
+    </path>
+    <!-- Iris. -->
     <path
-        android:fillColor="@color/miuicamera_icon_lens"
-        android:pathData="M46.5,57a7.5,7.5 0,1 0,15 0a7.5,7.5 0,1 0,-15 0Z" />
-    <!-- Reflection. -->
+        android:fillColor="@color/miuicamera_icon_iris_ring"
+        android:pathData="M45.5,54a8.5,8.5 0,1 0,17 0a8.5,8.5 0,1 0,-17 0Z" />
     <path
-        android:fillColor="@color/miuicamera_icon_body"
-        android:fillAlpha="0.9"
-        android:pathData="M48.6,53.8a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0Z" />
-    <!-- Flash. -->
+        android:fillColor="@color/miuicamera_icon_iris"
+        android:pathData="M48,54a6,6 0,1 0,12 0a6,6 0,1 0,-12 0Z" />
+    <!-- Reflections. -->
     <path
-        android:fillColor="@color/miuicamera_icon_accent"
-        android:pathData="M69,46a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0Z" />
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.32"
+        android:pathData="M42.46,49.54a5,2.4 -45,1 0,7.07 -7.07a5,2.4 -45,1 0,-7.07 7.07Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.22"
+        android:pathData="M59,60.5a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0Z" />
+    <!-- Red dot. -->
+    <path
+        android:fillColor="@color/miuicamera_icon_dot"
+        android:pathData="M72,33a3,3 0,1 0,6 0a3,3 0,1 0,-6 0Z" />
 </vector>

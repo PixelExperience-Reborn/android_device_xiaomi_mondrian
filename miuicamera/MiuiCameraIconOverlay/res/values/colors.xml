@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <color name="miuicamera_icon_background">#FF1D1E22</color>
-    <color name="miuicamera_icon_body">#FFF4F4F6</color>
-    <color name="miuicamera_icon_lens">#FF1D1E22</color>
-    <color name="miuicamera_icon_accent">#FFFF7A3D</color>
+    <!-- Light grey plate under a black lens with a red dot, the look of a
+         classic rangefinder camera. -->
+    <color name="miuicamera_icon_background">#FFF2F3F5</color>
+    <color name="miuicamera_icon_lens">#FF0D0D0F</color>
+    <color name="miuicamera_icon_groove">#FF060607</color>
+    <color name="miuicamera_icon_iris_ring">#FF1A1D24</color>
+    <color name="miuicamera_icon_iris">#FF020203</color>
+    <color name="miuicamera_icon_dot">#FFE53935</color>
 </resources>

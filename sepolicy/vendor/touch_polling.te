@@ -6,8 +6,8 @@ init_daemon_domain(touch_polling)
 type vendor_sysfs_touch_report_rate, sysfs_type, fs_type;
 type vendor_sysfs_touch_suspend_state, sysfs_type, fs_type;
 
-# The choice of Settings: persist.sys.pe.touch_high_polling_rate (persist.sys., system_prop).
-get_prop(touch_polling, system_prop)
+# The choice of Settings: persist.sys.pe.touch_high_polling_rate (sepolicy/system_ext).
+get_prop(touch_polling, pe_touch_polling_prop)
 
 # switch_report_rate of goodix_core, and the suspend state of xiaomi_touch it waits on.
 allow touch_polling vendor_sysfs_touch_report_rate:file rw_file_perms;

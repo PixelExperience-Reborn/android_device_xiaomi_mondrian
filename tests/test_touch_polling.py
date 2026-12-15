@@ -8,8 +8,8 @@ the report rate command of the controller, "0" for 240 Hz and any other value fo
 resets the controller on every resume without sending it again, and xiaomi_touch
 announces the end of each resume on suspend_state (0, with sysfs_notify).
 touch_polling applies the choice of Settings (persist.sys.pe.touch_high_polling_rate,
-a system_prop that Settings may set and vendor domains may read) at start, when
-it changes and after every resume."""
+pe_touch_polling_prop of sepolicy/system_ext: Settings sets it, vendor domains read
+it) at start, when it changes and after every resume."""
 import os
 import re
 import unittest
@@ -52,7 +52,7 @@ class TouchPollingTest(unittest.TestCase):
         # 240 Hz first, so the driver sends 480 Hz again after a reset of the controller.
         apply = src.split("void ApplyLocked", 1)[1].split("\n    }\n", 1)[0]
         self.assertLess(apply.index('WriteReportRate("0")'), apply.index('WriteReportRate("1")'))
-        # A persist.sys. property is a system_prop: Settings sets it, vendor domains read it.
+        # A persist.sys. property of Settings (pe_touch_polling_prop, tests/test_pe_switch_properties.py).
         self.assertTrue(PROPERTY.startswith("persist.sys."))
 
     def test_report_rate_node_belongs_to_system(self):
@@ -75,7 +75,7 @@ class TouchPollingTest(unittest.TestCase):
             "init_daemon_domain(touch_polling)",
             "type vendor_sysfs_touch_report_rate, sysfs_type, fs_type;",
             "type vendor_sysfs_touch_suspend_state, sysfs_type, fs_type;",
-            "get_prop(touch_polling, system_prop)",
+            "get_prop(touch_polling, pe_touch_polling_prop)",
             "allow touch_polling vendor_sysfs_touch_report_rate:file rw_file_perms;",
             "allow touch_polling vendor_sysfs_touch_suspend_state:file r_file_perms;",
             # touch_report keeps reading the suspend state under its new label.

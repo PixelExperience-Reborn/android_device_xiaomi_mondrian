@@ -1,0 +1,11 @@
+# The switches of PE that system apps set and the vendor services of this tree apply.
+# A persist.sys. property is a system_prop, a core_property_type that no vendor domain
+# may read (compatible_property_only in system/sepolicy private/property.te), so each
+# switch has a system restricted type: only coredomain sets it, vendor domains read it.
+# Public, so that the vendor policy of this tree can name it (system_ext_mapping_file).
+
+# persist.sys.pe.partial_update: set by ScreenResolution, applied by display_partial_update.
+system_restricted_prop(pe_partial_update_prop)
+
+# persist.sys.pe.touch_high_polling_rate: set by Settings, applied by touch_polling.
+system_restricted_prop(pe_touch_polling_prop)

@@ -3,8 +3,8 @@ type display_partial_update, domain;
 type display_partial_update_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(display_partial_update)
 
-# The choice of Settings: persist.sys.pe.partial_update (persist.sys., system_prop).
-get_prop(display_partial_update, system_prop)
+# The choice of ScreenResolution: persist.sys.pe.partial_update (sepolicy/system_ext).
+get_prop(display_partial_update, pe_partial_update_prop)
 
 # controlPartialUpdate of the IDisplayConfig AIDL service of the stock composer
 # (vendor.qti.hardware.display.config.IDisplayConfig/default, service_contexts of sm8450-common).

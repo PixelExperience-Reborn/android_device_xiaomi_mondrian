@@ -5,8 +5,9 @@ The resolution is a forced display size of the window manager (the ScreenResolut
 app of packages/apps/ScreenResolution), with the density following it
 (config_densityFollowsForcedSize). Partial update: the panel timings of the DTBO
 declare it (tools/stock_kernel.py of sm8450-common), and display/display_partial_update
-applies the switch of the app (persist.sys.pe.partial_update, a system_prop the app
-sets as the system uid and vendor domains may read) to the stock composer through
+applies the switch of the app (persist.sys.pe.partial_update, pe_partial_update_prop of
+sepolicy/system_ext: the app sets it as the system uid, vendor domains read it) to the
+stock composer through
 controlPartialUpdate of its IDisplayConfig AIDL service, again after every restart
 of the composer."""
 import os
@@ -107,7 +108,7 @@ class ScreenResolutionTest(unittest.TestCase):
             "type display_partial_update, domain;",
             "type display_partial_update_exec, exec_type, vendor_file_type, file_type;",
             "init_daemon_domain(display_partial_update)",
-            "get_prop(display_partial_update, system_prop)",
+            "get_prop(display_partial_update, pe_partial_update_prop)",
             "binder_use(display_partial_update)",
             "allow display_partial_update vendor_hal_vnddisplayconfig_service:service_manager find;",
             "binder_call(display_partial_update, hal_graphics_composer_server)",

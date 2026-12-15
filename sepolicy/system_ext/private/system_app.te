@@ -1,0 +1,7 @@
+# The switches of PE (public/property.te), both set by apps of the system uid.
+
+# ScreenResolution: the partial update switch.
+set_prop(system_app, pe_partial_update_prop)
+
+# Settings: the high touch polling rate.
+set_prop(system_app, pe_touch_polling_prop)

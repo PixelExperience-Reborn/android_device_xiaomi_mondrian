@@ -115,6 +115,10 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 # Labels written by hand (NFC, fingerprint on display): the generator rewrites
 # sepolicy/vendor/file_contexts.
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/source
+# The property types of the PE switches that system apps set and the vendor
+# services of this tree read: system_ext public, so the vendor policy can name them.
+SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/public
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/private
 
 # Proprietary files
 include vendor/xiaomi/mondrian/BoardConfigVendor.mk

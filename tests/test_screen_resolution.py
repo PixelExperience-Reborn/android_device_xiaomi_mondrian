@@ -46,6 +46,8 @@ class ScreenResolutionTest(unittest.TestCase):
                          "org.pixelexperience.screenresolution")
         values = bools("overlay/ScreenResolutionResMondrian/res/values/config.xml")
         self.assertEqual(values.get("config_partialUpdateAvailable"), "true")
+        # MIUI Camera reads the resolution in use from persist.sys.miui_resolution.
+        self.assertEqual(values.get("config_publishMiuiResolution"), "true")
 
     def test_service_is_built_and_started_with_the_composer(self):
         bp = read("display/Android.bp")

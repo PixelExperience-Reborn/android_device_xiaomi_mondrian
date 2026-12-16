@@ -17,6 +17,9 @@ SWITCHES = {
     "persist.sys.pe.partial_update": ("pe_partial_update_prop", "display_partial_update"),
     "persist.sys.pe.touch_high_polling_rate": ("pe_touch_polling_prop", "touch_polling"),
 }
+# The resolution in use as HyperOS publishes it: ScreenResolution (system_app) sets it, MIUI
+# Camera (priv_app) reads it; no vendor domain does, so the type is system internal.
+MIUI_RESOLUTION = ("persist.sys.miui_resolution", "miui_resolution_prop")
 
 
 def read(path):
@@ -41,16 +44,29 @@ class PeSwitchPropertiesTest(unittest.TestCase):
         public = rules(read("sepolicy/system_ext/public/property.te"))
         self.assertEqual(sorted(public), sorted(f"system_restricted_prop({t})" for t, _ in SWITCHES.values()))
 
-    def test_exact_bool_labels(self):
+    def test_exact_labels(self):
         contexts = [line.split() for line in rules(read("sepolicy/system_ext/private/property_contexts"))]
+        name, prop_type = MIUI_RESOLUTION
         self.assertEqual(
             sorted(contexts),
-            sorted([name, f"u:object_r:{t}:s0", "exact", "bool"] for name, (t, _) in SWITCHES.items()))
+            sorted([[name, f"u:object_r:{t}:s0", "exact", "bool"] for name, (t, _) in SWITCHES.items()]
+                   + [[name, f"u:object_r:{prop_type}:s0", "exact", "string"]]))
+
+    def test_miui_resolution_is_system_internal(self):
+        name, prop_type = MIUI_RESOLUTION
+        self.assertEqual(rules(read("sepolicy/system_ext/private/property.te")),
+                         [f"system_internal_prop({prop_type})"])
+        self.assertEqual(rules(read("sepolicy/system_ext/private/priv_app.te")),
+                         [f"get_prop(priv_app, {prop_type})"])
+        for path in sorted((ROOT / "sepolicy").glob("*/*.te")):
+            if path.parent.name != "system_ext":
+                self.assertNotIn(prop_type, path.read_text(), path)
 
     def test_system_apps_set_them(self):
         # ScreenResolution and Settings run as the system uid (system_app).
         te = rules(read("sepolicy/system_ext/private/system_app.te"))
-        self.assertEqual(sorted(te), sorted(f"set_prop(system_app, {t})" for t, _ in SWITCHES.values()))
+        self.assertEqual(sorted(te), sorted([f"set_prop(system_app, {t})" for t, _ in SWITCHES.values()]
+                                            + [f"set_prop(system_app, {MIUI_RESOLUTION[1]})"]))
 
     def test_vendor_services_read_them(self):
         for name, (prop_type, reader) in SWITCHES.items():

@@ -5,3 +5,6 @@ set_prop(system_app, pe_partial_update_prop)
 
 # Settings: the high touch polling rate.
 set_prop(system_app, pe_touch_polling_prop)
+
+# ScreenResolution: the resolution in use for MIUI apps (property.te).
+set_prop(system_app, miui_resolution_prop)

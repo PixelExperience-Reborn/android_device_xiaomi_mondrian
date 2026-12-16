@@ -4,4 +4,8 @@
     <!-- Partial update: the panel declares it in the DTBO and display_partial_update applies the
          switch to the stock composer. -->
     <bool name="config_partialUpdateAvailable">true</bool>
+
+    <!-- MIUI Camera: miuix AutoDensity takes the default density of the resolution in use from
+         persist.sys.miui_resolution, which ScreenResolution then publishes as HyperOS does. -->
+    <bool name="config_publishMiuiResolution">true</bool>
 </resources>

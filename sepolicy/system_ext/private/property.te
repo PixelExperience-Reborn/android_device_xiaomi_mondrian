@@ -1,0 +1,4 @@
+# persist.sys.miui_resolution: the resolution in use as HyperOS publishes it, set by
+# ScreenResolution (config_publishMiuiResolution) and read by MIUI Camera (miuix AutoDensity).
+# Only system domains use it, so it stays internal to the system policy.
+system_internal_prop(miui_resolution_prop)

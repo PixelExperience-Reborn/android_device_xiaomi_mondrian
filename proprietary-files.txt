@@ -21,6 +21,9 @@
 # BE stats, CAC, LSC, PDPC, AI denoiser, MCTF, QLL and gyro extrapolation libraries of the sw nodes.
 # libQnnHtp.so loads the HTP stub and skel of the SoC by name (v69 on SM8475). libcvpcpuRev_skel.so is
 # the CPU end of the reverse calls libcvpdsp_2_1 (CDSP) makes to run CVP sessions through libcvp2_1.
+# com.qti.chi.override.so looks up the MCX usecase extension by the keyword "mcx.usecase.extension"
+# among the files of /vendor/lib64 (no name to scan for): without it every multi-camera usecase, such
+# as the logical rear camera of the MIUI camera, fails to be created.
 vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64|97a03a729e26f5f1e3cf2ce41ac5c03fc959bb079a911ce8307f115645606daf
 vendor/etc/camera/CFR_para_UW_V01.bin|85965fa8ff50c419491126bcae0477bf608cda97bde45ffa11d5033d4817b6f0
 vendor/etc/camera/GpuKernelRepo.pb|56984961898ae2e09e51bf6d9f87a4a5ef3780ea1a448903cb23041b05b271a4
@@ -631,6 +634,7 @@ vendor/lib64/com.qti.stats.common.so|e61e07fbe9612bd60cddfed297b5940f24d5ea95275
 vendor/lib64/com.qualcomm.mcx.distortionmapper.so|3c2e1db90a2d1372ed699f6c6239767b1d109a547761b53adc51977548a15302
 vendor/lib64/com.qualcomm.mcx.linearmapper.so|aa54ea5e3199f04e8263e60446468ace443de7ffcfb416e9accb90d1e10465f0
 vendor/lib64/com.qualcomm.mcx.policy.mfl.so|6fecd36eab6c6a7e34284f33465bdb3cd15e960a284c817f7ba2618e86f4ae21
+vendor/lib64/com.qualcomm.qti.mcx.usecase.extension.so|3f3715ddc5c4f3010c13e8700bbadeb12ef63cd3a92b4b191b1e7255662f675f
 vendor/lib64/hw/camera.qcom.so|0286e9dd664f16e7b1885f057779a17abb8b79da4e23c14cca042d132f077977
 vendor/lib64/hw/com.qti.chi.override.so|bf1185aabcc70f16a0c97e01985e6dd72f756d6f5cc76db8d6b04c77c8c453b4
 vendor/lib64/libAF.so|ddaf888bd45fd7e24dde130ede1d74f378f4bfc437839e87f802810b0b5b74ea

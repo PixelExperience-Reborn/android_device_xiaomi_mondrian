@@ -23,3 +23,12 @@ debug.sf.disable_backpressure=1
 # MIUI Camera: the HyperOS camera app lays out its controls around the punch-hole
 # camera when this is 1, as the stock product/etc/build.prop sets it
 ro.miui.notch=1
+
+# MIUI Camera: the app reads its camera capabilities from the Xiaomi vendor tags (video
+# sizes and frame rates, 4K/60 FPS, stabilization, the beauty version and the rest) only on
+# HyperOS, which it recognises by a non-empty ro.mi.os.version.code or ro.miui.ui.version.code.
+# Without it the app builds its list of vendor keys from the capture request keys alone, sees
+# none of the static Xiaomi tags and falls back to 1080p/30 and to the legacy beauty type,
+# which FragmentBeauty rejects ("unknown beauty type: 1"). The value is the stock one from
+# product/etc/build.prop; ro.miui.ui.version.name stays unset
+ro.miui.ui.version.code=816

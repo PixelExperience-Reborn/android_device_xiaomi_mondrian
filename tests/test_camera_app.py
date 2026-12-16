@@ -193,6 +193,18 @@ class CameraAppTest(unittest.TestCase):
         self.assertEqual((kind, name), ("mipmap", ICON))
         self.assertFalse(overlayable)
 
+    def test_hyperos_version_code_matches_stock(self):
+        # The camera only takes the Xiaomi vendor tags (video sizes, frame rates, beauty
+        # version) into account when it sees a HyperOS version code.
+        prop = re.search(r"(?m)^ro\.miui\.ui\.version\.code=(\S+)$", (ROOT / "product.prop").read_text())
+        self.assertIsNotNone(prop)
+        self.assertNotRegex((ROOT / "product.prop").read_text(), r"(?m)^ro\.miui\.ui\.version\.name=")
+        stock = os.environ.get("MONDRIAN_STOCK_FS")
+        if not stock:
+            self.skipTest("needs MONDRIAN_STOCK_FS (the extracted stock OS3.0.8.0)")
+        build = (Path(stock) / "product/etc/build.prop").read_text(errors="replace")
+        self.assertIn(f"\nro.miui.ui.version.code={prop[1]}\n", build)
+
     def test_camera_features_are_declared(self):
         for feature in ("camera.flash-autofocus", "camera.front", "camera.full", "camera.raw"):
             self.assertRegex(self.device, rf"android\.hardware\.{re.escape(feature)}\.xml")

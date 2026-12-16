@@ -19,6 +19,8 @@
 # This includes what camera.qcom.so and the CHI nodes open at run time: IFE/TFE striping (dual IFE of
 # the 64 MP sensor), the software process, JPEG, ghost detection and registration algorithms, the
 # BE stats, CAC, LSC, PDPC, AI denoiser, MCTF, QLL and gyro extrapolation libraries of the sw nodes.
+# libQnnHtp.so loads the HTP stub and skel of the SoC by name (v69 on SM8475). libcvpcpuRev_skel.so is
+# the CPU end of the reverse calls libcvpdsp_2_1 (CDSP) makes to run CVP sessions through libcvp2_1.
 vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64|97a03a729e26f5f1e3cf2ce41ac5c03fc959bb079a911ce8307f115645606daf
 vendor/etc/camera/CFR_para_UW_V01.bin|85965fa8ff50c419491126bcae0477bf608cda97bde45ffa11d5033d4817b6f0
 vendor/etc/camera/GpuKernelRepo.pb|56984961898ae2e09e51bf6d9f87a4a5ef3780ea1a448903cb23041b05b271a4
@@ -578,6 +580,8 @@ vendor/lib64/camera/fdconfigpreviewlite.bin|d8bd2ee746ec2b614c38376c2337222629fe
 vendor/lib64/camera/fdconfigvideo.bin|ad3bf19ddc1bc3e9a567df6a0e6197ba5510eb7d1ffc68d147583efa685a1b93
 vendor/lib64/camera/fdconfigvideolite.bin|67e9c2d816b883ece96b79ce6eefb5372de24c3e327c88150535ca722e2e9fe0
 vendor/lib64/camera/libQnnHtp.so|e0cc27013bf502d83ae32e886faac18d732600d3dea2cb34d3c0eadf962c7a8d
+vendor/lib64/camera/libQnnHtpV69Skel.so|73c50b2e7131feb6d2d352b9597c9d0e3e22937dc9f1d1353e2e908bc44107fd
+vendor/lib64/camera/libQnnHtpV69Stub.so|91db639e7f162f9697be16c0119cf825138d034999f24146e902a9c07013cdd0
 vendor/lib64/camx.device@3.2-impl.so|57d7722f4222fcf47be3cb48dd698e893970bddca8536faf0dcf9c42e020fc5a
 vendor/lib64/camx.device@3.3-impl.so|040241b38015362bf9ac6823a58cc7b9d7c98e532344611675bb4d3e685f83f9
 vendor/lib64/camx.device@3.4-impl.so|c91a0d2d2a40daf3033849404644c00ec0b40af28fdad39815d9af007b29af6f
@@ -675,6 +679,7 @@ vendor/lib64/libcom.qti.chinodeutils.so|adeea8f9c23955feea1f210739f3f4081ff780df
 vendor/lib64/libcom.xiaomi.mawutils.so|e4a69872112c70cbca4fcacf6163865668335f01c51f133e081666a9b7cdd19f
 vendor/lib64/libcv_common.so|1fb982cbebb4c81193a5e859ba3b9e632815290cacc8cf6fff77b676a013eb75
 vendor/lib64/libcvp2_1.so|1e5c62da88b2226b1c4547ed7ec4ba27fc86ba356d2f98c27d138bf876f49b9c
+vendor/lib64/libcvpcpuRev_skel.so|4dedfc7e357f38936593b4e2801d1ad9bd633b6f867f593df9805a3b94c1f277
 vendor/lib64/libdeflicker.so|cce2c651f082c84ac80629ce188e7d84a97dfd8a481f4134de1796688d74042e
 vendor/lib64/libdualcam_optical_zoom_control.so|17c4a394f2ac1d4e380ce66dfac8bb53d6c703d4cf9616afa7213e575055b6cd
 vendor/lib64/libdualcam_video_optical_zoom.so|b440e462403d01299d74408dabf65abda5e3ee7a4cfa6e1e22ce40450f88dbf4
@@ -846,6 +851,11 @@ vendor/lib64/vendor.xiaomi.hardware.campostproc@1.0.so|e9beab95c0e4ae7001f9f52f6
 # graph starts; without misound_res_spk.bin the audio PD faults on every playback.
 # hrtf5c.bin: the HRTF tables the MiSound spatial module of the headphone graph
 # opens the same way; without it every A2DP playback faults the audio PD.
+# Opened through FastRPC by listed camera libraries (stock OS3.0.8.0): libscveT2T_skel (domain
+# scveT2T of libscveObjectTracker_stub, the object tracker of com.qti.stats.tracker),
+# libmialgo_rfs_cdsp_skel and libmialgo_low_light_align_cdsp_skel (URIs in libmialgo_rfs and
+# libmialgo_ellc: anchor sync and ELLC), libarcsoft_beauty_hvx_skel (libarcsoft_beautyshot of the
+# skin beautifier nodes and plugins).
 vendor/lib/rfsa/adsp/bm2n00.bin|a57a85159033fe6ffac9e28b9924fedb76020e68bdb583cfbb1979d686127e8f
 vendor/lib/rfsa/adsp/bm2n01.bin|b66b00f37726f20440de3452edb6411c6706917dc9a615b8231f652df6bd4ad4
 vendor/lib/rfsa/adsp/bm2n02.bin|0b9ce63bdefcf3ad843149675fac5cecfe05f1aec54f36925600e18656590dd6
@@ -883,6 +893,7 @@ vendor/lib/rfsa/adsp/hrtf5c.bin|50930205493925d5efdbbf14f7761970767e41654b82c718
 vendor/lib/rfsa/adsp/libQnnHtpAltPrepV69Skel.so|0d4cfd87647c0f8dcc729773ef6afb18749a8d32430f36d32eb08c0e4f258668
 vendor/lib/rfsa/adsp/libSnpeHtpV69Skel.so|5f12becb3e44d7fe0122b55ca406cf8f4d5a4e5e77d418db3a49831c570a153d
 vendor/lib/rfsa/adsp/libapn_dsp_skel.so|bfbe87d865e2aaef3a384b31effc8ec499f8b29bb38d19aca0950d7cd9cf5fb3
+vendor/lib/rfsa/adsp/libarcsoft_beauty_hvx_skel.so|a780d549eac8de327adbb68e842422795a3c6d2378b1ac9ca25c5da6873ebcb8
 vendor/lib/rfsa/adsp/libbitml_nsp_v2_skel.so|01a28ebd3a975d35b1edf0d6ca57f639925a75b103d4093a656c840e8e0ff88f
 vendor/lib/rfsa/adsp/libcvpdsp_2_1.so|9d63eefa9853f1f5233bfaf3e34be38e9f50e1a7964d60bca727c22f21e781f7
 vendor/lib/rfsa/adsp/libdspCV_skel.so|34722fb92a13235d2b68ef8971a3199cafd38a6923869f518d194096f4175c24
@@ -890,8 +901,11 @@ vendor/lib/rfsa/adsp/libevadsp_3_0.so|5a9c469ba9c1d2efeb058e37fecbed8f06a88debe9
 vendor/lib/rfsa/adsp/libfastcvadsp.so|fcb8e2255ef060c6834fdade52161cea8c4f7a1132b990c8ac317b6b21dd7a10
 vendor/lib/rfsa/adsp/libfastcvdsp_skel.so|20354c432f3973d23d700dfdc4810c6a39d98fdf2fa646915f30f2c90f7fe564
 vendor/lib/rfsa/adsp/libmialgo_basic_cdsp_skel.so|fd138316007cb5a2af81bc5e5b1ffebf1a056d5420e3c50500e6ab055a57db0e
+vendor/lib/rfsa/adsp/libmialgo_low_light_align_cdsp_skel.so|d4710d85969771235df8b72b418a9795f1867224731724dee0fb2a82377b4bbc
 vendor/lib/rfsa/adsp/libmialgo_mc_bokeh_cdsp_skel.so|dfc71ff2b33396b1295462e10a0d32ef133ac541f79e6064e7954fbdd7546e1b
+vendor/lib/rfsa/adsp/libmialgo_rfs_cdsp_skel.so|ff1e982ea08e2562a1f86c6d76ee84b17429b0d09178dfd12d0a7c3d9098977d
 vendor/lib/rfsa/adsp/libmialgo_slow_motion_cdsp_skel.so|2447b35618e8516b9b197fa9bf33aaf3ae1058eadd8b8b7ba824ff451f358524
+vendor/lib/rfsa/adsp/libscveT2T_skel.so|0bbb54ded694563de64d0e9569457073c04c948aff6469abda3a17fa993fb041
 vendor/lib/rfsa/adsp/libsnpe_dsp_v65_domains_v2_skel.so|0fd546b10b9f8778df7c5bd184b6911c793dc1caa0e2a63c88f3b0828c2f25e4
 vendor/lib/rfsa/adsp/libsnpe_dsp_v66_domains_v2_skel.so|89da55effb0bccbfd7e1f3b83a635325c2a8c5fef750e627f69fa946f50dfe16
 vendor/lib/rfsa/adsp/libsnpe_dsp_v68_domains_v3_skel.so|109f6a2faaeab97840839d564bb7f9e7534a9fdce6341b45685cd2bb08ad800b

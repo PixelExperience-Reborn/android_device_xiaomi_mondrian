@@ -5,24 +5,38 @@
 
 // High touch polling rate of mondrian.
 //
-// goodix_core (stock OS3.0.8.0 vendor_dlkm) reports touches at 240 Hz after probe. Its
-// switch_report_rate attribute sends the report rate command of the controller: "0" asks for
-// 240 Hz, any other value for 480 Hz. The driver sends the command only when the value differs
-// from the last one it sent, and it resets the controller on every resume (brl_resume), which
-// brings it back to 240 Hz without sending anything. So the choice is applied again after each
-// resume: xiaomi_touch announces the end of the resume work on its suspend_state attribute
-// (0 after resume, 1 after suspend, with sysfs_notify). To make the driver send 480 Hz again,
-// 240 Hz is asked for first; when the driver last sent 240 Hz that first write sends nothing.
+// goodix_core (stock OS3.0.8.0 vendor_dlkm) runs the controller in touch host processing (THP)
+// mode: the controller sends raw frames at its scan rate and touch_report computes the touches.
+// The report rate command (switch_report_rate, "0" 240 Hz, other values 480 Hz) changes nothing
+// there: the frames, and so the touches, stay at 240 Hz. The driver ties 480 Hz to the
+// coordinate mode instead, where the controller computes the touches itself: its game mode work
+// (Touch_Game_Mode of xiaomi_touch, skipped while THP is on) sends the game command and the report
+// rate together, and it runs again from the stored modes after every resume.
 //
-// The choice is persist.sys.pe.touch_high_polling_rate ("1": 480 Hz), set by Settings.
+// So "High" (persist.sys.pe.touch_high_polling_rate, set by Settings) is:
+//  - touch_report stopped (vendor.pe.touch.host_processing=0, touch_polling.rc), as its idle and
+//    baseline commands are THP commands;
+//  - THP off through enable_touch_raw of xiaomi_touch ("0": goodix_htc_enable(0), raw frames off
+//    and coordinates on); the touches, the gestures and the finger on the fingerprint sensor then
+//    come from goodix_core itself;
+//  - Touch_Game_Mode 1, and the report rate sent directly too.
+// "Standard" undoes it in the reverse order and starts touch_report again.
+//
+// The controller is reset on every resume and starts again in THP mode, while the driver keeps
+// expecting coordinates; xiaomi_touch announces the end of each resume on suspend_state (0, with
+// sysfs_notify), so coordinates are asked for at once and again once the work that restores the
+// touch modes has run. The report rate is sent with 240 Hz first, as the driver sends the command
+// only when it differs from the last one it sent.
 
 #include <fcntl.h>
 #include <poll.h>
+#include <sys/ioctl.h>
 #include <sys/system_properties.h>
 #include <unistd.h>
 
 #include <cerrno>
 #include <chrono>
+#include <cstdint>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -40,20 +54,65 @@ namespace {
 using namespace std::chrono_literals;
 
 constexpr char kProperty[] = "persist.sys.pe.touch_high_polling_rate";
+// touch_polling.rc stops touch_report on "0" and starts it on "1".
+constexpr char kHostProcessingProperty[] = "vendor.pe.touch.host_processing";
 // goodix_core: the "goodix_ts" platform device (id 0).
 constexpr char kReportRateNode[] = "/sys/devices/platform/goodix_ts.0/switch_report_rate";
 // xiaomi_touch: the touch_dev device of the "touch" class (/sys/class/touch/touch_dev).
+constexpr char kTouchRawNode[] = "/sys/devices/virtual/touch/touch_dev/enable_touch_raw";
 constexpr char kSuspendStateNode[] = "/sys/devices/virtual/touch/touch_dev/suspend_state";
+// Character device of xiaomi_touch (system 0664, rootdir/etc/init/touch_report.rc).
+constexpr char kTouchDevice[] = "/dev/xiaomi-touch";
 
+// xiaomi_touch_dev_ioctl: command 0 (set the current value of a mode) of type 'T', argument
+// {touch id, mode, value} in a buffer of the 1024 bytes the driver copies (as fingerprint/).
+constexpr unsigned long kSetCurValue = _IO('T', 0);
+constexpr size_t kIoctlBufferWords = 1024 / sizeof(int32_t);
+constexpr int32_t kTouchId = 0;
+constexpr int32_t kTouchGameMode = 0;
+
+// init kills touch_report on the property change; its last commands are over by then.
+constexpr auto kHostStopTime = 500ms;
+// The game mode work of goodix_core is queued; it has to run while THP is still off.
+constexpr auto kGameWorkTime = 100ms;
 // The resume work queues the work that restores the touch modes right before it reports the
-// resume, and touch_report starts its own resume handling on the same notification; the report
-// rate command goes after them.
+// resume; the choice is applied again after it.
 constexpr auto kResumeSettleTime = 300ms;
 // The touch modules load early in boot; this service starts later, so the nodes are expected.
 constexpr auto kNodeRetryInterval = 1s;
 
+bool WriteNode(const char* node, const char* value) {
+    if (android::base::WriteStringToFile(value, node)) return true;
+    PLOG(ERROR) << "write " << value << " to " << node;
+    return false;
+}
+
+bool SetGameMode(bool on) {
+    android::base::unique_fd fd(TEMP_FAILURE_RETRY(open(kTouchDevice, O_RDWR | O_CLOEXEC)));
+    if (fd < 0) {
+        PLOG(ERROR) << "open " << kTouchDevice;
+        return false;
+    }
+    int32_t request[kIoctlBufferWords] = {kTouchId, kTouchGameMode, on ? 1 : 0};
+    if (ioctl(fd.get(), kSetCurValue, request) < 0) {
+        PLOG(ERROR) << "Touch_Game_Mode " << on;
+        return false;
+    }
+    return true;
+}
+
+bool SetHostProcessing(bool on) {
+    if (android::base::SetProperty(kHostProcessingProperty, on ? "1" : "0")) return true;
+    LOG(ERROR) << "set " << kHostProcessingProperty << " to " << on;
+    return false;
+}
+
 class TouchPolling {
   public:
+    // touch_report runs unless this service stopped it before a restart.
+    TouchPolling()
+        : mHostProcessing(android::base::GetProperty(kHostProcessingProperty, "1") != "0") {}
+
     void SetHigh(bool high) {
         std::lock_guard lock(mLock);
         if (mHigh == high) return;
@@ -68,26 +127,70 @@ class TouchPolling {
         if (resumed) ApplyLocked("resume");
     }
 
+    void Reapply(const char* reason) {
+        std::lock_guard lock(mLock);
+        ApplyLocked(reason);
+    }
+
   private:
-    // Sends the choice while the controller is awake; a choice made while it sleeps is sent
+    // Talks to the controller only while it is awake; a choice made while it sleeps is applied
     // at the next resume.
     void ApplyLocked(const char* reason) {
         if (!mHigh.has_value() || !mResumed.value_or(false)) return;
-        bool ok = WriteReportRate("0");
-        if (*mHigh) ok = WriteReportRate("1") && ok;
-        LOG(INFO) << "touch report rate " << (*mHigh ? "480" : "240") << " Hz (" << reason
-                  << (ok ? ")" : ", not applied)");
+        bool ok = *mHigh ? ApplyHighLocked() : ApplyStandardLocked();
+        LOG(INFO) << "touch report rate " << (*mHigh ? "480 Hz, coordinates" : "240 Hz, THP")
+                  << " (" << reason << (ok ? ")" : ", not applied)");
     }
 
-    static bool WriteReportRate(const char* value) {
-        if (android::base::WriteStringToFile(value, kReportRateNode)) return true;
-        PLOG(ERROR) << "write " << value << " to " << kReportRateNode;
-        return false;
+    bool ApplyHighLocked() {
+        if (mHostProcessing) {
+            if (!SetHostProcessing(false)) return false;
+            mHostProcessing = false;
+            std::this_thread::sleep_for(kHostStopTime);
+        }
+        if (!WriteNode(kTouchRawNode, "0")) {
+            // Without coordinates the touches need THP: back to Standard.
+            RestoreHostProcessingLocked();
+            return false;
+        }
+        if (!mGameMode) mGameMode = SetGameMode(true);
+        bool ok = mGameMode;
+        ok = WriteNode(kReportRateNode, "0") && ok;
+        return WriteNode(kReportRateNode, "1") && ok;
+    }
+
+    bool ApplyStandardLocked() {
+        bool ok = true;
+        // Also after a restart of this service in the coordinate mode, when the driver may still
+        // hold the game mode.
+        if (mGameMode || !mHostProcessing) {
+            if (SetGameMode(false)) {
+                mGameMode = false;
+            } else {
+                ok = false;
+            }
+            std::this_thread::sleep_for(kGameWorkTime);
+        }
+        ok = WriteNode(kReportRateNode, "0") && ok;
+        if (!mHostProcessing) ok = RestoreHostProcessingLocked() && ok;
+        return ok;
+    }
+
+    bool RestoreHostProcessingLocked() {
+        bool ok = WriteNode(kTouchRawNode, "1");
+        if (SetHostProcessing(true)) {
+            mHostProcessing = true;
+        } else {
+            ok = false;
+        }
+        return ok;
     }
 
     std::mutex mLock;
     std::optional<bool> mHigh;
     std::optional<bool> mResumed;
+    bool mHostProcessing;
+    bool mGameMode = false;
 };
 
 // Follows the choice in kProperty, also before Settings sets it the first time.
@@ -136,16 +239,18 @@ std::optional<int> ReadSuspendState(int fd) {
             std::this_thread::sleep_for(kNodeRetryInterval);
             continue;
         }
-        if (*state == 0 && last.has_value() && state != last) {
-            // Resumed: let the driver and touch_report finish, then look again, in case the
-            // panel went off meanwhile.
-            std::this_thread::sleep_for(kResumeSettleTime);
-            state = ReadSuspendState(fd.get());
-            if (!state.has_value()) continue;
-        }
         if (state != last) {
-            polling->SetResumed(*state == 0);
+            bool resumed = *state == 0;
+            bool first = !last.has_value();
+            polling->SetResumed(resumed);
             last = state;
+            if (resumed && !first) {
+                // Again once the touch modes are restored. A change meanwhile (the panel went
+                // off) is handled from the top, as this read takes its notification.
+                std::this_thread::sleep_for(kResumeSettleTime);
+                if (ReadSuspendState(fd.get()) != 0) continue;
+                polling->Reapply("resume, modes restored");
+            }
         }
         pollfd pfd{};
         pfd.fd = fd.get();

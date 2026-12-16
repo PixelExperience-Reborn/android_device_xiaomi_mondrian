@@ -4,7 +4,8 @@
 //
 
 // High touch polling rate: applies the choice of Settings (persist.sys.pe.touch_high_polling_rate)
-// to the report rate of goodix_core, again after every resume of the touch controller.
+// to goodix_core, again after every resume of the touch controller. High is the coordinate mode
+// (touch_report stopped, THP off, game mode) at 480 Hz; Standard is touch host processing at 240 Hz.
 cc_binary {
     name: "touch_polling",
     vendor: true,

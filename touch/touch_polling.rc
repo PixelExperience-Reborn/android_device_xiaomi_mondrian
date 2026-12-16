@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: PixelExperience-Reborn
 # SPDX-License-Identifier: Apache-2.0
 #
-# High touch polling rate (touch/touch_polling.cpp). It starts once the boot is over, when
-# touch_report has set up the controller and the persistent properties are loaded; the
-# nodes and /dev/xiaomi-touch go to system in touch_report.rc.
+# High touch polling rate (touch/touch_polling.cpp): Touch_Game_Mode through /dev/xiaomi-touch,
+# which touch_report receives while it keeps running, and the report rate of goodix_core. It
+# starts once the boot is over, when touch_report has set up the controller and the persistent
+# properties are loaded; the nodes and /dev/xiaomi-touch go to system in touch_report.rc.
 
 service vendor.touch_polling /vendor/bin/touch_polling
     class hal
@@ -13,11 +14,3 @@ service vendor.touch_polling /vendor/bin/touch_polling
 
 on property:sys.boot_completed=1
     start vendor.touch_polling
-
-# High runs the controller in the coordinate mode, without touch host processing: touch_polling
-# stops touch_report before it turns THP off and starts it again once THP is back on.
-on property:vendor.pe.touch.host_processing=0
-    stop touch_report
-
-on property:vendor.pe.touch.host_processing=1
-    start touch_report

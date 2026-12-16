@@ -5,8 +5,6 @@ init_daemon_domain(touch_polling)
 
 type vendor_sysfs_touch_report_rate, sysfs_type, fs_type;
 type vendor_sysfs_touch_suspend_state, sysfs_type, fs_type;
-type vendor_sysfs_touch_raw, sysfs_type, fs_type;
-vendor_internal_prop(vendor_pe_touch_host_processing_prop)
 
 # The choice of Settings: persist.sys.pe.touch_high_polling_rate (sepolicy/system_ext).
 get_prop(touch_polling, pe_touch_polling_prop)
@@ -15,11 +13,8 @@ get_prop(touch_polling, pe_touch_polling_prop)
 allow touch_polling vendor_sysfs_touch_report_rate:file rw_file_perms;
 allow touch_polling vendor_sysfs_touch_suspend_state:file r_file_perms;
 
-# High: touch_report stopped (vendor.pe.touch.host_processing, touch/touch_polling.rc), THP off
-# through enable_touch_raw of xiaomi_touch and Touch_Game_Mode set through /dev/xiaomi-touch
-# (command 0 of type 'T', as the fingerprint HAL).
-set_prop(touch_polling, vendor_pe_touch_host_processing_prop)
-allow touch_polling vendor_sysfs_touch_raw:file rw_file_perms;
+# Touch_Game_Mode set through /dev/xiaomi-touch (command 0 of type 'T', as the fingerprint HAL);
+# xiaomi_touch hands it to touch_report.
 allow touch_polling vendor_xiaomi_touch_device:chr_file rw_file_perms;
 allowxperm touch_polling vendor_xiaomi_touch_device:chr_file ioctl 0x5400;
 

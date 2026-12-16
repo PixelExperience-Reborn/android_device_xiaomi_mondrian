@@ -10,5 +10,3 @@ genfscon sysfs /devices/platform/goodix_ts.0/double_tap_enable u:object_r:vendor
 # which announces every resume of the controller.
 genfscon sysfs /devices/platform/goodix_ts.0/switch_report_rate u:object_r:vendor_sysfs_touch_report_rate:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/suspend_state u:object_r:vendor_sysfs_touch_suspend_state:s0
-# High also turns touch host processing off and on through enable_touch_raw of xiaomi_touch.
-genfscon sysfs /devices/virtual/touch/touch_dev/enable_touch_raw u:object_r:vendor_sysfs_touch_raw:s0

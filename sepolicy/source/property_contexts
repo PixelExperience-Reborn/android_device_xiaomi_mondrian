@@ -1,5 +1,0 @@
-# Written by hand (not generated): properties of services of this tree.
-
-# High touch polling rate: touch_polling stops ("0") and starts ("1") touch_report
-# (touch/touch_polling.rc).
-vendor.pe.touch.host_processing    u:object_r:vendor_pe_touch_host_processing_prop:s0 exact enum 0 1

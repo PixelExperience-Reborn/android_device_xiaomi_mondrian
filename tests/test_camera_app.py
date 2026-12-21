@@ -158,7 +158,7 @@ class CameraAppTest(unittest.TestCase):
 
     def test_icon_overlay(self):
         overlay = CONFIGS / "MiuiCameraIconOverlay"
-        self.assertRegex(self.device, r"(?m)^\s+MiuiCameraIconOverlay$")
+        self.assertRegex(self.device, r"(?m)^\s+MiuiCameraIconOverlay( \\)?$")
         bp = (overlay / "Android.bp").read_text()
         self.assertIn('name: "MiuiCameraIconOverlay"', bp)
         # Not vendor/odm: the platform enforces <overlayable> on those whatever the target SDK.
@@ -204,6 +204,41 @@ class CameraAppTest(unittest.TestCase):
             self.skipTest("needs MONDRIAN_STOCK_FS (the extracted stock OS3.0.8.0)")
         build = (Path(stock) / "product/etc/build.prop").read_text(errors="replace")
         self.assertIn(f"\nro.miui.ui.version.code={prop[1]}\n", build)
+
+    def test_permission_declaration(self):
+        # In the Chinese configuration the camera declares its permissions on first start
+        # through the HyperOS Security app (frameworks/base MiuiCameraRedirect sends it here)
+        # and closes unless the answer is RESULT_FIRST_USER (accepted).
+        app = CONFIGS / "PermissionDeclaration"
+        self.assertRegex(self.device, r"(?m)^\s+MondrianPermissionDeclaration$")
+        bp = (app / "Android.bp").read_text()
+        self.assertIn('name: "MondrianPermissionDeclaration"', bp)
+        self.assertIn("system_ext_specific: true", bp)
+        self.assertIn('sdk_version: "current"', bp)
+        manifest = ET.parse(app / "AndroidManifest.xml").getroot()
+        package = manifest.get("package")
+        self.assertNotIn("miui", package)
+        activities = manifest.find("application").findall("activity")
+        self.assertEqual(len(activities), 1)
+        self.assertEqual(activities[0].get(ANDROID + "exported"), "true")
+        filters = activities[0].findall("intent-filter")
+        actions = {a.get(ANDROID + "name") for f in filters for a in f.findall("action")}
+        self.assertEqual(actions, {"miui.intent.action.SYSTEM_PERMISSION_DECLARE",
+                                   "miui.intent.action.SYSTEM_PERMISSION_DECLARE_NEW"})
+        categories = {c.get(ANDROID + "name") for f in filters for c in f.findall("category")}
+        self.assertEqual(categories, {"android.intent.category.DEFAULT"})
+        name = activities[0].get(ANDROID + "name")
+        src = app / "src" / Path(*package.split(".")) / f"{name.lstrip('.')}.java"
+        code = src.read_text()
+        for extra in ("all_purpose", "runtime_perm", "runtime_perm_desc", "show_locked"):
+            self.assertIn(f'"{extra}"', code)
+        self.assertIn("RESULT_ACCEPTED = RESULT_FIRST_USER", code)
+        self.assertIn("RESULT_DECLINED = 666", code)
+        self.assertIn("FLAG_SYSTEM", code)
+        defaults = {s.get("name") for s in ET.parse(app / "res/values/strings.xml").getroot()}
+        for values in sorted((app / "res").glob("values-*/strings.xml")):
+            with self.subTest(values=values.parent.name):
+                self.assertEqual({s.get("name") for s in ET.parse(values).getroot()}, defaults)
 
     def test_camera_features_are_declared(self):
         for feature in ("camera.flash-autofocus", "camera.front", "camera.full", "camera.raw"):

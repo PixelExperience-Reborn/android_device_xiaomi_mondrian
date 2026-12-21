@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.pixelexperience.permissiondeclaration">
+
+    <!-- The stock camera, so that its label and icon can be shown. -->
+    <queries>
+        <package android:name="com.android.camera" />
+    </queries>
+
+    <application
+        android:label="@string/app_label"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+
+        <!-- Started for a result by a system app (the HyperOS camera) with the
+             actions of the HyperOS Security app; the framework readdresses them
+             here while that app is not installed. It opens in the caller's task. -->
+        <activity
+            android:name=".PermissionDeclarationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PermissionDeclaration">
+            <intent-filter>
+                <action android:name="miui.intent.action.SYSTEM_PERMISSION_DECLARE_NEW" />
+                <action android:name="miui.intent.action.SYSTEM_PERMISSION_DECLARE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

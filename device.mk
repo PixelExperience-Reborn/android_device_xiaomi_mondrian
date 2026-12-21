@@ -100,9 +100,14 @@ PRODUCT_SHIPPING_API_LEVEL := 33
 # of its uses-native-library list (public.libraries.txt), holds the privileged
 # permissions stock grants it and uses hidden framework APIs, as on stock.
 # MiuiCameraIconOverlay gives it an adaptive launcher icon with a themed layer.
+# In its Chinese configuration (ro.miui.ui.version.code) the app asks the user
+# to accept its permission declaration on first start through the HyperOS
+# Security app; the framework sends that request to MondrianPermissionDeclaration
+# (miuicamera/PermissionDeclaration), which shows it and returns the answer.
 PRODUCT_PACKAGES += \
     MiuiCamera \
-    MiuiCameraIconOverlay
+    MiuiCameraIconOverlay \
+    MondrianPermissionDeclaration
 
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/miuicamera/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt \

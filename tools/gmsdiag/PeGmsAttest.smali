@@ -9,6 +9,11 @@
 # attestation of the device properties (brand, device, product, manufacturer,
 # model) and only reports whether KeyMint accepted them.
 #
+# Both temporary keys are deleted whatever happens: every step is guarded, the
+# cleanup runs before (leftovers of an interrupted run) and after the checks
+# and reports whether each alias is gone; "app_process ... PeGmsAttest cleanup"
+# runs the cleanup alone (pe_gms_diag.sh calls it again on exit).
+#
 # Assembled with google-smali: smali assemble --api 30 -o classes.dex PeGmsAttest.smali
 
 .class public final LPeGmsAttest;
@@ -133,7 +138,6 @@
     invoke-virtual {v3, v4}, Ljava/security/KeyStore;->load(Ljava/security/KeyStore$LoadStoreParameter;)V
     invoke-virtual {v3, p0}, Ljava/security/KeyStore;->getCertificateChain(Ljava/lang/String;)[Ljava/security/cert/Certificate;
     move-result-object v4
-    invoke-virtual {v3, p0}, Ljava/security/KeyStore;->deleteEntry(Ljava/lang/String;)V
 
     if-nez v4, :chain
     const-string v5, "attest: no certificate chain"
@@ -245,6 +249,71 @@
     return-void
 .end method
 
+# Deletes one temporary key and reports whether the alias is gone. Never throws.
+.method private static cleanupOne(Ljava/security/KeyStore;Ljava/lang/String;Ljava/lang/String;)V
+    .registers 6
+    :try_start_c
+    invoke-virtual {p0, p1}, Ljava/security/KeyStore;->containsAlias(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :check
+    invoke-virtual {p0, p1}, Ljava/security/KeyStore;->deleteEntry(Ljava/lang/String;)V
+    :check
+    invoke-virtual {p0, p1}, Ljava/security/KeyStore;->containsAlias(Ljava/lang/String;)Z
+    move-result v0
+    const-string v1, ": absent"
+    if-eqz v0, :msg
+    const-string v1, ": STILL PRESENT"
+    :msg
+    invoke-static {p2, p1}, LPeGmsAttest;->cat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v2
+    invoke-static {v2, v1}, LPeGmsAttest;->cat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v2
+    invoke-static {v2}, LPeGmsAttest;->out(Ljava/lang/String;)V
+    :try_end_c
+    .catch Ljava/lang/Throwable; {:try_start_c .. :try_end_c} :catch_c
+    return-void
+    :catch_c
+    move-exception v0
+    invoke-static {p2, p1}, LPeGmsAttest;->cat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    const-string v2, ": FAILED "
+    invoke-static {v1, v2}, LPeGmsAttest;->cat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v1, v0}, LPeGmsAttest;->report(Ljava/lang/String;Ljava/lang/Throwable;)V
+    return-void
+.end method
+
+# Deletes both temporary keys (p0: the stage, for the report). Never throws.
+.method private static cleanup(Ljava/lang/String;)V
+    .registers 4
+    const-string v0, "cleanup["
+    invoke-static {v0, p0}, LPeGmsAttest;->cat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "] "
+    invoke-static {v0, v1}, LPeGmsAttest;->cat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    :try_start_k
+    const-string v0, "AndroidKeyStore"
+    invoke-static {v0}, Ljava/security/KeyStore;->getInstance(Ljava/lang/String;)Ljava/security/KeyStore;
+    move-result-object v0
+    const/4 v1, 0x0
+    invoke-virtual {v0, v1}, Ljava/security/KeyStore;->load(Ljava/security/KeyStore$LoadStoreParameter;)V
+    const-string v1, "pe_gms_diag_attest"
+    invoke-static {v0, v1, p0}, LPeGmsAttest;->cleanupOne(Ljava/security/KeyStore;Ljava/lang/String;Ljava/lang/String;)V
+    const-string v1, "pe_gms_diag_ids"
+    invoke-static {v0, v1, p0}, LPeGmsAttest;->cleanupOne(Ljava/security/KeyStore;Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_k
+    .catch Ljava/lang/Throwable; {:try_start_k .. :try_end_k} :catch_k
+    return-void
+    :catch_k
+    move-exception v0
+    const-string v1, "FAILED to open the keystore: "
+    invoke-static {p0, v1}, LPeGmsAttest;->cat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v1, v0}, LPeGmsAttest;->report(Ljava/lang/String;Ljava/lang/Throwable;)V
+    return-void
+.end method
+
 .method public static main([Ljava/lang/String;)V
     .registers 6
 
@@ -262,13 +331,30 @@
     invoke-virtual {v1, v3, v4}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
     :try_end_0
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
-    goto :step1
+    goto :mode
     :catch_0
     move-exception v0
     const-string v1, "provider install: "
     invoke-static {v1, v0}, LPeGmsAttest;->report(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    :step1
+    # "cleanup": only delete the temporary keys.
+    :mode
+    array-length v0, p0
+    if-eqz v0, :run
+    const/4 v1, 0x0
+    aget-object v0, p0, v1
+    const-string v1, "cleanup"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :run
+    const-string v0, "separate"
+    invoke-static {v0}, LPeGmsAttest;->cleanup(Ljava/lang/String;)V
+    return-void
+
+    :run
+    const-string v0, "before"
+    invoke-static {v0}, LPeGmsAttest;->cleanup(Ljava/lang/String;)V
+
     :try_start_1
     const-string v0, "pe_gms_diag_attest"
     const/4 v1, 0x0
@@ -288,12 +374,15 @@
     invoke-static {v0, v1}, LPeGmsAttest;->attest(Ljava/lang/String;Z)V
     :try_end_2
     .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_2
-    goto :end
+    goto :final
     :catch_2
     move-exception v0
     const-string v1, "attest_device_ids: FAILED "
     invoke-static {v1, v0}, LPeGmsAttest;->report(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    :end
+    # Reached whatever the checks did: both exceptions above are caught.
+    :final
+    const-string v0, "after"
+    invoke-static {v0}, LPeGmsAttest;->cleanup(Ljava/lang/String;)V
     return-void
 .end method

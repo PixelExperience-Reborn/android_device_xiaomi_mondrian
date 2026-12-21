@@ -93,21 +93,19 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 # mondrian launched with Android 13 (stock ro.product.first_api_level=33).
 PRODUCT_SHIPPING_API_LEVEL := 33
 
-# Camera app: the HyperOS camera app of stock OS3.0.8.0 (MiuiCamera, with the
-# Xiaomi signature, in system_ext; proprietary-files.txt), which overrides AOSP
-# Camera2. The camera provider runs its HAL extension and algorithm engine
-# (ro.hardware.camera, vendor.prop). The app loads the vendor algorithm libraries
-# of its uses-native-library list (public.libraries.txt), holds the privileged
-# permissions stock grants it and uses hidden framework APIs, as on stock.
-# MiuiCameraIconOverlay gives it an adaptive launcher icon with a themed layer.
-# In its Chinese configuration (ro.miui.ui.version.code) the app asks the user
-# to accept its permission declaration on first start through the HyperOS
-# Security app; the framework sends that request to MondrianPermissionDeclaration
-# (miuicamera/PermissionDeclaration), which shows it and returns the answer.
+# Camera app: MIUI Camera 5.3 of the Xiaomi 12 (cupid) global firmware instead of
+# AOSP Camera2 (miuicamera/README.md). The build reproduces the APK from the
+# official OTA by SHA-256, applies the smali patches of miuicamera/patches and
+# signs it with the platform certificate (vendor/xiaomi/mondrian/miuicamera);
+# it runs as a privileged app of system_ext. The camera provider runs its HAL
+# extension and algorithm engine (ro.hardware.camera, vendor.prop). The app
+# loads the vendor algorithm libraries of its uses-native-library list
+# (public.libraries.txt), holds the privileged permissions the cupid firmware
+# grants it and uses hidden framework APIs. MiuiCameraOverlay gives it an
+# adaptive launcher icon with a monochrome layer.
 PRODUCT_PACKAGES += \
     MiuiCamera \
-    MiuiCameraIconOverlay \
-    MondrianPermissionDeclaration
+    MiuiCameraOverlay
 
 PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/miuicamera/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt \

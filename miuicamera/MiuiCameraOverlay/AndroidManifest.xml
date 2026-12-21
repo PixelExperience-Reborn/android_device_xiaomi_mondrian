@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2023 Paranoid Android
+    SPDX-License-Identifier: Apache-2.0
+
+    MIUI Camera 5.3 declares no <overlayable> resources, so this preinstalled
+    overlay may replace any of them (idmap2 policy for targets without
+    overlayable declarations): both launcher icons of the app become the
+    adaptive icon of res/.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.android.camera.overlay.mondrian">
+    <application android:hasCode="false" />
+    <overlay android:targetPackage="com.android.camera"
+                   android:isStatic="true"
+                   android:priority="1" />
+</manifest>

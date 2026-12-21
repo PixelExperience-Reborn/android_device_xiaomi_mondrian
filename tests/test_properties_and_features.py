@@ -68,7 +68,7 @@ class PropertiesTest(unittest.TestCase):
                                   r"ro\.vendor\.audio\.spk\.stereo$|"
                                   r"persist\.vendor\.audio\.voicecall\.speaker\.stereo$|"
                                   r"ro\.vendor\.audio\.dolby\.dax\.support$|"
-                                  r"ro\.hardware\.camera$)")
+                                  r"ro\.hardware\.camera$|persist\.vendor\.camera\.privapp\.list$)")
 
     def test_camera_provider_loads_the_xiaomi_hal_module(self):
         # camera.xiaomi.so wraps camera.qcom.so and runs the MIUI camera engine;

@@ -70,3 +70,8 @@ ro.vendor.audio.dolby.dax.support=true
 # (hw_get_module "camera"), as stock; it wraps camera.qcom.so and runs the MIVI
 # algorithm engine of the HyperOS camera app (proprietary-files.txt)
 ro.hardware.camera=xiaomi
+
+# MIUI Camera: the Qualcomm camera HAL treats the apps of this list as its privileged
+# clients (stock system/build.prop lists the CodeAurora camera there; the LineageOS
+# trees of this camera app list com.android.camera)
+persist.vendor.camera.privapp.list=com.android.camera

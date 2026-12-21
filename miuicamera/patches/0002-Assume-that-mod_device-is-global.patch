@@ -1,0 +1,22 @@
+MiuiCamera: Assume that mod_device is global
+
+Otherwise, the app tries to start a custom permissions dialog which
+has dependencies on HyperOS Security Center app
+
+Origin: the MIUI camera trees for LineageOS-based ROMs (device_xiaomi_miuicamera,
+Apache-2.0), rebased on the Xiaomi 12 (cupid) camera 5.3.001510.1. The hunks
+match the google-smali baksmali output (--use-locals --sequential-labels) of
+the APK of OS2.0.209.0.VLCMIXM exactly; tools/patch_miuicamera.py applies them.
+---
+diff --git a/smali_classes4/jd/c.smali b/smali_classes4/jd/c.smali
+--- a/smali_classes4/jd/c.smali
++++ b/smali_classes4/jd/c.smali
+@@ -566,7 +566,7 @@
+ 
+     invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+ 
+-    move-result v0
++    const/4 v0, 0x1
+ 
+     sput-boolean v0, Ljd/c;->E:Z
+ 

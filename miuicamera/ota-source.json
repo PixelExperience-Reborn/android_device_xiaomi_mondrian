@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "device": "cupid",
+  "description": "Official Xiaomi 12 (cupid) global full OTA from which MIUI Camera 5.3 is reproduced for mondrian (see miuicamera/README.md). Nothing here is redistributed.",
+  "ota": {
+    "file": "cupid_global-ota_full-OS2.0.209.0.VLCMIXM-user-15.0-31f436bc8f.zip",
+    "size": 5588812128,
+    "urls": [
+      "https://cdnorg.d.miui.com/OS2.0.209.0.VLCMIXM/cupid_global-ota_full-OS2.0.209.0.VLCMIXM-user-15.0-31f436bc8f.zip",
+      "https://bkt-sgp-miui-ota-update-alisgp.oss-ap-southeast-1.aliyuncs.com/OS2.0.209.0.VLCMIXM/cupid_global-ota_full-OS2.0.209.0.VLCMIXM-user-15.0-31f436bc8f.zip",
+      "https://bigota.d.miui.com/OS2.0.209.0.VLCMIXM/cupid_global-ota_full-OS2.0.209.0.VLCMIXM-user-15.0-31f436bc8f.zip"
+    ],
+    "post_build": "Xiaomi/cupid_global/cupid:15/AQ3A.241006.001/OS2.0.209.0.VLCMIXM:user/release-keys",
+    "post_security_patch_level": "2026-01-01",
+    "payload_metadata": {
+      "offset": 4533,
+      "size": 224930,
+      "sha256": "e3b781e80ab0702414137543b1ced3f2cca89f1f5ca91eecd166e77a3e7ac9f1"
+    }
+  },
+  "partitions": {
+    "product": {
+      "size": 3368902656,
+      "sha256": "b2489f45ee25bc6a45e90e17f02b0393da6a6c6eab1aa0f42e7995077f80339c",
+      "filesystem": "erofs"
+    }
+  }
+}

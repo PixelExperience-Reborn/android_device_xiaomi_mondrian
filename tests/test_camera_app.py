@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The camera app of mondrian: the HyperOS camera app instead of AOSP Camera2.
+"""The camera app of mondrian: MIUI Camera 5.3 of the Xiaomi 12 (cupid) instead of AOSP Camera2.
 
-proprietary-files.txt installs the stock MiuiCamera (com.android.camera) in
-system_ext/priv-app with the Xiaomi signature; it overrides Camera2, and
-Aperture (vendor/aosp, PE_A17_PORT_APERTURE) is not installed. device.mk adds
-what the app needs from the system: the vendor libraries of its
-uses-native-library list (public.libraries.txt), its privileged permissions
-and the hidden API allowlist.
+miuicamera/proprietary-files.txt pins the APK in the official cupid OTA of
+miuicamera/ota-source.json; vendor/xiaomi/mondrian/miuicamera applies the smali
+patches of miuicamera/patches with miuicamera/tools/patch_miuicamera.py and
+installs the result, signed with the platform certificate, in system_ext/priv-app;
+it overrides Camera2, and Aperture (vendor/aosp, PE_A17_PORT_APERTURE) is not
+installed. device.mk adds what the app needs from the system: the vendor
+libraries of its uses-native-library list (public.libraries.txt), its privileged
+permissions, the hidden API allowlist and the adaptive icon overlay.
 """
+import importlib.util
+import json
 import os
 import re
 import struct
@@ -20,21 +24,35 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = ROOT / "miuicamera"
 PACKAGE = "com.android.camera"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
-# The resource name of the app icon in the stock APK (obfuscated by its build).
-ICON = "f9l"
+APK = "product/priv-app/MiuiCamera/MiuiCamera.apk"
+APK_SHA256 = "4594f26de9976d34283bdfc7986c8bc759a8c9edc9a8b395b4c644128f1dc6af"
+# The resource name of the app icon in the APK.
+ICON = "ic_launcher_camera_cv"
 # The signature|privileged permissions of the Android 17 framework that the app
-# requests (stock product/etc/permissions/privapp-permissions-product.xml grants
-# the same ones).
+# requests (the cupid product/etc/permissions/privapp-permissions-product.xml grants
+# the same ones and a MediaTek one).
 PRIVILEGED = {
     "android.permission.INTERACT_ACROSS_USERS", "android.permission.LOG_COMPAT_CHANGE",
-    "android.permission.MANAGE_USB", "android.permission.READ_COMPAT_CHANGE_CONFIG",
-    "android.permission.START_ACTIVITIES_FROM_BACKGROUND", "android.permission.SYSTEM_CAMERA",
-    "android.permission.TURN_SCREEN_ON", "android.permission.WRITE_MEDIA_STORAGE",
-    "android.permission.WRITE_SECURE_SETTINGS",
+    "android.permission.READ_COMPAT_CHANGE_CONFIG", "android.permission.START_ACTIVITIES_FROM_BACKGROUND",
+    "android.permission.SYSTEM_CAMERA", "android.permission.TURN_SCREEN_ON",
+    "android.permission.WRITE_MEDIA_STORAGE", "android.permission.WRITE_SECURE_SETTINGS",
 }
 # Its uses-native-library entries that exist in the stock vendor and odm.
 NATIVE_LIBRARIES = {"libSNPE.so", "libOpenCL.so", "libcdsprpc.so", "libmialgo_ai_vision.so",
                     "libmialgo_utils.so", "libxmi_slow_motion_mein.so", "libmiocr.so"}
+PATCHES = ["0001-ICustomCaptureResult-add-the-readout-timestamp.patch",
+           "0002-Assume-that-mod_device-is-global.patch",
+           "0003-Support-third-party-galleries.patch",
+           "0004-Use-android.provider.action.REVIEW.patch",
+           "0005-Start-the-gallery-as-a-new-task.patch",
+           "0006-Use-live-logical-display-metrics.patch"]
+
+
+def _patcher():
+    spec = importlib.util.spec_from_file_location("patch_miuicamera", CONFIGS / "tools/patch_miuicamera.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _strings(data, off):
@@ -107,11 +125,65 @@ class CameraAppTest(unittest.TestCase):
 
     def test_miui_camera_replaces_the_aosp_and_aperture_apps(self):
         self.assertNotRegex(self.device, r"(?m)^PE_A17_PORT_APERTURE\s*:?=\s*true")
-        self.assertRegex(self.device, r"(?m)^\s+MiuiCamera( \\)?$")
-        apk = re.search(r"(?m)^\S+:system_ext/priv-app/MiuiCamera/MiuiCamera\.apk;(\S+)\|",
-                        (ROOT / "proprietary-files.txt").read_text())
-        self.assertIsNotNone(apk)
-        self.assertEqual(set(apk[1].split(";")), {"PRESIGNED", "OVERRIDES=Camera2"})
+        self.assertRegex(self.device, r"(?m)^\s+MiuiCamera \\$")
+        # The stock OS3.0.8.0 app is gone from the device list.
+        self.assertNotIn("MiuiCamera.apk", (ROOT / "proprietary-files.txt").read_text())
+
+    def test_apk_is_pinned_in_its_own_list(self):
+        lines = [line for line in (CONFIGS / "proprietary-files.txt").read_text().splitlines()
+                 if line and not line.startswith("#")]
+        self.assertEqual(lines, [f"{APK}|{APK_SHA256}"])
+        self.assertRegex((CONFIGS / "proprietary-files.txt").read_text(), r"(?m)^# === .+ ===$")
+
+    def test_ota_source(self):
+        source = json.loads((CONFIGS / "ota-source.json").read_text())
+        common = ROOT.parent / "android_device_xiaomi_sm8450-common" / "proprietary/ota-source.json"
+        ota = source["ota"]
+        self.assertTrue(ota["file"].startswith("cupid_global-ota_full-OS2.0.209.0.VLCMIXM-"))
+        self.assertTrue(ota["urls"])
+        for url in ota["urls"]:
+            self.assertTrue(url.startswith("https://") and url.endswith("/" + ota["file"]), url)
+        self.assertEqual(set(ota["payload_metadata"]), {"offset", "size", "sha256"})
+        self.assertRegex(ota["payload_metadata"]["sha256"], r"^[0-9a-f]{64}$")
+        self.assertIsInstance(ota["size"], int)
+        # Only the product image is read.
+        self.assertEqual(set(source["partitions"]), {"product"})
+        self.assertRegex(source["partitions"]["product"]["sha256"], r"^[0-9a-f]{64}$")
+        if common.is_file():
+            self.assertEqual(set(json.loads(common.read_text())["ota"]) - {"post_security_patch_level"},
+                             set(ota) - {"post_security_patch_level"})
+
+    def test_patcher_and_patches_are_soong_modules(self):
+        bp = (CONFIGS / "Android.bp").read_text()
+        self.assertRegex(bp, r'python_binary_host \{\n    name: "miuicamera-patcher",\n'
+                             r'    main: "tools/patch_miuicamera.py",')
+        self.assertRegex(bp, r'filegroup \{\n    name: "miuicamera-smali-patches",\n'
+                             r'    srcs: \["patches/\*\.patch"\],')
+
+    def test_patches_parse_and_name_smali_files(self):
+        patcher = _patcher()
+        self.assertEqual(sorted(p.name for p in (CONFIGS / "patches").glob("*.patch")), PATCHES)
+        dexes = set()
+        for name in PATCHES:
+            text = (CONFIGS / "patches" / name).read_text()
+            with self.subTest(patch=name):
+                self.assertTrue(text.startswith("MiuiCamera: "))
+                self.assertIn("\nOrigin: ", text)
+                # Authorship lines are not kept: no addresses, no sign-offs.
+                self.assertNotRegex(text, r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}")
+                self.assertNotRegex(text, r"(?mi)^(signed-off-by|from|author):")
+                files = patcher.parse_patch(text, name)
+                dexes |= {patcher.dex_for(target) for target, _ in files}
+        self.assertEqual(dexes, {"classes.dex", "classes4.dex", "classes5.dex"})
+
+    def test_patcher_needs_a_unique_context(self):
+        patcher = _patcher()
+        hunks = [("a\nb\n", "a\nc\n")]
+        self.assertEqual(patcher.replace_hunks("x\na\nb\n", hunks, "t"), "x\na\nc\n")
+        for text in ("a\nb\na\nb\n", "a\nd\n"):
+            with self.assertRaises(patcher.PatchError):
+                patcher.replace_hunks(text, hunks, "t")
+        self.assertEqual(patcher.DEX_APIS[39], 28)
 
     def test_configuration_is_installed(self):
         for source, installed in (("public.libraries.txt", "$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt"),
@@ -130,7 +202,7 @@ class CameraAppTest(unittest.TestCase):
             self.assertEqual(entry[1:], ["64"], entry)
 
     def test_vendor_public_libraries_are_labelled_for_apps(self):
-        # The app (priv_app, a core domain) may not map vendor_file: the libraries
+        # The app (platform_app, a core domain) may not map vendor_file: the libraries
         # carry the stock same_process_hal_file label (written by
         # sm8450-common tools/gen_bringup_sepolicy.py with their dependencies).
         policies = [ROOT / "sepolicy/vendor/file_contexts"]
@@ -157,88 +229,67 @@ class CameraAppTest(unittest.TestCase):
         self.assertEqual([e.get("package") for e in root.findall("hidden-api-whitelisted-app")], [PACKAGE])
 
     def test_icon_overlay(self):
-        overlay = CONFIGS / "MiuiCameraIconOverlay"
-        self.assertRegex(self.device, r"(?m)^\s+MiuiCameraIconOverlay( \\)?$")
+        overlay = CONFIGS / "MiuiCameraOverlay"
+        self.assertRegex(self.device, r"(?m)^\s+MiuiCameraOverlay$")
         bp = (overlay / "Android.bp").read_text()
-        self.assertIn('name: "MiuiCameraIconOverlay"', bp)
-        # Not vendor/odm: the platform enforces <overlayable> on those whatever the target SDK.
+        self.assertIn('name: "MiuiCameraOverlay"', bp)
         self.assertIn("system_ext_specific: true", bp)
         self.assertNotRegex(bp, r"(vendor|device_specific|soc_specific|proprietary):")
         manifest = ET.parse(overlay / "AndroidManifest.xml").getroot()
+        self.assertNotIn("miui", manifest.get("package"))
         target = manifest.find("overlay")
         self.assertEqual(target.get(ANDROID + "targetPackage"), PACKAGE)
         self.assertEqual(target.get(ANDROID + "isStatic"), "true")
-        # The icon is not in the app's <overlayable> list, which applies to Q+ overlays.
-        self.assertLess(int(manifest.find("uses-sdk").get(ANDROID + "targetSdkVersion")), 29)
         self.assertEqual(manifest.find("application").get(ANDROID + "hasCode"), "false")
-        icons = list((overlay / "res").glob("mipmap-anydpi*/*.xml"))
-        self.assertEqual([p.name for p in icons], [ICON + ".xml"])
-        layers = {e.tag: e.get(ANDROID + "drawable") for e in ET.parse(icons[0]).getroot()}
-        self.assertEqual(set(layers), {"background", "foreground", "monochrome"})
-        names = {f"@{p.parent.name.split('-')[0]}/{p.stem}" for p in (overlay / "res").glob("drawable*/*.xml")}
-        names |= {f"@color/{c.get('name')}" for f in (overlay / "res").glob("values*/*.xml")
-                  for c in ET.parse(f).getroot().iter("color")}
-        for layer in layers.values():
-            self.assertIn(layer, names)
+        drawables = {f"@drawable/{p.stem}" for p in (overlay / "res").glob("drawable/*.xml")}
+        icons = {p.stem: p for p in (overlay / "res").glob("mipmap-anydpi/*.xml")}
+        # The icon of the app and the HyperOS icon of its other launcher entries.
+        self.assertEqual(set(icons), {ICON, "ic_launcher_camera"})
+        for path in (overlay / "res").glob("mipmap-*/*.xml"):
+            with self.subTest(icon=str(path.relative_to(overlay))):
+                root = ET.parse(path).getroot()
+                self.assertEqual(root.tag, "adaptive-icon")
+                layers = {e.tag: e.get(ANDROID + "drawable") for e in root}
+                self.assertEqual(set(layers), {"background", "foreground", "monochrome"})
+                self.assertLessEqual(set(layers.values()), drawables)
 
-    def test_icon_overlay_names_the_stock_icon(self):
-        stock = os.environ.get("MONDRIAN_STOCK_FS")
-        apk = Path(stock or "/nonexistent") / "product/priv-app/MiuiCamera/MiuiCamera.apk"
+    def test_icon_overlay_names_the_app_icon(self):
+        apk = Path(os.environ.get("MIUICAMERA_APK", "/nonexistent"))
         if not apk.is_file():
-            self.skipTest("needs MONDRIAN_STOCK_FS (the extracted stock OS3.0.8.0)")
+            self.skipTest("needs MIUICAMERA_APK (the pinned MIUI Camera 5.3 APK)")
         with zipfile.ZipFile(apk) as z:
             arsc, axml = z.read("resources.arsc"), z.read("AndroidManifest.xml")
         icon = _application_icon(axml)
         kind, name, overlayable = _resource(arsc, icon)
         self.assertEqual((kind, name), ("mipmap", ICON))
+        # No <overlayable> at all: a preinstalled overlay may replace any resource.
         self.assertFalse(overlayable)
+        off, chunks = struct.unpack_from("<H", arsc, 2)[0], []
+        while off < len(arsc):
+            kind, header, size = struct.unpack_from("<HHI", arsc, off)
+            p = off + header
+            while kind == 0x0200 and p < off + size:
+                chunks.append(struct.unpack_from("<H", arsc, p)[0])
+                p += struct.unpack_from("<I", arsc, p + 4)[0]
+            off += size
+        self.assertIn(0x0201, chunks)
+        self.assertNotIn(0x0204, chunks)
 
-    def test_hyperos_version_code_matches_stock(self):
-        # The camera only takes the Xiaomi vendor tags (video sizes, frame rates, beauty
-        # version) into account when it sees a HyperOS version code.
-        prop = re.search(r"(?m)^ro\.miui\.ui\.version\.code=(\S+)$", (ROOT / "product.prop").read_text())
-        self.assertIsNotNone(prop)
-        self.assertNotRegex((ROOT / "product.prop").read_text(), r"(?m)^ro\.miui\.ui\.version\.name=")
-        stock = os.environ.get("MONDRIAN_STOCK_FS")
-        if not stock:
-            self.skipTest("needs MONDRIAN_STOCK_FS (the extracted stock OS3.0.8.0)")
-        build = (Path(stock) / "product/etc/build.prop").read_text(errors="replace")
-        self.assertIn(f"\nro.miui.ui.version.code={prop[1]}\n", build)
+    def test_global_configuration(self):
+        product = (ROOT / "product.prop").read_text()
+        self.assertRegex(product, r"(?m)^ro\.product\.mod_device=mondrian_global$")
+        self.assertRegex(product, r"(?m)^ro\.com\.google\.lens\.oem_camera_package=com\.android\.camera$")
+        self.assertRegex(product, r"(?m)^ro\.miui\.notch=1$")
+        # The HyperOS version of the stock camera is not claimed.
+        self.assertNotRegex(product, r"(?m)^ro\.(miui\.ui|mi\.os)\.version\.")
+        self.assertRegex((ROOT / "vendor.prop").read_text(),
+                         r"(?m)^persist\.vendor\.camera\.privapp\.list=com\.android\.camera$")
 
-    def test_permission_declaration(self):
-        # In the Chinese configuration the camera declares its permissions on first start
-        # through the HyperOS Security app (frameworks/base MiuiCameraRedirect sends it here)
-        # and closes unless the answer is RESULT_FIRST_USER (accepted).
-        app = CONFIGS / "PermissionDeclaration"
-        self.assertRegex(self.device, r"(?m)^\s+MondrianPermissionDeclaration$")
-        bp = (app / "Android.bp").read_text()
-        self.assertIn('name: "MondrianPermissionDeclaration"', bp)
-        self.assertIn("system_ext_specific: true", bp)
-        self.assertIn('sdk_version: "current"', bp)
-        manifest = ET.parse(app / "AndroidManifest.xml").getroot()
-        package = manifest.get("package")
-        self.assertNotIn("miui", package)
-        activities = manifest.find("application").findall("activity")
-        self.assertEqual(len(activities), 1)
-        self.assertEqual(activities[0].get(ANDROID + "exported"), "true")
-        filters = activities[0].findall("intent-filter")
-        actions = {a.get(ANDROID + "name") for f in filters for a in f.findall("action")}
-        self.assertEqual(actions, {"miui.intent.action.SYSTEM_PERMISSION_DECLARE",
-                                   "miui.intent.action.SYSTEM_PERMISSION_DECLARE_NEW"})
-        categories = {c.get(ANDROID + "name") for f in filters for c in f.findall("category")}
-        self.assertEqual(categories, {"android.intent.category.DEFAULT"})
-        name = activities[0].get(ANDROID + "name")
-        src = app / "src" / Path(*package.split(".")) / f"{name.lstrip('.')}.java"
-        code = src.read_text()
-        for extra in ("all_purpose", "runtime_perm", "runtime_perm_desc", "show_locked"):
-            self.assertIn(f'"{extra}"', code)
-        self.assertIn("RESULT_ACCEPTED = RESULT_FIRST_USER", code)
-        self.assertIn("RESULT_DECLINED = 666", code)
-        self.assertIn("FLAG_SYSTEM", code)
-        defaults = {s.get("name") for s in ET.parse(app / "res/values/strings.xml").getroot()}
-        for values in sorted((app / "res").glob("values-*/strings.xml")):
-            with self.subTest(values=values.parent.name):
-                self.assertEqual({s.get("name") for s in ET.parse(values).getroot()}, defaults)
+    def test_stock_camera_workarounds_are_gone(self):
+        for gone in ("MiuiCameraIconOverlay", "PermissionDeclaration"):
+            self.assertFalse((CONFIGS / gone).exists(), gone)
+            self.assertNotIn(gone, self.device)
+        self.assertFalse((ROOT / "sepolicy/system_ext/private/priv_app.te").exists())
 
     def test_camera_features_are_declared(self):
         for feature in ("camera.flash-autofocus", "camera.front", "camera.full", "camera.raw"):

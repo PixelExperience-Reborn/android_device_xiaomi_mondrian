@@ -56,9 +56,9 @@ DOLBY = {
 }
 # The MIUI camera section: what it installs outside vendor and odm, as
 # "<installed path>;<arguments>".
-MIUI_CAMERA = "MIUI Camera: the HyperOS camera app, its HAL extension and the MIVI algorithm engine"
+MIUI_CAMERA = "MIUI Camera: the HAL extension, the MIVI algorithm engine and the JNI libraries of the camera app"
+# The app itself comes from another OTA (miuicamera/proprietary-files.txt, tests/test_camera_app.py).
 MIUI_CAMERA_SYSTEM_EXT = {
-    "system_ext/priv-app/MiuiCamera/MiuiCamera.apk;PRESIGNED;OVERRIDES=Camera2",
     "system_ext/lib64/libcamera_algoup_jni.xiaomi.so;",
     "system_ext/lib64/libcamera_mianode_jni.xiaomi.so;",
     "system_ext/lib64/libmicampostproc_client.so;",

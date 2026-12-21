@@ -1,0 +1,17 @@
+//
+// SPDX-FileCopyrightText: 2023 Paranoid Android
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// The launcher icon of MIUI Camera 5.3 (com.android.camera): an adaptive icon
+// (the cupid lens with its red dot on the cupid icon background) with a
+// monochrome layer, so that it takes the launcher's icon shape and the Material
+// You themed icon colours. The app's own icon, mipmap/ic_launcher_camera_cv, is
+// a plain bitmap. From the MIUI camera trees for LineageOS-based ROMs
+// (Apache-2.0).
+
+runtime_resource_overlay {
+    name: "MiuiCameraOverlay",
+    // The partition of the app.
+    system_ext_specific: true,
+}

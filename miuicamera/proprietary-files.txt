@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# MIUI Camera 5.3 of the Xiaomi 12 (cupid) global firmware (README.md), pinned by
+# its SHA-256 in the official OTA of ota-source.json. The build script reproduces
+# it into vendor/xiaomi/mondrian/miuicamera/proprietary with
+# sm8450-common tools/extract_proprietary.py --source miuicamera/ota-source.json.
+
+# === MIUI Camera 5.3.001510.1 (com.android.camera) of OS2.0.209.0.VLCMIXM ===
+product/priv-app/MiuiCamera/MiuiCamera.apk|4594f26de9976d34283bdfc7986c8bc759a8c9edc9a8b395b4c644128f1dc6af

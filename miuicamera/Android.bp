@@ -1,0 +1,18 @@
+//
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// MIUI Camera 5.3 of the Xiaomi 12 (cupid) global firmware (README.md): the
+// tool and the smali patches that vendor/xiaomi/mondrian/miuicamera applies to
+// the APK reproduced from the official OTA.
+
+python_binary_host {
+    name: "miuicamera-patcher",
+    main: "tools/patch_miuicamera.py",
+    srcs: ["tools/patch_miuicamera.py"],
+}
+
+filegroup {
+    name: "miuicamera-smali-patches",
+    srcs: ["patches/*.patch"],
+}

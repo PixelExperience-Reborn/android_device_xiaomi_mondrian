@@ -762,29 +762,27 @@ vendor/lib64/vendor.qti.hardware.camera.postproc@1.0-service-impl.so|77bb99f8e33
 vendor/lib64/vendor.qti.hardware.vpp@1.1.so|7f3f91fb52763fbc5d2e6a0a71b98734b274cece54831a8758e30d7401d6e1c5
 vendor/lib64/vendor.qti.hardware.vpp@1.2.so|109e4cd5571ec2ef498cf5f322dae38acf7d398c0d874c4d9d44340d98346a61
 
-# === MIUI Camera: the HyperOS camera app, its HAL extension and the MIVI algorithm engine ===
-# The camera app of the stock OS3.0.8.0 (com.android.camera, MiuiCamera 6.1.000610.0) instead of the
-# AOSP camera (OVERRIDES=Camera2). It keeps the Xiaomi signature (PRESIGNED; the stock APK is already
-# zipaligned with stored dex and JNI libraries, so it is installed byte for byte) and runs as a
-# privileged app of system_ext (priv_app domain); device.mk adds its privileged permissions and the
-# hidden API allowlist of stock. The app reaches the vendor algorithm libraries of its
-# uses-native-library list through /vendor/etc/public.libraries.txt (device.mk).
+# === MIUI Camera: the HAL extension, the MIVI algorithm engine and the JNI libraries of the camera app ===
+# The camera app is MIUI Camera 5.3 of the Xiaomi 12 (cupid) global firmware, pinned in
+# miuicamera/proprietary-files.txt (its own OTA, miuicamera/README.md); this section holds
+# what it runs on from the stock OS3.0.8.0. The app reaches the vendor algorithm libraries of
+# its uses-native-library list through /vendor/etc/public.libraries.txt (device.mk).
 # ro.hardware.camera=xiaomi (vendor.prop) makes the camera provider load camera.xiaomi.so, which wraps
 # camera.qcom.so, runs the MIVI engine (libmialgoengine, plugins in vendor/lib64/camera/plugins, loaded
 # by name with the algorithm libraries they link) and registers IBGService and IMiPostProcService
-# (vintf/manifest.xml). system_ext: the JNI libraries of the app and the client of IMiPostProcService,
-# which libcamera_algoup_jni loads by its path; its interface library has a system copy as in stock
-# (MODULE_SUFFIX: the vendor one keeps the plain module name). sm8450-common tools/blob_fixups.py
-# adapts the JNI libraries to the Android 17 libgui and the GraphicBuffer allocations to the Android 17
-# libui. QuickCamera (fast start from the lock screen through the MIUI framework) is not listed: the
-# HAL and the app start without it.
+# (vintf/manifest.xml). system_ext: the JNI libraries of the app (the cupid ones differ only in
+# their build ID) and the client of IMiPostProcService, which libcamera_algoup_jni loads by its
+# path; its interface library has a system copy as in stock (MODULE_SUFFIX: the vendor one keeps
+# the plain module name). sm8450-common tools/blob_fixups.py adapts the JNI libraries to the
+# Android 17 libgui and the GraphicBuffer allocations to the Android 17 libui. QuickCamera (fast
+# start from the lock screen through the MIUI framework) is not listed: the HAL and the app start
+# without it.
 odm/etc/camera/ocr_aio|0154a5e40ebc04f3516795e7b681745571ced49fda0d9dbe74c5824f3a8a5859
 odm/lib64/libmiocr.so|9f937d45c816d36b8c4835876dc596734439e07d806a86c3d9975f6968734f32
 system_ext/lib64/libcamera_algoup_jni.xiaomi.so|d879481f764343e0e4b58f3631637774b95c3c6fc00a254bc6e26c783359a7aa
 system_ext/lib64/libcamera_mianode_jni.xiaomi.so|b08f787c8fa65c73cf6a3b432145228ec832798051a45a8b4f5ca2e530ad9aa7
 system_ext/lib64/libmicampostproc_client.so|7a69c56153821d2a31e9d5d29a49fbb8a36d4915281ec1509f959cb753f10aab
 system_ext/lib64/vendor.xiaomi.hardware.campostproc@1.0.so;MODULE_SUFFIX=_system_ext|924566bd34a6021a5e02d96877e9bcb1282a6413ce9619b4b5d535437ba66538
-product/priv-app/MiuiCamera/MiuiCamera.apk:system_ext/priv-app/MiuiCamera/MiuiCamera.apk;PRESIGNED;OVERRIDES=Camera2|dfb0c5feb4944503c35afe79b791a73773756e706782ac82d24018e7ee80004a
 vendor/etc/eva/facedetection/model3.dat|a164cd710227af05b96926a253ed3220da1e9d2b6cc7d762272750b686bc941d
 vendor/lib64/camera/plugins/com.xiaomi.plugin.anchor.so|ee4c2a09f7740b6b207cca6c24c67d6a5c918bc1a2ab9b5f7dad5416d3197368
 vendor/lib64/camera/plugins/com.xiaomi.plugin.arcsoftsll.so|8a3b33cb4d0c87f0d39a33144a12fc8baba0b0cada0ccc74a448d3496f8f001f

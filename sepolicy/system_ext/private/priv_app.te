@@ -1,3 +1,0 @@
-# MIUI Camera (a privileged app with the Xiaomi signature): miuix AutoDensity takes the default
-# density of the resolution in use from persist.sys.miui_resolution (property.te).
-get_prop(priv_app, miui_resolution_prop)

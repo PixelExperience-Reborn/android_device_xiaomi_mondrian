@@ -1,0 +1,9 @@
+# The stock vibrator HAL of HyperOS (proprietary-files.txt, "Haptics"), as the
+# stock rc starts it. The stock rc also sets up the sysfs nodes of the Awinic
+# haptics drivers of other Xiaomi phones and restarts a "vibratorfeature"
+# service no image has; mondrian's haptics are the qcom-hv-haptics force-feedback
+# device (/dev/input/event*, root:input 0660 by the AOSP ueventd rules).
+service vibratorfeature-hal-service /vendor/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service
+    class hal
+    user system
+    group system input

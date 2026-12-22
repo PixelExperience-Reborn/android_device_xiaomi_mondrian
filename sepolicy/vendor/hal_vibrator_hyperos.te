@@ -1,0 +1,26 @@
+# Hand-written (not generated): the stock HyperOS vibrator HAL
+# (vendor.xiaomi.hardware.vibratorfeature.service, hal_vibrator_default as
+# stock), with the rules the stock OS3.0.8.0 policy gives it. The effect upload
+# ioctls on the haptics input device are sm8450-common's (hal_vibrator_default.te).
+
+# The qcom-hv-haptics force-feedback device (/dev/input/event*), found by name.
+allow hal_vibrator_default input_device:dir r_dir_perms;
+allow hal_vibrator_default input_device:chr_file rw_file_perms;
+
+# The sysfs haptics drivers it probes at start (leds/vibrator, the Awinic
+# drivers of other phones); mondrian has neither, so no sysfs file is written.
+allow hal_vibrator_default sysfs_leds:dir r_dir_perms;
+allow hal_vibrator_default sysfs:dir r_dir_perms;
+
+# The motor calibration (vib_cal_f0, vib_cal_osc, vib_cal_z, nv_flag) of the
+# persist partition, read-only.
+type vendor_persist_haptics_file, file_type;
+allow hal_vibrator_default mnt_vendor_file:dir search;
+allow hal_vibrator_default vendor_persist_haptics_file:dir r_dir_perms;
+allow hal_vibrator_default vendor_persist_haptics_file:{ file lnk_file } r_file_perms;
+
+# Audio-coupled haptics through AGM (libagmdevice, libagmmixer, tinyalsa).
+allow hal_vibrator_default proc_asound:dir search;
+hwbinder_use(hal_vibrator_default)
+allow hal_vibrator_default vendor_agm_hwservice:hwservice_manager find;
+binder_call(hal_vibrator_default, vendor_agmservice_qti)

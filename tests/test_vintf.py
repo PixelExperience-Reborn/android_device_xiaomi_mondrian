@@ -52,6 +52,9 @@ SERVERS = {
     "android.hardware.media.omx": ["vendor/lib/libstagefrightdolby.so"],
     "vendor.dolby.hardware.dms": ["vendor/bin/hw/vendor.dolby.hardware.dms@2.0-service",
                                   "vendor/lib64/vendor.dolby.hardware.dms@2.0-impl.so"],
+    # IVibrator/vibratorfeature, the stock HyperOS vibrator HAL.
+    "android.hardware.vibrator": ["vendor/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service",
+                                  "vendor/lib64/vendor.hardware.vibratorfeature.IVibratorExt-V1-ndk_platform.so"],
 }
 # Declared HALs whose service is built from AOSP 17 (PRODUCT_PACKAGES of device.mk).
 BUILT = {
@@ -78,20 +81,40 @@ class MondrianVintfTest(common.VintfTest):
     FROM_FRAGMENTS = {("aidl", "vendor.nxp.nxpnfc_aidl", "INxpNfc", "default")}
     # The Dolby Vision store keeps its stock instance name, which the AOSP
     # matrices do not accept (as the stock system matrix of OS3.0.8.0 does).
-    ANDROID_EXTENSIONS = frozenset({("hidl", "android.hardware.media.c2", "IComponentStore", "dolby")})
+    # So does the HyperOS vibrator HAL ("vibratorfeature"; the AOSP matrices accept "default").
+    ANDROID_EXTENSIONS = frozenset({("hidl", "android.hardware.media.c2", "IComponentStore", "dolby"),
+                                    ("aidl", "android.hardware.vibrator", "IVibrator", "vibratorfeature")})
 
     # The vendor.xiaomi services sm8450-common leaves out that mondrian declares:
     # those of the MIUI camera HAL extension, which the HyperOS camera app uses.
     MIUI_CAMERA = frozenset({"vendor.xiaomi.hardware.bgservice", "vendor.xiaomi.hardware.campostproc"})
+    # The vibrator HAL sm8450-common leaves to the device: the stock HyperOS one here.
+    HYPEROS_VIBRATOR = ("aidl", "android.hardware.vibrator", "IVibrator", "vibratorfeature")
 
     def test_left_out_stays_out(self):
         instances = self.instances
         try:
-            self.instances = [i for i in instances if i[1] not in self.MIUI_CAMERA]
+            self.instances = [i for i in instances if i[1] not in self.MIUI_CAMERA
+                              and (i[0], i[1], i[3], i[4]) != self.HYPEROS_VIBRATOR]
             super().test_left_out_stays_out()
         finally:
             self.instances = instances
         self.assertEqual({i[1] for i in instances if i[1] in self.MIUI_CAMERA}, self.MIUI_CAMERA)
+
+    def test_vibrator_is_the_hyperos_hal(self):
+        # Only the stock instance: a "default" one would be taken first by the framework.
+        vibrators = {(f, i, x) for f, n, _, i, x in self.all_instances if n == "android.hardware.vibrator"}
+        self.assertEqual(vibrators, {("aidl", "IVibrator", "vibratorfeature")})
+        device = (ROOT / "device.mk").read_text()
+        rc = "rootdir/etc/init/vendor.xiaomi.hardware.vibratorfeature.service.rc"
+        self.assertIn(f"device/xiaomi/mondrian/{rc}:$(TARGET_COPY_OUT_VENDOR)/etc/init/", device)
+        self.assertRegex((ROOT / rc).read_text(),
+                         r"(?m)^service \S+ /vendor/bin/hw/vendor\.xiaomi\.hardware\.vibratorfeature\.service$")
+        self.assertIn("android.hardware.vibrator.IVibrator/vibratorfeature u:object_r:hal_vibrator_service:s0",
+                      (ROOT / "sepolicy/vendor/service_contexts").read_text())
+        self.assertIn(r"vendor\.xiaomi\.hardware\.vibratorfeature\.service    u:object_r:hal_vibrator_default_exec:s0",
+                      (ROOT / "sepolicy/vendor/file_contexts").read_text())
+        self.assertIn("vendor_persist_haptics_file", (ROOT / "sepolicy/source/file_contexts").read_text())
 
     def test_framework_matrix_extension_matches_the_manifest(self):
         declared = {(f, n, i, x) for f, n, _, i, x in self.instances

@@ -10,8 +10,10 @@
     background capture service (bgservice), as stock; the stock Dolby
     services: the Dolby media service of the DAX3 effects, the Codec2 store of
     the Dolby Vision decoders (dolbycodec2, instance "dolby" as stock) and the
-    AOSP OMX service, which loads the Dolby audio decoders. See the platform
-    manifest of sm8450-common.
+    AOSP OMX service, which loads the Dolby audio decoders; the stock HyperOS
+    vibrator HAL, AIDL vibrator 1 as IVibrator/vibratorfeature, as stock (the
+    framework connects to it when no "default" instance is declared). See the
+    platform manifest of sm8450-common.
 -->
 <manifest version="1.0" type="device" target-level="7">
     <hal format="hidl">
@@ -54,5 +56,10 @@
         <name>vendor.dolby.hardware.dms</name>
         <transport>hwbinder</transport>
         <fqname>@2.0::IDms/default</fqname>
+    </hal>
+    <hal format="aidl">
+        <name>android.hardware.vibrator</name>
+        <version>1</version>
+        <fqname>IVibrator/vibratorfeature</fqname>
     </hal>
 </manifest>

@@ -4,8 +4,9 @@
 
     PixelExperience-Reborn Android 17: framework compatibility matrix extension
     for the Qualcomm camera services, the MIUI camera services (used by the MIUI
-    camera app through libmicampostproc_client) and the Dolby services of mondrian's
-    vintf/manifest.xml and the NXP NFC extension of the source NFC HAL.
+    camera app through libmicampostproc_client), the Dolby services and the
+    HyperOS vibrator HAL of mondrian's vintf/manifest.xml and the NXP NFC
+    extension of the source NFC HAL.
 -->
 <compatibility-matrix version="1.0" type="framework">
     <hal format="hidl">
@@ -48,6 +49,16 @@
         <interface>
             <name>IComponentStore</name>
             <instance>dolby</instance>
+        </interface>
+    </hal>
+    <!-- The stock HyperOS vibrator HAL: the AOSP matrices accept only "default"
+         for IVibrator. -->
+    <hal format="aidl">
+        <name>android.hardware.vibrator</name>
+        <version>1</version>
+        <interface>
+            <name>IVibrator</name>
+            <instance>vibratorfeature</instance>
         </interface>
     </hal>
     <hal format="hidl">

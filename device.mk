@@ -157,3 +157,12 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint-service.mondrian \
     sensors.mondrian.udfps
+
+# Vibrator: the stock HyperOS vibrator HAL (proprietary-files.txt, "Haptics"),
+# AIDL vibrator 1 as IVibrator/vibratorfeature (vintf/manifest.xml), which the
+# framework takes when no "default" instance is declared, as HyperOS does. It
+# plays the predefined effects (click, tick, heavy click...) with the waveforms
+# tuned for this motor and the calibration of the persist partition; the
+# Qualcomm vibrator HAL of sm8450-common is not shipped.
+PRODUCT_COPY_FILES += \
+    device/xiaomi/mondrian/rootdir/etc/init/vendor.xiaomi.hardware.vibratorfeature.service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.xiaomi.hardware.vibratorfeature.service.rc

@@ -19,7 +19,9 @@ LINE = re.compile(rf"^({_PATH})(?::({_PATH}))?((?:;[A-Z_]+(?:=[A-Za-z0-9_@+.,/-]
 INSTALLED = re.compile(r"^(vendor|odm|system_ext)/")
 
 FORBIDDEN = [
-    r"/bin/hw/vendor\.xiaomi\.", r"soter", r"mlipay", r"wfd", r"perf-hal",
+    # Xiaomi HAL services need the MIUI framework, except the vibrator HAL
+    # (IVibrator/vibratorfeature), which serves the AOSP vibrator interface.
+    r"/bin/hw/vendor\.xiaomi\.(?!hardware\.vibratorfeature\.service$)", r"soter", r"mlipay", r"wfd", r"perf-hal",
     # MIUI camera: the QuickCamera service needs the MIUI framework (MIUI_CAMERA below).
     r"quickcamera",
     # Dolby: only the sections of DOLBY below (MiSound needs the MIUI

@@ -1183,3 +1183,32 @@ vendor/etc/libnfc-qrd-SN100.conf|4fc08693b3b71a8148c944e0e9e6f81908e72e0b464893c
 vendor/etc/libnfc-qrd-SN100_38_4MHZ.conf|96f22ff1c355a013672dfcc28139888477cdf6dedf577a9b036573d877dd80fc
 vendor/lib64/libsn100u_fw.so|168df88d2b9a87a05e9c850cf3a23627021fbf16c1f51d46ee38999cab3cd597
 vendor/lib64/libsn220u_fw.so|b0ac88168d53ce4c5ceb183de4fd677d2947d6e666c3fee5cdfe6f65966cd0ca
+
+# === Haptics: the Xiaomi vibrator service and the HyperOS waveforms ===
+# No source exists. The stock vibrator HAL of HyperOS (AIDL vibrator 1,
+# instance "vibratorfeature", with Xiaomi's IVibratorExt as the binder
+# extension): it plays the predefined effects with the waveforms tuned for
+# this LRA (<id>_<name>_RTP.bin, the id is the AOSP Effect: 0 CLICK, 1
+# DOUBLE_CLICK, 2 TICK, 3 THUD, 4 POP, 5 HEAVY_CLICK, 6 to 9 RINGTONE_1 to 4)
+# through the qcom-hv-haptics force-feedback device of the stock kernel, with
+# the calibration of /mnt/vendor/persist/haptics. The empty files of RINGTONE_5
+# to 15 and the ringtone patterns only the MIUI framework requests through
+# IVibratorExt are left out. libaachaptics (RichTap) and libagmdevice (audio
+# haptics) are loaded by path and by name; the AOSP vibrator NDK backend it
+# links is the Android 17 one (tools/blob_fixups.py of sm8450-common renames
+# -ndk_platform). Its rc and VINTF are authored here (rootdir/etc/init,
+# vintf/manifest.xml).
+vendor/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service|1ba133c681ff63bb116703cae08694cd2f540e97bd79d523baddbdafd66a5cce
+vendor/firmware/0_seqbinwav_P_RTP.bin|03a5935a47d0aeb0178d092f2f329ab40cf65029aabc5b61e65ff44543a37c1a
+vendor/firmware/1_seqbinwav_P_RTP.bin|3460d7f22cbf9221f75a943cd472e5da44c2bd10fa1d666eb0c53c9f8598c0ea
+vendor/firmware/2_seqbinwav_P_RTP.bin|9d45230626b6a75012718c7823092c40ed63f3cd83272d285a7cc8875ad83399
+vendor/firmware/3_seqbinwav_P_RTP.bin|ccfbb216d99fad191e8e1ed74063aa12459484ff069adf1404f5dee3e0330ad8
+vendor/firmware/4_seqbinwav_P_RTP.bin|64ba06a097ff99001bb0b0da09d97c6b61700e4e4265c91e09c9ab5b34674902
+vendor/firmware/5_seqbinwav_P_RTP.bin|9bb348a26094ffaacf007e02478ff32e4ddf146ea78cef60f6110bf1caa7ebdc
+vendor/firmware/6_seqbinwav_P_RTP.bin|1fb7dd108a2eb909eb30a3e72e8438b4faa5a41f8ad4d8b887210ff13578ad81
+vendor/firmware/7_seqbinwav_P_RTP.bin|b3b7bdf7740f75237caf2d293255365e7c437f306239b9af8598e3110351dfcd
+vendor/firmware/8_seqbinwav_P_RTP.bin|aa67575f8a9ad41979e235b96d0f2e06aeb87b4fef7924dd7ce7938122cd978d
+vendor/firmware/9_seqbinwav_P_RTP.bin|1b5b30498458f6f7166b6d524846f774927e20969b6e5b546f3018db56dcf42d
+vendor/lib64/libaachaptics.so|93ac4df6fb883a1a874ae6794e023d10a6d278bd398e9e11a122bd6cb7c124d8
+vendor/lib64/libagmdevice.so|57e2c6c4c29f14a0e7c969a6a211247523fbf40af2de01475513e4daa974cf3a
+vendor/lib64/vendor.hardware.vibratorfeature.IVibratorExt-V1-ndk_platform.so|44c629beda55603e0c6060ece130bedff4e8c0df8f0bd61ebffdd0a2606e3227

@@ -18,3 +18,7 @@
 
 # Partial update switch: the service of display/ (types in sepolicy/vendor/display_partial_update.te).
 /(vendor|system/vendor)/bin/display_partial_update                  u:object_r:display_partial_update_exec:s0
+
+# The motor calibration of the HyperOS vibrator HAL (sepolicy/vendor/hal_vibrator_hyperos.te),
+# stock label.
+/mnt/vendor/persist/haptics(/.*)?                                   u:object_r:vendor_persist_haptics_file:s0

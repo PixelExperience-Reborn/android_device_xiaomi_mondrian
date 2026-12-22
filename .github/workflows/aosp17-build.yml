@@ -41,7 +41,7 @@ permissions:
   contents: read
 
 env:
-  MANIFEST_BRANCH: bringup/a17-mondrian-min-brightness-20261201
+  MANIFEST_BRANCH: bringup/a17-mondrian-hanglog-20261223
 
 jobs:
   build:

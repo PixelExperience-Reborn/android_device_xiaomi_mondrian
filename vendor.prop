@@ -75,3 +75,11 @@ ro.hardware.camera=xiaomi
 # clients (stock system/build.prop lists the CodeAurora camera there; the LineageOS
 # trees of this camera app list com.android.camera)
 persist.vendor.camera.privapp.list=com.android.camera
+
+# Camcorder profiles: the framework reads media_profiles${ro.media.xml_variant.profiles}.xml
+# (frameworks/av MediaProfiles, default _V1_0). media_profiles_V1_0.xml of the stock vendor
+# stops at 1080p; the SM8475 (cape) file has the 2160p, 4kdci and 8kuhd profiles of the rear
+# cameras, and MIUI Camera offers 4K only if CamcorderProfile.hasProfile(id, 2160P) is true.
+# init.qti.media.sh picks _cape for this SoC but copies it only to the codec variants; the
+# value is fixed here because zygote preloads CamcorderProfile, which reads the file once.
+ro.media.xml_variant.profiles=_cape

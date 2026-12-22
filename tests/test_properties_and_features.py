@@ -68,12 +68,23 @@ class PropertiesTest(unittest.TestCase):
                                   r"ro\.vendor\.audio\.spk\.stereo$|"
                                   r"persist\.vendor\.audio\.voicecall\.speaker\.stereo$|"
                                   r"ro\.vendor\.audio\.dolby\.dax\.support$|"
-                                  r"ro\.hardware\.camera$|persist\.vendor\.camera\.privapp\.list$)")
+                                  r"ro\.hardware\.camera$|persist\.vendor\.camera\.privapp\.list$|"
+                                  r"ro\.media\.xml_variant\.profiles$)")
 
     def test_camera_provider_loads_the_xiaomi_hal_module(self):
         # camera.xiaomi.so wraps camera.qcom.so and runs the MIUI camera engine;
         # the stock value.
         self.assertEqual(self.props["ro.hardware.camera"], "xiaomi")
+
+    def test_camcorder_profiles_of_the_soc(self):
+        # frameworks/av MediaProfiles reads media_profiles<variant>.xml; the cape
+        # file of the stock vendor has the 4K profiles, V1_0 stops at 1080p.
+        self.assertEqual(self.props["ro.media.xml_variant.profiles"], "_cape")
+        common = (ROOT.parent / "sm8450-common" / "proprietary-files.txt")
+        if not common.exists():
+            common = ROOT.parent / "android_device_xiaomi_sm8450-common" / "proprietary-files.txt"
+        if common.exists():
+            self.assertRegex(common.read_text(), r"(?m)^vendor/etc/media_profiles_cape\.xml\b")
 
     def test_dolby_dax_is_announced(self):
         # Read by the OMXStore of frameworks/av (the Dolby OMX plugin) and by

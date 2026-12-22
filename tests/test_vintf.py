@@ -114,7 +114,9 @@ class MondrianVintfTest(common.VintfTest):
                       (ROOT / "sepolicy/vendor/service_contexts").read_text())
         self.assertIn(r"vendor\.xiaomi\.hardware\.vibratorfeature\.service    u:object_r:hal_vibrator_default_exec:s0",
                       (ROOT / "sepolicy/vendor/file_contexts").read_text())
-        self.assertIn("vendor_persist_haptics_file", (ROOT / "sepolicy/source/file_contexts").read_text())
+        # /mnt/vendor/persist/haptics: vendor_persist_haptics_file of the Qualcomm policy (stock label).
+        self.assertIn("vendor_persist_haptics_file:dir r_dir_perms",
+                      (ROOT / "sepolicy/vendor/hal_vibrator_hyperos.te").read_text())
 
     def test_framework_matrix_extension_matches_the_manifest(self):
         declared = {(f, n, i, x) for f, n, _, i, x in self.instances

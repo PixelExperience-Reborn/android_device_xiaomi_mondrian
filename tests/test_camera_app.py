@@ -203,15 +203,25 @@ class CameraAppTest(unittest.TestCase):
 
     def test_vendor_public_libraries_are_labelled_for_apps(self):
         # The app (platform_app, a core domain) may not map vendor_file: the libraries
-        # carry the stock same_process_hal_file label (written by
-        # sm8450-common tools/gen_bringup_sepolicy.py with their dependencies).
+        # carry the stock same_process_hal_file label, exactly once. The Qualcomm sm8450
+        # policy (device/qcom/sepolicy_vndr/sm8450, directories of TARGET_BOARD_PLATFORM taro)
+        # labels the Qualcomm ones (libOpenCL, libcdsprpc); sm8450-common
+        # tools/gen_bringup_sepolicy.py writes the rest with their dependencies.
         policies = [ROOT / "sepolicy/vendor/file_contexts"]
-        policies += [d / "sepolicy/vendor/file_contexts" for d in (ROOT.parent / "android_device_xiaomi_sm8450-common",
-                                                                   ROOT.parent / "sm8450-common") if d.is_dir()]
+        common = [d / "sepolicy/vendor/file_contexts" for d in (ROOT.parent / "android_device_xiaomi_sm8450-common",
+                                                                ROOT.parent / "sm8450-common") if d.is_dir()]
+        vndr = os.environ.get("PE_QCOM_SEPOLICY_VNDR")
+        qcom = next((d for d in ([Path(vndr)] if vndr else []) + [ROOT.parents[1].parent / "qcom/sepolicy_vndr/sm8450",
+                     ROOT.parent / "device_qcom_sepolicy_vndr_sm8450", ROOT / ".ci/sepolicy_vndr"]
+                     if (d / "SEPolicy.mk").is_file()), None)
+        qcom_dirs = ("generic/vendor/common", "qva/vendor/ssg", "qva/vendor/common", "generic/vendor/taro",
+                     "qva/vendor/taro")
+        if common and qcom:
+            policies += common + [qcom / d / "file_contexts" for d in qcom_dirs if (qcom / d / "file_contexts").is_file()]
         labels = [line.split() for policy in policies for line in policy.read_text().splitlines()
                   if line.strip() and not line.startswith("#")]
         for lib in NATIVE_LIBRARIES:
-            if lib.startswith(("libmi", "libxmi")) or len(policies) > 1:  # the rest are the common tree's
+            if lib.startswith(("libmi", "libxmi")) or len(policies) > 1:  # the rest: common tree and Qualcomm
                 with self.subTest(lib=lib):
                     part = "odm" if lib == "libmiocr.so" else "vendor"
                     hits = [ctx for rx, ctx in labels if re.fullmatch(rx, f"/{part}/lib64/{lib}")]

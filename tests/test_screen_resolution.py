@@ -113,7 +113,7 @@ class ScreenResolutionTest(unittest.TestCase):
             "init_daemon_domain(display_partial_update)",
             "get_prop(display_partial_update, pe_partial_update_prop)",
             "binder_use(display_partial_update)",
-            "allow display_partial_update vendor_hal_vnddisplayconfig_service:service_manager find;",
+            "hal_client_domain(display_partial_update, hal_graphics_composer)",
             "binder_call(display_partial_update, hal_graphics_composer_server)",
         ):
             self.assertIn(rule, te)

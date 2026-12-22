@@ -14,7 +14,6 @@ allow hal_vibrator_default sysfs:dir r_dir_perms;
 
 # The motor calibration (vib_cal_f0, vib_cal_osc, vib_cal_z, nv_flag) of the
 # persist partition, read-only.
-type vendor_persist_haptics_file, file_type;
 allow hal_vibrator_default mnt_vendor_file:dir search;
 allow hal_vibrator_default vendor_persist_haptics_file:dir r_dir_perms;
 allow hal_vibrator_default vendor_persist_haptics_file:{ file lnk_file } r_file_perms;
@@ -22,5 +21,7 @@ allow hal_vibrator_default vendor_persist_haptics_file:{ file lnk_file } r_file_
 # Audio-coupled haptics through AGM (libagmdevice, libagmmixer, tinyalsa).
 allow hal_vibrator_default proc_asound:dir search;
 hwbinder_use(hal_vibrator_default)
-allow hal_vibrator_default vendor_agm_hwservice:hwservice_manager find;
+# vendor_agm_hwservice: audio HAL clients only (hal_attribute_hwservice of the Qualcomm policy);
+# the stock policy makes hal_vibrator_default one.
+hal_client_domain(hal_vibrator_default, hal_audio)
 binder_call(hal_vibrator_default, vendor_agmservice_qti)

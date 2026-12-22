@@ -24,6 +24,10 @@
 # com.qti.chi.override.so looks up the MCX usecase extension by the keyword "mcx.usecase.extension"
 # among the files of /vendor/lib64 (no name to scan for): without it every multi-camera usecase, such
 # as the logical rear camera of the MIUI camera, fails to be created.
+# libvidhance.so (video stabilisation of the MIS node, com.xiaomi.node.gme) loads its feature plugins
+# libvidhance_<feature>.so from /vendor/lib64 by a name it builds, and checkLicenseValidity, a weak symbol
+# of libvidhance.so, comes from them: without the plugins vidhance_context_new returns NULL ("License not
+# valid") and libmis_plugin_vidhance raises SIGTRAP in the camera provider, as on front camera video.
 vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64|97a03a729e26f5f1e3cf2ce41ac5c03fc959bb079a911ce8307f115645606daf
 vendor/etc/camera/CFR_para_UW_V01.bin|85965fa8ff50c419491126bcae0477bf608cda97bde45ffa11d5033d4817b6f0
 vendor/etc/camera/GpuKernelRepo.pb|56984961898ae2e09e51bf6d9f87a4a5ef3780ea1a448903cb23041b05b271a4
@@ -753,6 +757,12 @@ vendor/lib64/libturboschedmanager.so|a512bfde6f988e475082655c1a3187a8b9f1dadaa80
 vendor/lib64/libubifocus.so|8e450a745291009a92deaa60473d4c42b67fbe8a928861ed704dd6f03a01ea59
 vendor/lib64/libvideoBokeh.so|9aba89df508821525f14b6c55a3fd75e251377fcf0656eb34b091ed9882c1439
 vendor/lib64/libvidhance.so|98fca10bd1300c5806ea7f629367d65ed59bed8562786c632f2126d269aee255
+vendor/lib64/libvidhance_active_ois.so|73b1ffc75119662e905ab5fc3bbb2eb527cf1090cf7e9bbb200201080a77e08a
+vendor/lib64/libvidhance_face_stabilizer.so|7afbc8f3d98585a68d8e1e0e9a6cefcba909d5688900b8172906c28c8ef71e64
+vendor/lib64/libvidhance_horizon_correction.so|fb9ab45c9367ab1a08b9fb634caf7f45007fbd1ee6b7b091d706a6e7e7a64178
+vendor/lib64/libvidhance_ldc.so|02967ac97d2bc3c81e2e77756370945a2b92387df5301ada9c1958fda979b56b
+vendor/lib64/libvidhance_stabilizer.so|f001c0d0a5a3508d245825163755d0e30a9c791662166ef70b961660b3d77b72
+vendor/lib64/libvidhance_super_stabilization.so|9c002178c3951d869588bc75f11e93e942861849da042bd721c672ced2c3c73f
 vendor/lib64/libxmi_hdr_checker.so|feb2ad71daabb064c294359d1f38c501012daeb9731112cea3f64901d2df35d5
 vendor/lib64/libxmi_high_dynamic_range.so|a311f1d8d2c62c65c29d4c15338d21c0faf13fe61e2feaf69cf099caca166dac
 vendor/lib64/libxmi_slow_motion_mein.so|29659ec3fc6cfada596f3a7c831fc11b7cdd2ef711df0fc57f3966b80f99f5fc

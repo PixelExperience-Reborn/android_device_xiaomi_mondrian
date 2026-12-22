@@ -1,17 +1,23 @@
-# Hand-written (not generated): the control node of the Xiaomi touch driver, its
-# fingerprint-on-display press node and the double tap to wake node of goodix_core,
-# with their users.
-type vendor_xiaomi_touch_device, dev_type;
-type vendor_sysfs_touch_fod, sysfs_type, fs_type;
+# Hand-written (not generated): the nodes of the Xiaomi touch driver (xiaomi_touch) and of
+# goodix_core under the types of the stock OS3.0.8.0 policy (vendor_sepolicy.cil of the OTA),
+# with their users other than touch_report (touchreport.te).
+type touchfeature_device, dev_type;
+type sysfs_touch_hostprocess, sysfs_type, fs_type;
+type sysfs_touch_suspend, sysfs_type, fs_type;
+type sysfs_tp_fodstatus, sysfs_type, fs_type;
+type sysfs_tp_virtual_prox, sysfs_type, fs_type;
+type proc_tp_file, proc_type, fs_type;
+type proc_tp_lockdown, proc_type, fs_type;
+# Not in the stock policy: the double tap to wake node of goodix_core.
 type vendor_sysfs_touch_double_tap, sysfs_type, fs_type;
-
-# touch_report (THP) reads the frames and sets the touch modes.
-allow touchreport vendor_xiaomi_touch_device:chr_file rw_file_perms;
 
 # fod_press_status: the FodEngine of mfp-daemon and the UDFPS sensor of the sensors
 # multihal (sensors/UdfpsSubHal.cpp) wait on it for a finger on the sensor.
-allow vendor_mfp-daemon vendor_sysfs_touch_fod:file r_file_perms;
-allow hal_sensors_default vendor_sysfs_touch_fod:file r_file_perms;
+allow vendor_mfp-daemon sysfs_tp_fodstatus:file r_file_perms;
+allow hal_sensors_default sysfs_tp_fodstatus:file r_file_perms;
+
+# The ear, palm and hold sensors of the touch driver, read by the sensors HAL (stock rule).
+allow hal_sensors_default sysfs_tp_virtual_prox:file { open read write };
 
 # double_tap_enable of goodix_core: the power HAL arms the double tap to wake gesture
 # (setMode(DOUBLE_TAP_TO_WAKE), tap_to_wake_node of BoardConfig.mk).

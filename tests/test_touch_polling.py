@@ -82,14 +82,18 @@ class TouchPollingTest(unittest.TestCase):
         self.assertNotIn("stop touch_report", rc)
         self.assertNotIn("start touch_report", rc)
         self.assertNotIn("host_processing", rc)
-        self.assertFalse((ROOT / "sepolicy/source/property_contexts").exists())
+        # touch_report sets no host-processing property in this build (no stock context maps one).
+        props = ROOT / "sepolicy/source/property_contexts"
+        self.assertNotIn("host_process", props.read_text() if props.exists() else "")
 
     def test_sepolicy(self):
         genfs = read("sepolicy/source/genfs_contexts")
         self.assertIn(f"genfscon sysfs {RATE_NODE[len('/sys'):]} u:object_r:vendor_sysfs_touch_report_rate:s0", genfs)
-        self.assertIn(f"genfscon sysfs {SUSPEND_NODE[len('/sys'):]} u:object_r:vendor_sysfs_touch_suspend_state:s0",
+        self.assertIn(f"genfscon sysfs {SUSPEND_NODE[len('/sys'):]} u:object_r:sysfs_touch_suspend:s0",
                       genfs)
-        self.assertNotIn("enable_touch_raw", genfs)
+        # The raw frame nodes are touch_report's (host processing, as in stock), not touch_polling's.
+        self.assertIn("genfscon sysfs /devices/virtual/touch/touch_dev/enable_touch_raw "
+                      "u:object_r:sysfs_touch_hostprocess:s0", genfs)
         contexts = read("sepolicy/source/file_contexts")
         self.assertRegex(contexts, r"(?m)^/\(vendor\|system/vendor\)/bin/touch_polling\s+u:object_r:touch_polling_exec:s0$")
         te = read("sepolicy/vendor/touch_polling.te")
@@ -98,17 +102,15 @@ class TouchPollingTest(unittest.TestCase):
             "type touch_polling_exec, exec_type, vendor_file_type, file_type;",
             "init_daemon_domain(touch_polling)",
             "type vendor_sysfs_touch_report_rate, sysfs_type, fs_type;",
-            "type vendor_sysfs_touch_suspend_state, sysfs_type, fs_type;",
             "get_prop(touch_polling, pe_touch_polling_prop)",
             "allow touch_polling vendor_sysfs_touch_report_rate:file rw_file_perms;",
-            "allow touch_polling vendor_sysfs_touch_suspend_state:file r_file_perms;",
-            # touch_report keeps reading the suspend state under its new label.
-            "allow touchreport vendor_sysfs_touch_suspend_state:file rw_file_perms;",
-            "allow touch_polling vendor_xiaomi_touch_device:chr_file rw_file_perms;",
-            "allowxperm touch_polling vendor_xiaomi_touch_device:chr_file ioctl 0x5400;",
+            "allow touch_polling sysfs_touch_suspend:file r_file_perms;",
+            "allow touch_polling touchfeature_device:chr_file rw_file_perms;",
+            "allowxperm touch_polling touchfeature_device:chr_file ioctl 0x5400;",
         ):
             self.assertIn(rule, te)
         self.assertNotIn("vendor_sysfs_touch_raw", te)
+        self.assertNotIn("sysfs_touch_hostprocess", te)
         self.assertNotIn("host_processing", te)
 
     def test_settings_offers_it(self):

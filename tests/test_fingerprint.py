@@ -129,13 +129,13 @@ class UdfpsSensorTest(unittest.TestCase):
 class FingerprintSepolicyTest(unittest.TestCase):
     def test_contexts(self):
         fc = read("sepolicy/source/file_contexts")
-        self.assertRegex(fc, r"(?m)^/dev/xiaomi-touch\s+u:object_r:vendor_xiaomi_touch_device:s0$")
+        self.assertRegex(fc, r"(?m)^/dev/xiaomi-touch\s+u:object_r:touchfeature_device:s0$")
         self.assertIn(r"/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.mondrian "
                       "u:object_r:hal_fingerprint_mondrian_exec:s0", fc)
         self.assertNotIn("xiaomi-touch-fod", fc)
         genfs = read("sepolicy/source/genfs_contexts")
         self.assertIn("genfscon sysfs /devices/virtual/touch/touch_dev/fod_press_status "
-                      "u:object_r:vendor_sysfs_touch_fod:s0", genfs)
+                      "u:object_r:sysfs_tp_fodstatus:s0", genfs)
         self.assertIn("BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/source", read("BoardConfig.mk"))
 
     def test_rules(self):
@@ -145,11 +145,12 @@ class FingerprintSepolicyTest(unittest.TestCase):
         self.assertIn("allow hal_fingerprint_mondrian vendor_hal_fingerprint_hwservice_xiaomi:hwservice_manager find;", hal)
         self.assertIn("binder_call(hal_fingerprint_mondrian, vendor_mfp-daemon)", hal)
         self.assertIn("binder_call(vendor_mfp-daemon, hal_fingerprint_mondrian)", hal)
-        self.assertIn("allowxperm hal_fingerprint_mondrian vendor_xiaomi_touch_device:chr_file ioctl 0x5400;", hal)
+        self.assertIn("allowxperm hal_fingerprint_mondrian touchfeature_device:chr_file ioctl 0x5400;", hal)
+        self.assertIn("allow touchreport touchfeature_device:chr_file rw_file_perms;",
+                      read("sepolicy/vendor/touchreport.te"))
         touch = read("sepolicy/vendor/xiaomi_touch.te")
-        self.assertIn("allow touchreport vendor_xiaomi_touch_device:chr_file rw_file_perms;", touch)
         for domain in ("vendor_mfp-daemon", "hal_sensors_default"):
-            self.assertIn(f"allow {domain} vendor_sysfs_touch_fod:file r_file_perms;", touch)
+            self.assertIn(f"allow {domain} sysfs_tp_fodstatus:file r_file_perms;", touch)
         self.assertFalse((ROOT / "sepolicy/vendor/xiaomi_touch_fod.te").exists())
 
 

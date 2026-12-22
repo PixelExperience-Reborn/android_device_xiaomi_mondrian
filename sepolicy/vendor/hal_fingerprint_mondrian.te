@@ -14,5 +14,8 @@ binder_call(hal_fingerprint_mondrian, vendor_mfp-daemon)
 binder_call(vendor_mfp-daemon, hal_fingerprint_mondrian)
 
 # The fingerprint-on-display mode of the touch driver: SET_CUR_VALUE of xiaomi_touch only.
-allow hal_fingerprint_mondrian vendor_xiaomi_touch_device:chr_file rw_file_perms;
-allowxperm hal_fingerprint_mondrian vendor_xiaomi_touch_device:chr_file ioctl 0x5400;
+allow hal_fingerprint_mondrian touchfeature_device:chr_file rw_file_perms;
+allowxperm hal_fingerprint_mondrian touchfeature_device:chr_file ioctl 0x5400;
+
+# The FOD position and size and the sensor vendor (persist.vendor.sys.fp.*) for the sensor props.
+get_prop(hal_fingerprint_mondrian, vendor_fp_prop)

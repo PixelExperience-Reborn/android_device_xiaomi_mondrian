@@ -1,0 +1,12 @@
+# Hand-written (not generated): device nodes of the stock kernel modules used by the Xiaomi
+# services of mondrian, under the types of the stock OS3.0.8.0 policy; contexts in
+# sepolicy/source/file_contexts. Left out: stmvl53l5_device, whose driver is not in this kernel.
+
+# goodix_fod: /dev/goodix_fp.
+type vendor_fingerprint_device, dev_type;
+# msm_drm: /dev/mi_display/disp_feature.
+type vendor_displayfeature_device, dev_type;
+# cameralog: /dev/camlog.
+type camlog_device, dev_type;
+# migt: /dev/migt, the frame boost of the camera HAL.
+type migt_dev, dev_type, mlstrustedobject;

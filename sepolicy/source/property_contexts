@@ -1,0 +1,24 @@
+# Written by hand (not generated): Xiaomi properties under the labels of the stock OS3.0.8.0
+# policy (vendor_property_contexts of the OTA); types in sepolicy/vendor/property.te.
+
+# Fingerprint: mfp-daemon and its libgf_hal, the fingerprint HAL and the UDFPS sensor.
+persist.vendor.sys.fp.          u:object_r:vendor_fp_prop:s0
+persist.vendor.sys.fp.info      u:object_r:vendor_fp_info_prop:s0
+persist.vendor.sys.fp.uid       u:object_r:vendor_fp_info_prop:s0
+ro.hardware.fp.                 u:object_r:vendor_fp_prop:s0
+vendor.fps_hal.                 u:object_r:vendor_fp_prop:s0
+vendor.panel.display.           u:object_r:vendor_fp_prop:s0
+persist.vendor.goodix.          u:object_r:vendor_fp_prop:s0
+
+# The panel and touch IC of the device (init.panel_info.sh).
+vendor.panel.                   u:object_r:vendor_panel_info_prop:s0
+
+# Dolby Vision (dolbycodec2).
+vendor.dolbyv.                  u:object_r:vendor_dolbyv_prop:s0
+persist.vendor.dolbyv.          u:object_r:vendor_dolbyv_prop:s0
+
+# mi_thermald.
+vendor.sys.thermal.data.path    u:object_r:vendor_thermal_normal_prop:s0
+
+# Camera provider.
+persist.vendor.EnableP3ColorSpace u:object_r:vendor_camera_p3enable_prop:s0

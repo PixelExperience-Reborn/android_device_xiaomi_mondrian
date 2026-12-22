@@ -1,0 +1,45 @@
+# Hand-written (not generated): Xiaomi additions of the stock OS3.0.8.0 policy to the camera
+# provider of mondrian (the stock camx with the Xiaomi MIVI extension; hal_camera_default of the
+# Qualcomm policy). Left out:
+# - the Xiaomi services this build does not ship (quickcamera, misys);
+# - the laser and the reserve pool of other kernels (stmvl53l5, sysfs_perf: not in this kernel);
+# - the MIUI apps (system_app, priv_app): here the client of the post-processing service is
+#   MIUI Camera, signed with the platform key (platform_app_all);
+# - the set of log.tag.* (log_prop), a system property vendor domains may not set in Android 17.
+# - /dev/ion (ion_device): the stock GKI 5.10 kernel has no ION, only the DMA-BUF heaps.
+
+# The Xiaomi post-processing (IMiPostProcService, IBGService) and AON services of the provider.
+add_hwservice(hal_camera_default, vendor_hal_camerapostproc_xiaomi_hwservice)
+allow cameraserver vendor_hal_camerapostproc_xiaomi_hwservice:hwservice_manager find;
+allow platform_app_all vendor_hal_camerapostproc_xiaomi_hwservice:hwservice_manager find;
+binder_call(platform_app_all, hal_camera_default)
+binder_call(hal_camera_default, platform_app_all)
+
+# Calibration (/mnt/vendor/persist/camera, the sensors persist), its log and frame boost.
+r_dir_file(hal_camera_default, camera_persist_file)
+r_dir_file(hal_camera_default, mnt_vendor_file)
+r_dir_file(hal_camera_default, vendor_persist_sensors_file)
+allow hal_camera_default camlog_device:chr_file rw_file_perms;
+allow hal_camera_default migt_dev:chr_file rw_file_perms;
+allow hal_camera_default vendor_configs_file:file lock;
+
+# Memory and load: the pressure and memory of the system, the dmabuf use, the reclaim of
+# extend_reclaim, the GPU, the battery and the flash state for mi_thermald.
+allow hal_camera_default self:global_capability_class_set sys_resource;
+allow hal_camera_default { proc_pressure_cpu proc_pressure_io proc_pressure_mem }:file rw_file_perms;
+allow hal_camera_default { proc_meminfo proc_vmstat }:file r_file_perms;
+r_dir_file(hal_camera_default, sysfs_dmabuf_stats)
+allow hal_camera_default sysfs_extend_reclaim:file w_file_perms;
+allow hal_camera_default sys_thermal_flash_state:file rw_file_perms;
+allow hal_camera_default cgroup:file rw_file_perms;
+allow hal_camera_default sysfs:file rw_file_perms;
+allow hal_camera_default vendor_sysfs_battery_supply:dir search;
+allow hal_camera_default vendor_sysfs_battery_supply:file r_file_perms;
+allow hal_camera_default vendor_sysfs_devfreq:dir search;
+allow hal_camera_default vendor_sysfs_kgsl:file r_file_perms;
+r_dir_file(hal_camera_default, vendor_sysfs_kgsl_proc)
+allow hal_camera_default debugfs_tracing:file rw_file_perms;
+r_dir_file(vendor_hal_perf_default, hal_camera_default)
+
+get_prop(hal_camera_default, serialno_prop)
+set_prop(hal_camera_default, vendor_camera_p3enable_prop)

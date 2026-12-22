@@ -1,0 +1,7 @@
+# Hand-written (not generated): init.panel_info.sh of the stock OS3.0.8.0 (panel-info-sh of
+# rootdir/etc/init/touch_report.rc, run as vendor_qti_init_shell) sets vendor.panel.* from the
+# panel and touch IC nodes of xiaomi_touch; libgf_hal of mfp-daemon reads vendor.panel.display.
+set_prop(vendor_qti_init_shell, vendor_panel_info_prop)
+# Its progress lines go through /system/bin/log, which a vendor domain may not run (Treble);
+# they are only logging, so the denial is not reported.
+dontaudit vendor_qti_init_shell system_file:file execute;

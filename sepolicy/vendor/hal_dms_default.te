@@ -1,0 +1,17 @@
+# Hand-written (not generated): the Dolby media service (DMS) of the stock OS3.0.8.0 (its domain
+# is declared in bringup.te), with the rules of the stock policy. It keeps the DAX3 tuning and
+# the settings in /data/vendor/dolby.
+# The service and its clients, as hal_dms of the stock policy (bringup.te has hal_attribute(dms)).
+hal_attribute_hwservice(hal_dms, hal_dms_hwservice)
+binder_call(hal_dms_client, hal_dms_server)
+binder_call(hal_dms_server, hal_dms_client)
+set_prop(hal_dms_default, vendor_audio_prop)
+allow hal_dms_default vendor_data_file:dir create_dir_perms;
+allow hal_dms_default vendor_data_file:file create_file_perms;
+
+# Its clients in this build: the Dolby effects of the audio HAL and the Dolby decoders of
+# mediacodec. The stock clients audioserver, system_server and platform_app are the MIUI
+# framework (MiSound), which this build does not have (the effects of Android 17 run in the
+# audio HAL, and our frameworks/av does not use the service).
+hal_client_domain(hal_audio_default, hal_dms)
+hal_client_domain(mediacodec, hal_dms)

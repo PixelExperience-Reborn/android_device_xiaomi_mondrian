@@ -1,16 +1,15 @@
-# Written by hand (not generated): services built from source in this tree and
-# their device nodes. tools/gen_bringup_sepolicy.py of sm8450-common rewrites
-# sepolicy/vendor/file_contexts from the stock policy; the types are declared
-# in sepolicy/vendor/hal_fingerprint_mondrian.te and xiaomi_touch.te.
+# Written by hand (not generated): services built from source in this tree, and the nodes and
+# data of the Xiaomi services of mondrian under the labels of the stock OS3.0.8.0 policy
+# (vendor_file_contexts of the OTA). tools/gen_bringup_sepolicy.py of sm8450-common rewrites
+# sepolicy/vendor/file_contexts (the executables) from the stock policy; the types of these
+# entries are declared in the hand-written files of sepolicy/vendor.
 
 # NFC: the AOSP NXP NFC HAL (hal_nfc_default) with the stock firmware. /dev/nq-nci
 # (nfc_device) and /data/vendor/nfc (vendor_nfc_vendor_data_file, with the rules of
 # hal_nfc_default) are labelled by the Qualcomm policy, as in the stock policy.
 /(vendor|system/vendor)/bin/hw/android\.hardware\.nfc-service\.nxp  u:object_r:hal_nfc_default_exec:s0
 
-# Fingerprint on display: the touch control node (touch_report, the fingerprint HAL) and the
-# AIDL fingerprint HAL of fingerprint/.
-/dev/xiaomi-touch                                                   u:object_r:vendor_xiaomi_touch_device:s0
+# Fingerprint on display: the AIDL fingerprint HAL of fingerprint/.
 /(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.mondrian u:object_r:hal_fingerprint_mondrian_exec:s0
 
 # High touch polling rate: the service of touch/ (types in sepolicy/vendor/touch_polling.te).
@@ -18,3 +17,35 @@
 
 # Partial update switch: the service of display/ (types in sepolicy/vendor/display_partial_update.te).
 /(vendor|system/vendor)/bin/display_partial_update                  u:object_r:display_partial_update_exec:s0
+
+# xiaomi_touch: the touch control nodes (touch_report, the fingerprint HAL, touch_polling).
+/dev/xiaomi-touch                                                   u:object_r:touchfeature_device:s0
+/dev/xiaomi-thp                                                     u:object_r:touchfeature_device:s0
+/dev/xiaomi-touch-knock                                             u:object_r:touchfeature_device:s0
+/data/vendor/touch(/.*)?                                            u:object_r:vendor_data_touchreport_file:s0
+
+# mfp-daemon (Goodix fingerprint under the display) and the fingerprint TA. The Fpc paths of the
+# stock policy are left out: mondrian has the Goodix sensor only.
+/dev/goodix_fp                                                      u:object_r:vendor_fingerprint_device:s0
+/data/vendor/goodix(/.*)?                                           u:object_r:vendor_fingerprint_data_file:s0
+/mnt/vendor/persist/goodix(/.*)?                                    u:object_r:vendor_fingerprint_data_file:s0
+/data/vendor/fpdump(/.*)?                                           u:object_r:vendor_fingerprint_data_file_fpdump:s0
+/data/vendor/misc/mi_fp(/.*)?                                       u:object_r:vendor_mfp-daemon_data_file:s0
+
+# msm_drm: the Xiaomi display feature device (local HBM of the fingerprint) and nodes.
+/dev/mi_display/disp_feature                                        u:object_r:vendor_displayfeature_device:s0
+/sys/devices/virtual/mi_display/disp_feature/disp-DSI-+[0-1](/.*)?  u:object_r:vendor_sysfs_displayfeature:s0
+
+# mi_thermald: its configuration and the thermal_message nodes of mi_thermal_interface.
+/data/vendor/thermal(/.*)?                                          u:object_r:thermal_data_file:s0
+/sys/class/thermal/thermal_message/thermal_max_brightness           u:object_r:sys_thermal_max_brightness:s0
+/sys/devices/virtual/thermal/thermal_message/thermal_max_brightness u:object_r:sys_thermal_max_brightness:s0
+/sys/class/thermal/thermal_message/wifi_limit                       u:object_r:sys_thermal_wifi_limit:s0
+/sys/devices/virtual/thermal/thermal_message/wifi_limit             u:object_r:sys_thermal_wifi_limit:s0
+/sys/class/thermal/thermal_message/flash_state                      u:object_r:sys_thermal_flash_state:s0
+/sys/devices/virtual/thermal/thermal_message/flash_state            u:object_r:sys_thermal_flash_state:s0
+
+# Camera provider: the calibration on persist, the camera log of cameralog and migt.
+/mnt/vendor/persist/camera(/.*)?                                    u:object_r:camera_persist_file:s0
+/dev/camlog                                                         u:object_r:camlog_device:s0
+/dev/migt                                                           u:object_r:migt_dev:s0

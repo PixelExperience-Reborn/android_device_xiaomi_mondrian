@@ -1,0 +1,24 @@
+# Hand-written (not generated): dolbycodec2, the Dolby Vision Codec2 service of the stock
+# OS3.0.8.0 (IComponentStore/dolby; its domain is declared in bringup.te), with the rules of the
+# stock policy. Left out, against the Android 17 policy: the stock access to the shared storage
+# directories (mnt_user_file, storage_file); it writes only to the files it is handed.
+# The configstore HAL is gone in Android 17 (hal_configstore_default).
+# /dev/ion (ion_device) of the stock policy is left out too: the stock GKI 5.10 kernel has no ION,
+# only the DMA-BUF heaps.
+# dolbycodec2 runs the Qualcomm decoders of IComponentStore/default (mediacodec) under its own
+# c2.dolby.* components.
+hal_client_domain(vendorcodec, hal_codec2)
+hal_client_domain(vendorcodec, hal_allocator)
+hal_client_domain(vendorcodec, hal_graphics_allocator)
+hal_client_domain(vendorcodec, hal_sensors)
+vndbinder_use(vendorcodec)
+
+allow vendorcodec dmabuf_system_heap_device:chr_file r_file_perms;
+allow vendorcodec gpu_device:chr_file { rw_file_perms map };
+allow vendorcodec { fwk_sensor_hwservice hal_sensors_hwservice }:hwservice_manager find;
+allow vendorcodec hal_sensors_default:fd use;
+allow hal_sensors_default vendorcodec:fd use;
+allow vendorcodec media_rw_data_file:file write;
+
+get_prop(vendorcodec, vendor_display_prop)
+set_prop(vendorcodec, vendor_dolbyv_prop)

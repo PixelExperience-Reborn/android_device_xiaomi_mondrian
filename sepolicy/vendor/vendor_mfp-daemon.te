@@ -1,0 +1,62 @@
+# Hand-written (not generated): mfp-daemon, the stock OS3.0.8.0 daemon of the Goodix fingerprint
+# sensor under the display (its domain is declared in bringup.te), with the rules of the stock
+# policy. Left out: its binder with the MIUI framework (system_app, surfaceflinger) and with the
+# Xiaomi services this build does not ship (touchfeature HAL, fps_hal, dtool); in this build its
+# client is the AIDL fingerprint HAL of this tree (hal_fingerprint_mondrian.te).
+# /dev/ion (ion_device) of the stock policy is left out too: the stock GKI 5.10 kernel has no ION,
+# only the DMA-BUF heaps.
+
+# Fingerprint HIDL 2.1 and the Xiaomi extension.
+allow vendor_mfp-daemon vendor_hal_fingerprint_hwservice_xiaomi:hwservice_manager { add find };
+allow vendor_mfp-daemon fwk_sensor_hwservice:hwservice_manager find;
+
+# The sensor (/dev/goodix_fp), its finger down node and the touch area of the sensor.
+allow vendor_mfp-daemon vendor_fingerprint_device:chr_file rw_file_perms;
+allow vendor_mfp-daemon sysfs_tp_fodstatus:file r_file_perms;
+allow vendor_mfp-daemon input_device:dir r_dir_perms;
+allow vendor_mfp-daemon input_device:chr_file rw_file_perms;
+allow vendor_mfp-daemon uhid_device:chr_file rw_file_perms;
+allow vendor_mfp-daemon self:netlink_socket create_socket_perms_no_ioctl;
+allow vendor_mfp-daemon self:global_capability_class_set sys_nice;
+allow vendor_mfp-daemon sysfs:file w_file_perms;
+
+# Local HBM of the panel under the finger: the display feature device and nodes of msm_drm.
+allow vendor_mfp-daemon vendor_displayfeature_device:chr_file { open read write ioctl };
+r_dir_file(vendor_mfp-daemon, vendor_sysfs_displayfeature)
+allow vendor_mfp-daemon vendor_sysfs_displayfeature:file rw_file_perms;
+r_dir_file(vendor_mfp-daemon, vendor_sysfs_graphics)
+allow vendor_mfp-daemon vendor_sysfs_graphics:file rw_file_perms;
+
+# The Goodix trusted application (QSEE) and the secure processor.
+allow vendor_mfp-daemon tee_device:chr_file rw_file_perms;
+allow vendor_mfp-daemon { dmabuf_system_heap_device vendor_dmabuf_qseecom_heap_device vendor_dmabuf_qseecom_ta_heap_device }:chr_file r_file_perms;
+allow vendor_mfp-daemon vendor_dmabuf_secure_cdsp_heap_device:chr_file { open read ioctl };
+allow vendor_mfp-daemon { vendor_spcom_device vendor_spss_utils_device vendor_skp_device vendor_sp_keymaster_device }:chr_file rw_file_perms;
+allow vendor_mfp-daemon { vendor_qdsp_device vendor_xdsp_device }:chr_file r_file_perms;
+allow vendor_mfp-daemon vendor_sysfs_spss:dir search;
+allow vendor_mfp-daemon vendor_sysfs_spss:file { open read };
+get_prop(vendor_mfp-daemon, vendor_adsprpc_prop)
+get_prop(vendor_mfp-daemon, vendor_spcomlib_prop)
+get_prop(vendor_mfp-daemon, vendor_tee_listener_prop)
+r_dir_file(vendor_mfp-daemon, firmware_file)
+
+# Templates and dumps: /data/vendor/goodix, /mnt/vendor/persist/goodix, /data/vendor/fpdump.
+allow vendor_mfp-daemon { vendor_fingerprint_data_file vendor_fingerprint_data_file_fpdump }:dir create_dir_perms;
+allow vendor_mfp-daemon { vendor_fingerprint_data_file vendor_fingerprint_data_file_fpdump }:file create_file_perms;
+r_dir_file(vendor_mfp-daemon, mnt_vendor_file)
+r_dir_file(vendor_mfp-daemon, vendor_persist_qti_fp_file)
+
+# Its properties (persist.vendor.sys.fp.*, vendor.fps_hal.restartimes) and the panel of the
+# device that libgf_hal reads (vendor.panel.display).
+set_prop(vendor_mfp-daemon, vendor_fp_prop)
+set_prop(vendor_mfp-daemon, vendor_fp_info_prop)
+get_prop(vendor_mfp-daemon, vendor_panel_info_prop)
+
+# A boost of the perf HAL while it matches; the perf HAL reads its /proc.
+allow vendor_mfp-daemon vendor_hal_perf_hwservice:hwservice_manager find;
+binder_call(vendor_mfp-daemon, vendor_hal_perf_default)
+r_dir_file(vendor_hal_perf_default, vendor_mfp-daemon)
+
+# The fingerprint TA keeps the templates and its state through the QSEE listener (tee).
+allow tee { vendor_fingerprint_data_file vendor_fingerprint_data_file_fpdump vendor_mfp-daemon_data_file }:dir create_dir_perms;
+allow tee { vendor_fingerprint_data_file vendor_fingerprint_data_file_fpdump vendor_mfp-daemon_data_file }:file create_file_perms;

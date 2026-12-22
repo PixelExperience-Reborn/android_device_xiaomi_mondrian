@@ -1,0 +1,19 @@
+# Hand-written (not generated): the display feature of the panel driver (msm_drm of the stock
+# kernel): /dev/mi_display/disp_feature (vendor_displayfeature_device) and the disp-DSI-0/1
+# nodes (vendor_sysfs_displayfeature), with the rules of the stock OS3.0.8.0 policy for the
+# domains this build runs. mfp-daemon has its own (vendor_mfp-daemon.te). Left out: the MIUI
+# display feature HAL, displaycount, dtool and the CIT sensor service (not shipped), and the
+# system apps of the stock policy.
+
+# The composer (libsdmcore): the panel information (wp_info, panel_info, dynamic_fps), the
+# brightness clones and the local HBM of the fingerprint over the device. On the 14:45 log it
+# was denied the ioctl on the device while it was still unlabelled.
+allow hal_graphics_composer_default vendor_displayfeature_device:chr_file { open read ioctl };
+allow hal_graphics_composer_default vendor_sysfs_displayfeature:dir r_dir_perms;
+allow hal_graphics_composer_default vendor_sysfs_displayfeature:file rw_file_perms;
+
+# The lights HAL (vendor.qti.hardware.lights.service): the brightness of the panel through
+# brightness_clone and max_brightness_clone of disp-DSI-0.
+allow hal_light_default vendor_displayfeature_device:chr_file rw_file_perms;
+allow hal_light_default vendor_sysfs_displayfeature:dir r_dir_perms;
+allow hal_light_default vendor_sysfs_displayfeature:file rw_file_perms;

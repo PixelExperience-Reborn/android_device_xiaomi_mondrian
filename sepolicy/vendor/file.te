@@ -1,0 +1,27 @@
+# Hand-written (not generated): data, persist, sysfs and proc nodes of the Xiaomi services of
+# mondrian under the types of the stock OS3.0.8.0 policy (vendor_sepolicy.cil of the OTA). The
+# contexts are in sepolicy/source; the nodes are those of the stock kernel modules of the OTA
+# (xiaomi_touch, goodix_core, mi_thermal_interface, qti_battery_charger, extend_reclaim, msm_drm).
+
+# /data/vendor/thermal: the thermal configuration mi_thermald keeps.
+type thermal_data_file, data_file_type, file_type;
+# /data/vendor/touch: the calibration frames of touch_report.
+type vendor_data_touchreport_file, data_file_type, file_type;
+# The Goodix templates (/data/vendor/goodix, /mnt/vendor/persist/goodix) and dumps
+# (/data/vendor/fpdump) of mfp-daemon and the fingerprint TA, and its state (/data/vendor/misc/mi_fp).
+type vendor_fingerprint_data_file, data_file_type, file_type;
+type vendor_fingerprint_data_file_fpdump, data_file_type, file_type;
+type vendor_mfp-daemon_data_file, data_file_type, file_type;
+# /mnt/vendor/persist/camera: the factory calibration of the cameras.
+type camera_persist_file, file_type, vendor_persist_type, mlstrustedobject;
+
+# qti_battery_charger: /sys/class/qcom-battery.
+type vendor_sysfs_qcom_battery, sysfs_type, fs_type;
+# mi_thermal_interface: /sys/class/thermal/thermal_message.
+type sys_thermal_max_brightness, sysfs_type, fs_type;
+type sys_thermal_wifi_limit, sysfs_type, fs_type;
+type sys_thermal_flash_state, sysfs_type, fs_type;
+# msm_drm: the Xiaomi display feature nodes and the fingerdown node of the fingerprint.
+type vendor_sysfs_displayfeature, sysfs_type, fs_type;
+# extend_reclaim: /sys/kernel/extend_reclaim/reclaim.
+type sysfs_extend_reclaim, sysfs_type, fs_type;

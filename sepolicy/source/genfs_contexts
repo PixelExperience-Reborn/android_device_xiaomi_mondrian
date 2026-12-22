@@ -1,12 +1,51 @@
-# Written by hand (not generated): sysfs nodes of drivers used by services of this tree.
+# Written by hand (not generated): sysfs and proc nodes of the stock kernel modules used by the
+# services of mondrian, under the labels of the stock OS3.0.8.0 policy (genfscon of its
+# vendor_sepolicy.cil) where it has them. A genfscon path is a prefix: touch_thp_cmd also labels
+# touch_thp_cmd_data and touch_thp_cmd_ready, as in stock.
 
-# xiaomi_touch: a finger on the fingerprint sensor area (fingerprint-on-display mode).
-genfscon sysfs /devices/virtual/touch/touch_dev/fod_press_status u:object_r:vendor_sysfs_touch_fod:s0
-
-# goodix_core: the double tap to wake gesture (its "goodix_ts" platform device).
+# xiaomi_touch: the touch host processing (THP) nodes of touch_report.
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_thp_ u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_doze_analysis u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_active_status u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_finger_status u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_sensor_ctrl u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_ic_buffer u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_irq_no u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/enable_touch_raw u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/enable_touch_delta u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/clicktouch_raw u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/update_rawdata u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/abnormal_event u:object_r:sysfs_touch_hostprocess:s0
+# The suspend state, announced on every resume of the controller (touch_report, touch_polling).
+genfscon sysfs /devices/virtual/touch/touch_dev/suspend_state u:object_r:sysfs_touch_suspend:s0
+# A finger on the fingerprint sensor area (mfp-daemon, the UDFPS sensor of the sensors HAL);
+# tp_dev/fod_status is in the file_contexts of the stock policy, here by genfscon too.
+genfscon sysfs /devices/virtual/touch/touch_dev/fod_press_status u:object_r:sysfs_tp_fodstatus:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/gesture_single_tap_state u:object_r:sysfs_tp_fodstatus:s0
+genfscon sysfs /devices/virtual/touch/tp_dev/fod_status u:object_r:sysfs_tp_fodstatus:s0
+# The ear, palm and hold sensors of the touch panel (touch_report, the sensors HAL).
+genfscon sysfs /devices/virtual/touch/touch_dev/ear_sensor u:object_r:sysfs_tp_virtual_prox:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/palm_sensor u:object_r:sysfs_tp_virtual_prox:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/hold_sensor u:object_r:sysfs_tp_virtual_prox:s0
+genfscon proc /tp_hal_version u:object_r:proc_tp_file:s0
+# goodix_core: the lockdown info, the double tap to wake gesture and the report rate (its
+# "goodix_ts" platform device; the last two are not in the stock policy).
+genfscon proc /tp_lockdown_info u:object_r:proc_tp_lockdown:s0
 genfscon sysfs /devices/platform/goodix_ts.0/double_tap_enable u:object_r:vendor_sysfs_touch_double_tap:s0
-
-# High touch polling rate: the report rate of goodix_core and the suspend state of xiaomi_touch,
-# which announces every resume of the controller.
 genfscon sysfs /devices/platform/goodix_ts.0/switch_report_rate u:object_r:vendor_sysfs_touch_report_rate:s0
-genfscon sysfs /devices/virtual/touch/touch_dev/suspend_state u:object_r:vendor_sysfs_touch_suspend_state:s0
+
+# goodix_fod: the finger down node of the fingerprint under the display (mfp-daemon).
+genfscon sysfs /devices/platform/soc/soc:xiaomi_fingerprint/fingerdown u:object_r:vendor_sysfs_displayfeature:s0
+
+# qti_battery_charger: the Xiaomi battery class (batterysecret, mi_thermald).
+genfscon sysfs /class/qcom-battery u:object_r:vendor_sysfs_qcom_battery:s0
+
+# mi_thermal_interface: the limits mi_thermald gives the display and Wi-Fi, and the flash state
+# of the camera HAL. Not in the genfscon of the stock policy (it has file_contexts only); here
+# also by genfscon, so that the label does not depend on a restorecon of /sys.
+genfscon sysfs /devices/virtual/thermal/thermal_message/thermal_max_brightness u:object_r:sys_thermal_max_brightness:s0
+genfscon sysfs /devices/virtual/thermal/thermal_message/wifi_limit u:object_r:sys_thermal_wifi_limit:s0
+genfscon sysfs /devices/virtual/thermal/thermal_message/flash_state u:object_r:sys_thermal_flash_state:s0
+
+# extend_reclaim: the reclaim trigger of the camera HAL.
+genfscon sysfs /kernel/extend_reclaim/reclaim u:object_r:sysfs_extend_reclaim:s0

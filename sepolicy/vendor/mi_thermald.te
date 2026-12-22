@@ -23,3 +23,9 @@ allow mi_thermald thermal_data_file:file create_file_perms;
 allow mi_thermald vendor_data_file:dir create_dir_perms;
 allow mi_thermald vendor_data_file:file create_file_perms;
 set_prop(mi_thermald, vendor_thermal_normal_prop)
+
+# The stock perf HAL reads the configuration mi_thermald keeps in /data/vendor/thermal (as in the
+# stock policy; its setattr and unlink there are left out: the stock policy does not let it
+# remove names in that directory, so they cannot be what it relies on).
+allow vendor_hal_perf_default thermal_data_file:dir r_dir_perms;
+allow vendor_hal_perf_default thermal_data_file:file r_file_perms;

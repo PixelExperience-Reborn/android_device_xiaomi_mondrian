@@ -292,8 +292,10 @@ class CameraAppTest(unittest.TestCase):
         self.assertRegex(product, r"(?m)^ro\.miui\.notch=1$")
         # The HyperOS version of the stock camera is not claimed.
         self.assertNotRegex(product, r"(?m)^ro\.(miui\.ui|mi\.os)\.version\.")
-        self.assertRegex((ROOT / "vendor.prop").read_text(),
-                         r"(?m)^persist\.vendor\.camera\.privapp\.list=com\.android\.camera$")
+        # In product.prop (loaded by init), as in the stock system/build.prop: its label is a
+        # system property that vendor_init, which loads vendor.prop, may not set.
+        self.assertRegex(product, r"(?m)^persist\.vendor\.camera\.privapp\.list=com\.android\.camera$")
+        self.assertNotIn("persist.vendor.camera.privapp.list", (ROOT / "vendor.prop").read_text())
 
     def test_stock_camera_workarounds_are_gone(self):
         for gone in ("MiuiCameraIconOverlay", "PermissionDeclaration"):

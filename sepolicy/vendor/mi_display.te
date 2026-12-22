@@ -17,3 +17,7 @@ allow hal_graphics_composer_default vendor_sysfs_displayfeature:file rw_file_per
 allow hal_light_default vendor_displayfeature_device:chr_file rw_file_perms;
 allow hal_light_default vendor_sysfs_displayfeature:dir r_dir_perms;
 allow hal_light_default vendor_sysfs_displayfeature:file rw_file_perms;
+
+# The sensors RPC daemon (sscrpcd) opens for the light sensor algorithm of the sensors DSP the
+# brightness of the panel under it (as in the stock policy).
+r_dir_file(vendor_sensors, vendor_sysfs_displayfeature)

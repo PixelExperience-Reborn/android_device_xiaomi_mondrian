@@ -30,3 +30,10 @@ ro.product.mod_device=mondrian_global
 
 # Google Lens opens the camera app of this device
 ro.com.google.lens.oem_camera_package=com.android.camera
+
+# MIUI Camera: the Qualcomm camera HAL treats the apps of this list as its privileged
+# clients (the LineageOS trees of this camera app list com.android.camera). Here, as in the
+# stock system/build.prop, and not in vendor.prop: its label (vendor_persist_camera_prop of
+# device/qcom/sepolicy) is a system property that vendor_init may not set, while init, which
+# loads this file, sets every property.
+persist.vendor.camera.privapp.list=com.android.camera

@@ -18,3 +18,7 @@ vendor_internal_prop(vendor_dolbyv_prop)
 vendor_public_prop(vendor_thermal_normal_prop)
 # persist.vendor.EnableP3ColorSpace: Display P3 capture of the camera HAL.
 vendor_public_prop(vendor_camera_p3enable_prop)
+
+# The camera modules the provider (camx) publishes (vendor.camera.sensor.*: fuse ID, AF and
+# sensor information), read by MIUI Camera and its algorithms; vendor_public_prop as in stock.
+vendor_public_prop(vendor_camera_sensor_prop)

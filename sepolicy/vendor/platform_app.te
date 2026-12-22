@@ -1,0 +1,20 @@
+# Hand-written (not generated): MIUI Camera (com.android.camera, signed with the platform key,
+# target SDK 34), with the rules the stock OS3.0.8.0 policy gives platform_app for it. Android 17
+# runs a platform app of target SDK 36 or lower in platform_app_36 (platform_app from SDK 37), so
+# the rules are for both (platform_app_all); the post-processing service is in
+# hal_camera_default.te. Left out: the rules of stock for the MIUI apps this build does not ship
+# (MiSound and Dolby, the MIUI fingerprint and face services, quickcamera, displayfeature, mcd,
+# vcamera, the payment and promotion properties) and the system properties it set there.
+
+# The camera properties it reads: the modules the provider publishes, persist.vendor.camera.*,
+# the P3 colour space, the panel (vendor.panel.*, vendor.panel.display.*).
+get_prop(platform_app_all, vendor_camera_sensor_prop)
+get_prop(platform_app_all, vendor_camera_prop)
+get_prop(platform_app_all, vendor_camera_p3enable_prop)
+get_prop(platform_app_all, vendor_panel_info_prop)
+get_prop(platform_app_all, vendor_fp_prop)
+
+# The algorithms of the app that run on the compute DSP (libmialgo_saliency over libcdsprpc):
+# the FastRPC devices and the DSP library directory.
+allow platform_app_all { vendor_qdsp_device vendor_xdsp_device }:chr_file { ioctl read write open };
+allow platform_app_all adsprpcd_file:dir r_dir_perms;

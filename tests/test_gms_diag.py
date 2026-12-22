@@ -161,6 +161,31 @@ class RegistrationStateTest(unittest.TestCase):
         self.assertIn("GSF ID and check-in id: the same", out)
         self.assertIn("CheckinService_lastCheckinSuccessTime = 1766350000000", out)
 
+    def test_gsf_id_from_gservices_db_when_the_provider_is_empty(self):
+        # Recent Google Play services: the GSF provider returns no row, the id
+        # is in the gservices.db of GMS.
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "gservices.db"
+            db.write_text("")
+            helpers = TEXT[TEXT.index("section() {"):TEXT.index("registration_state() {")]
+            script = (
+                'content() { echo "No result found."; }\n'
+                'sqlite3() { [ "$1" = "' + str(db) + '" ] && echo 3987654321098765432; }\n'
+                'dumpsys() { :; }\n'
+                + helpers + function("registration_state")
+                + f"gservices_dbs={db}\ncheckin_xml={tmp}/none.xml\nregistration_state\n")
+            out = run_bash(script)
+        self.assertNotIn("3987654321098765432", out)
+        self.assertIn("GSF ID: present, sha:", out)
+        self.assertIn("last digits ...5432", out)
+
+    def test_gsf_id_missing(self):
+        helpers = TEXT[TEXT.index("section() {"):TEXT.index("registration_state() {")]
+        script = ('content() { echo "No result found."; }\nsqlite3() { :; }\ndumpsys() { :; }\n'
+                  + helpers + function("registration_state")
+                  + "gservices_dbs=/nonexistent\ncheckin_xml=/nonexistent\nregistration_state\n")
+        self.assertIn("GSF ID: NOT AVAILABLE", run_bash(script))
+
 
 class AttestationTest(unittest.TestCase):
     def embedded_dex(self) -> bytes:

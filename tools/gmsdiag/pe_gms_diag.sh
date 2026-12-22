@@ -181,7 +181,17 @@ section() { echo; echo "===== $* ====="; }
 idhash() { [ -n "$1" ] && printf 'pe-gms-diag:%s' "$1" | sha256sum | cut -c1-16; }
 keepawake() { input keyevent KEYCODE_WAKEUP >/dev/null 2>&1; }
 
+# The GSF ID (android_id of Gservices). Recent Google Play services keep it in
+# their own gservices.db and the GSF provider may return no row, so the
+# databases are read directly (sqlite3 is part of userdebug builds) and the
+# provider is only the last resort.
+gservices_dbs="/data/data/com.google.android.gms/databases/gservices.db /data/data/com.google.android.gsf/databases/gservices.db"
 gsf_id() {
+    for db in $gservices_dbs; do
+        [ -f "$db" ] || continue
+        v=$(sqlite3 "$db" "select value from main where name='android_id'" 2>/dev/null | head -1)
+        case "$v" in ''|*[!0-9]*|0) ;; *) echo "$v"; return ;; esac
+    done
     content query --uri content://com.google.android.gsf.gservices --where "name='android_id'" 2>/dev/null |
         sed -n 's/.*value=\([0-9][0-9]*\).*/\1/p' | head -1
 }
@@ -210,7 +220,7 @@ registration_state() {
     if [ -n "$g" ]; then
         echo "GSF ID: present, sha:$(idhash "$g"), last digits ...$(echo "$g" | sed 's/.*\(....\)$/\1/')"
     else
-        echo "GSF ID: NOT AVAILABLE (the GSF provider did not answer)"
+        echo "GSF ID: NOT AVAILABLE (no android_id in gservices.db, the GSF provider did not answer)"
     fi
     if [ -n "$c" ]; then
         echo "check-in id of GMS: sha:$(idhash "$c")"

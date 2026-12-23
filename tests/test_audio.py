@@ -6,6 +6,7 @@ VQE) are the stock ones. Everything they load must be shipped: the AOSP effect
 libraries and policy files by sm8450-common's PRODUCT_PACKAGES, the stock ones
 by the proprietary lists.
 """
+import os
 import re
 import unittest
 import xml.etree.ElementTree as ET
@@ -28,6 +29,7 @@ COMMON = sibling("sm8450-common", "android_device_xiaomi_sm8450-common")
 if COMMON is None:
     raise unittest.SkipTest("needs the sm8450-common tree next to this one or in .ci/")
 SKU = ROOT / "rootdir/etc/audio/sku_cape"
+STOCK = Path(os.environ["MONDRIAN_STOCK_FS"]) if os.environ.get("MONDRIAN_STOCK_FS") else None
 NS = {"e": "http://schemas.android.com/audio/audio_effects_conf/v2_0"}
 # The stock Dolby effects: name -> (library, uuid of the effect descriptor in it).
 DOLBY = {
@@ -142,6 +144,57 @@ class AudioConfigTest(unittest.TestCase):
         self.assertEqual(sinks, {"BT Hearing Aid Out"})
         for module in ("audio.bluetooth.default", "android.hardware.bluetooth.audio-impl"):
             self.assertRegex(self.common, rf"(?m)^\s+{re.escape(module)}:64( \\)?$", module)
+
+    def test_policy_engine_configuration(self):
+        # The AOSP 17 default engine reads /vendor/etc/audio_policy_engine_configuration.xml:
+        # the product strategies are written here, the volume curves are the stock ones.
+        engine = ROOT / "rootdir/etc/audio"
+        device_mk = (ROOT / "device.mk").read_text()
+        text = (engine / "audio_policy_engine_configuration.xml").read_text()
+        ET.fromstring(text.encode())
+        includes = re.findall(r'<xi:include href="([^"]+)"', text)
+        self.assertEqual(includes, ["audio_policy_engine_product_strategies.xml",
+                                    "audio_policy_engine_stream_volumes.xml",
+                                    "audio_policy_engine_default_stream_volumes.xml"])
+        for name in ("audio_policy_engine_configuration.xml", includes[0]):
+            self.assertIn(f"device/xiaomi/mondrian/rootdir/etc/audio/{name}:"
+                          f"$(TARGET_COPY_OUT_VENDOR)/etc/{name}", device_mk)
+        for name in includes[1:]:
+            self.assertIn(f"vendor/etc/{name}", self.listed)
+
+    def test_product_strategies_are_the_aosp_17_ones(self):
+        # The built-in strategies of the AOSP 17 engine (EngineDefaultConfig.h), in order;
+        # the ids come from these names, so an unknown name would fail the parse.
+        root = ET.parse(ROOT / "rootdir/etc/audio/audio_policy_engine_product_strategies.xml").getroot()
+        strategies = root.findall("ProductStrategy")
+        self.assertEqual([s.get("name") for s in strategies], [
+            "STRATEGY_PHONE", "STRATEGY_SONIFICATION", "STRATEGY_ENFORCED_AUDIBLE",
+            "STRATEGY_ACCESSIBILITY", "STRATEGY_SONIFICATION_RESPECTFUL", "STRATEGY_ASSISTANT",
+            "STRATEGY_MEDIA", "STRATEGY_DTMF", "STRATEGY_CALL_ASSISTANT",
+            "STRATEGY_TRANSMITTED_THROUGH_SPEAKER"])
+        streams = [g.get("streamType") for s in strategies for g in s.findall("AttributesGroup")]
+        self.assertEqual(len(streams), len(set(streams)))
+        self.assertEqual(len(streams), 13)
+        media = next(s for s in strategies if s.get("name") == "STRATEGY_MEDIA")
+        music = media.find("AttributesGroup")
+        self.assertEqual(music.get("streamType"), "AUDIO_STREAM_MUSIC")
+        # The default attributes (no usage) belong to media, as in the engine.
+        self.assertTrue(any(len(a) == 0 for a in music.findall("Attributes")))
+        speaker = next(s for s in strategies if s.get("name") == "STRATEGY_TRANSMITTED_THROUGH_SPEAKER")
+        values = {e.get("value") for e in speaker.iter() if e.get("value")}
+        self.assertEqual(values, {"AUDIO_FLAG_BEACON", "AUDIO_CONTENT_TYPE_ULTRASOUND",
+                                  "AUDIO_USAGE_SPEAKER_CLEANUP", "AUDIO_USAGE_NOTIFICATION_VIBRATION",
+                                  "AUDIO_USAGE_RINGTONE_VIBRATION"})
+
+    @unittest.skipUnless(STOCK, "needs the stock OS3.0.8.0 file system (MONDRIAN_STOCK_FS)")
+    def test_volume_groups_of_the_strategies_have_stock_curves(self):
+        stock = ET.parse(STOCK / "vendor/etc/audio_policy_engine_stream_volumes.xml").getroot()
+        curves = {g.findtext("name") for g in stock.iter("volumeGroup")}
+        root = ET.parse(ROOT / "rootdir/etc/audio/audio_policy_engine_product_strategies.xml").getroot()
+        groups = {g.get("volumeGroup") for g in root.iter("AttributesGroup")}
+        # call_assistant has no stock curves: the engine gives it its default ones.
+        self.assertEqual(groups - curves, {"call_assistant"})
+        self.assertEqual(curves - groups, set())
 
     def test_only_the_cape_sku(self):
         skus = {m[1] for p in self.listed for m in [re.match(r"vendor/etc/audio/(sku_[^/]+)/", p)] if m}

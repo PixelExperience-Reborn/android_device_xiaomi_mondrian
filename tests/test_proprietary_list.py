@@ -15,8 +15,8 @@ LIST = ROOT / "proprietary-files.txt"
 # reads it; the source of a relocated file may be any stock partition.
 _PATH = r"(?:vendor|odm|system_ext|product|system)/[A-Za-z0-9_@+.,/-]+"
 LINE = re.compile(rf"^({_PATH})(?::({_PATH}))?((?:;[A-Z_]+(?:=[A-Za-z0-9_@+.,/-]+)?)*)\|([0-9a-f]{{64}})$")
-# The partitions this list installs to.
-INSTALLED = re.compile(r"^(vendor|odm|system_ext)/")
+# The partitions this list installs to (product: the display device config of the panel).
+INSTALLED = re.compile(r"^(vendor|odm|system_ext|product/etc/displayconfig)/")
 
 FORBIDDEN = [
     # Xiaomi HAL services need the MIUI framework, except the vibrator HAL
@@ -168,7 +168,8 @@ class MondrianProprietaryList(unittest.TestCase):
 
     def test_miui_camera(self):
         section = {p for s, p in self.rows if s == MIUI_CAMERA}
-        outside = {f"{p};{ARGS[p]}" for p in self.paths if not p.startswith(("vendor/", "odm/"))}
+        # system_ext holds only the MIUI Camera; product only the display config of the panel.
+        outside = {f"{p};{ARGS[p]}" for p in self.paths if p.startswith("system_ext/")}
         self.assertEqual(outside, MIUI_CAMERA_SYSTEM_EXT)
         self.assertLessEqual({p.split(";")[0] for p in outside}, section)
         for required in ("vendor/lib64/hw/camera.xiaomi.so", "vendor/lib64/libmialgoengine.so",

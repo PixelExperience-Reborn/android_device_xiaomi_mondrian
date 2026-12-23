@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- SPDX-License-Identifier: Apache-2.0
+
+     Configuration of the AOSP 17 default audio policy engine, read from
+     /vendor/etc/audio_policy_engine_configuration.xml (EngineBase.cpp). Without
+     it the engine falls back to its built-in strategies and the legacy volume
+     curves of audio_policy_configuration.xml.
+
+     Product strategies: audio_policy_engine_product_strategies.xml, the
+     built-in ones of AOSP 17 (EngineDefaultConfig.h), so routing is unchanged.
+     Volume curves: the HyperOS ones of this phone (stock
+     vendor/etc/audio_policy_engine_*stream_volumes.xml, from the OTA through
+     proprietary-files.txt).
+-->
+<configuration version="1.0" xmlns:xi="http://www.w3.org/2001/XInclude">
+    <xi:include href="audio_policy_engine_product_strategies.xml"/>
+    <xi:include href="audio_policy_engine_stream_volumes.xml"/>
+    <xi:include href="audio_policy_engine_default_stream_volumes.xml"/>
+</configuration>

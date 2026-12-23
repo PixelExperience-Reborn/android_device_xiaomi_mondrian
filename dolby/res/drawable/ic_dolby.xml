@@ -3,7 +3,10 @@
      SPDX-FileCopyrightText: PixelExperience-Reborn
      SPDX-License-Identifier: Apache-2.0
 -->
-<!-- A source with sound spreading around it. -->
+<!--
+     Surround sound: a solid source with one bold wave on each side. Drawn solid, at the weight of
+     the other Quick Settings tiles, so it reads at the size of a tile and of a settings row.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -12,10 +15,10 @@
     android:tint="?android:attr/colorControlNormal">
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M12,10a2,2 0,1 1,0 4a2,2 0,1 1,0 -4z" />
+        android:pathData="M12,8.7a3.3,3.3 0,1 1,0 6.6a3.3,3.3 0,1 1,0 -6.6z" />
     <path
         android:strokeColor="@android:color/white"
-        android:strokeWidth="2"
+        android:strokeWidth="2.8"
         android:strokeLineCap="round"
-        android:pathData="M15.5,8.5a5,5 0,0 1,0 7M8.5,8.5a5,5 0,0 0,0 7M18.4,5.6a9,9 0,0 1,0 12.8M5.6,5.6a9,9 0,0 0,0 12.8" />
+        android:pathData="M16.9,7.1a7,7 0,0 1,0 9.8M7.1,7.1a7,7 0,0 0,0 9.8" />
 </vector>

@@ -48,6 +48,13 @@ PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/rootdir/etc/audio/sku_cape/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_cape/audio_effects.xml \
     device/xiaomi/mondrian/rootdir/etc/audio/sku_cape/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_cape/audio_policy_configuration.xml
 
+# Audio policy engine (rootdir/etc/audio): the AOSP 17 default engine with its
+# built-in product strategies written out and the HyperOS volume curves of this
+# phone (vendor/etc/audio_policy_engine_*stream_volumes.xml, proprietary-files.txt).
+PRODUCT_COPY_FILES += \
+    device/xiaomi/mondrian/rootdir/etc/audio/audio_policy_engine_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_engine_configuration.xml \
+    device/xiaomi/mondrian/rootdir/etc/audio/audio_policy_engine_product_strategies.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_engine_product_strategies.xml
+
 # Runtime resource overlays of mondrian (overlay/, odm): brightness and
 # automatic brightness, 120 Hz, always-on display, the camera cutout and
 # rounded corners of the 1440x3200 panel, the power profile, and the names of

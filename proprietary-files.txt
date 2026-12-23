@@ -1035,6 +1035,12 @@ vendor/etc/audio/sku_cape/resourcemanager_waipio_cdp.xml|4520512a58505dc77ce3014
 vendor/etc/audio/sku_cape/resourcemanager_waipio_mtp.xml|0c96dee6d198f5d37b4f5fc21f87dc586729a3619953e51e15bce62266fa3bcd
 vendor/etc/audio/sku_cape/resourcemanager_waipio_qrd.xml|feefca648a27796b7d2ab39feffee46ada1991bb9fe9040a659620f8b05a792e
 vendor/etc/audio_cloud_control_white_list.xml|45b6e1ad753ea708e02dc414020a4b31139f39462c66f207d4a0dba9ea6854fb
+# Volume curves of HyperOS for the AOSP 17 default audio policy engine, included by
+# rootdir/etc/audio/audio_policy_engine_configuration.xml (with the AOSP 17 product strategies);
+# the curves of device categories only the MIUI policy knows are dropped (tools/blob_fixups.py).
+# audio_policy_volumes.xml stays for the legacy volumes of audio_policy_configuration.xml.
+vendor/etc/audio_policy_engine_default_stream_volumes.xml|0ce9a7878df131a139276e6255201e4267731c9e650dbae94a7bb2757a69dcf5
+vendor/etc/audio_policy_engine_stream_volumes.xml|d11d70cb87369e1ec6f387feeb73c63440013ff3266fb4ef6e74776efdd11118
 vendor/etc/audio_policy_volumes.xml|6732440a6237e80159e71cd4b861d94b9aed6908070a43786f9e216bfbb3f2c7
 vendor/etc/usecaseKvManager.xml|20d70c26d7188f581e02b66135e060c4bdf5daefcaecc3ee9a863bff51708cd4
 vendor/firmware/aw882xx_acf.bin|ce0e16d22380565114f56e6a02e4f85959160baccc6c163df6ecaf9db20cbf9e
@@ -1085,6 +1091,13 @@ vendor/lib/c2.dolby.hevc.sec.dec.so|a1078d1ddb56f833e8fea63753e318873507b44ec9f6
 vendor/lib/c2.dolby.store.so|3603b7ca3bf287c38e270caac0723edd1782982ac194482c4b52cec3c1afd289
 vendor/lib/libdolbyottcameracontrol.so|596e58df02be3c7d4b354a960b448a2be64764c88ea7621faa41609417d88c10
 vendor/lib/libdolbyvision.so|284bf5daa42c083995dd86703c81e6e53c78461a7b62a0fca19c8dbbb08ff8fb
+
+# === Display: display device configuration of the panel ===
+# The AOSP display device config of HyperOS for the built-in panel (local display
+# 4630946545580055170): backlight to nits (2 to 1000), high brightness mode above 500 nits
+# in sunlight (6001 lux, auto-brightness) and for HDR content, the ambient light horizons.
+# The rest (auto-brightness levels, refresh rates) still comes from the overlays.
+product/etc/displayconfig/display_id_4630946545580055170.xml|ce13fb12830214755f1f738c55a95002c0679376bd5d816ae7479fd3548e15c4
 
 # === Fingerprint: Xiaomi fingerprint daemon (mfp-daemon) ===
 # No source exists. Kernel: goodix_fp. mfp-daemon links the odm library vendor.xiaomi.hardware.fx.tunnel@1.0.

@@ -350,4 +350,13 @@
         <item>spin:pop:29</item>
         <item>slow_rise:pop:29</item>
     </string-array>
+    <!-- Vibration intensity: Settings offers three levels for each kind of vibration
+         (SettingsResMondrian). The service scales a vibration by how far its level is from the
+         default of its kind, so calls, notifications and alarms default to the strongest level:
+         their patterns play at full strength there, as with the on/off switches before, and
+         weaker at the lower levels. Touch and media keep the medium default, at which the tuned
+         effects play at their own strength. -->
+    <integer name="config_defaultRingVibrationIntensity">3</integer>
+    <integer name="config_defaultNotificationVibrationIntensity">3</integer>
+    <integer name="config_defaultAlarmVibrationIntensity">3</integer>
 </resources>

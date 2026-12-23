@@ -333,4 +333,21 @@
          keeps its physical size and apps that compare it with the physical DPI (MIUI Camera)
          lay out as on the native resolution. -->
     <bool name="config_densityFollowsForcedSize">true</bool>
+    <!-- Haptic Engine: Xiaomi's vibrator HAL (vibratorfeature) has no composition primitives,
+         only predefined effects played from the tuned waveforms in vendor/firmware
+         (<effect>_seqbinwav_P_RTP.bin, one signed 8-bit sample per byte at 24 kHz). The
+         framework plays the primitives of apps, SystemUI and the launcher with these effects,
+         instead of raw on/off patterns, so every vibration of the system uses the tuned waveforms
+         and the strength the user chose for its usage. Durations are the waveform lengths:
+         CLICK 381 samples, TICK 304, THUD 252, POP 681, HEAVY_CLICK 243. -->
+    <string-array name="config_vibratorPrimitiveEmulation" translatable="false">
+        <item>click:click:16</item>
+        <item>tick:tick:13</item>
+        <item>low_tick:tick:13</item>
+        <item>quick_fall:tick:13</item>
+        <item>thud:thud:11</item>
+        <item>quick_rise:heavy_click:11</item>
+        <item>spin:pop:29</item>
+        <item>slow_rise:pop:29</item>
+    </string-array>
 </resources>

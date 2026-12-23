@@ -150,6 +150,32 @@ class MondrianOverlayTest(unittest.TestCase):
             self.assertEqual(value(ROOT / f"overlay/{d}/res/values/config.xml",
                                    "wifi_tether_configure_ssid_default"), ssid)
 
+    def test_primitive_emulation(self):
+        # Sizes of the waveforms of Xiaomi's vibrator HAL, by effect id: one signed 8-bit
+        # sample per byte, played at 24 kHz.
+        samples = {0: 381, 2: 304, 3: 252, 4: 681, 5: 243}
+        effects = {"click": 0, "tick": 2, "thud": 3, "pop": 4, "heavy_click": 5}
+        listed = (ROOT / "proprietary-files.txt").read_text()
+        table = value(FRAMEWORKS / "values/config.xml", "config_vibratorPrimitiveEmulation")
+        primitives = {}
+        for item in table:
+            primitive, effect, duration = item.split(":")
+            effect_id = effects[effect]
+            self.assertIn(f"vendor/firmware/{effect_id}_seqbinwav_P_RTP.bin|", listed)
+            self.assertEqual(int(duration), -(-samples[effect_id] * 1000 // 24000), item)
+            wave = ROOT / f"proprietary/vendor/firmware/{effect_id}_seqbinwav_P_RTP.bin"
+            if wave.is_file():
+                self.assertEqual(wave.stat().st_size, samples[effect_id])
+            primitives[primitive] = effect
+        # Every primitive of VibrationEffect.Composition but NOOP, so that the haptics of
+        # SystemUI and the launcher find all they need and do not fall back to raw patterns.
+        self.assertEqual(set(primitives), {"click", "thud", "spin", "quick_rise", "slow_rise",
+                                           "quick_fall", "tick", "low_tick"})
+        self.assertEqual(primitives["click"], "click")
+        self.assertEqual(primitives["tick"], "tick")
+        self.assertEqual(primitives["low_tick"], "tick")
+        self.assertEqual(primitives["thud"], "thud")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
+    <!-- Vibration & haptics: a slider with three intensity levels (light, medium, strong) and
+         off for each kind of vibration, in place of on/off switches. The defaults of the levels
+         are in FrameworksResMondrian. -->
+    <integer name="config_vibration_supported_intensity_levels">3</integer>
     <!-- 120 Hz panel: Smooth display setting. -->
     <bool name="config_show_smooth_display">true</bool>
     <!-- High touch polling rate (240 / 480 Hz of goodix_core), applied by touch_polling. -->

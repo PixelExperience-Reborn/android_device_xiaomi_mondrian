@@ -176,6 +176,21 @@ class MondrianOverlayTest(unittest.TestCase):
         self.assertEqual(primitives["low_tick"], "tick")
         self.assertEqual(primitives["thud"], "thud")
 
+    def test_vibration_intensity_levels(self):
+        # Sliders with three levels instead of switches, in Settings.
+        self.assertEqual(value(ROOT / "overlay/SettingsResMondrian/res/values/config.xml",
+                               "config_vibration_supported_intensity_levels"), "3")
+        # Alerts default to the strongest level, which plays their patterns unscaled.
+        for name in ("config_defaultRingVibrationIntensity",
+                     "config_defaultNotificationVibrationIntensity",
+                     "config_defaultAlarmVibrationIntensity"):
+            self.assertEqual(value(FRAMEWORKS / "values/config.xml", name), "3", name)
+        # Touch and media keep the framework's medium default.
+        for name in ("config_defaultHapticFeedbackIntensity",
+                     "config_defaultMediaVibrationIntensity"):
+            with self.assertRaises(KeyError, msg=name):
+                value(FRAMEWORKS / "values/config.xml", name)
+
 
 if __name__ == "__main__":
     unittest.main()

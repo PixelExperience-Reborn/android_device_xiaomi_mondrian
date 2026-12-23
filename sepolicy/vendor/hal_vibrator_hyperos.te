@@ -1,7 +1,7 @@
 # Hand-written (not generated): the stock HyperOS vibrator HAL
 # (vendor.xiaomi.hardware.vibratorfeature.service, hal_vibrator_default as
-# stock), with the rules the stock OS3.0.8.0 policy gives it. The effect upload
-# ioctls on the haptics input device are sm8450-common's (hal_vibrator_default.te).
+# stock), with the rules the stock OS3.0.8.0 policy gives it. Its ioctls on the
+# haptics input device are sm8450-common's (hal_vibrator_default.te).
 
 # The qcom-hv-haptics force-feedback device (/dev/input/event*), found by name.
 allow hal_vibrator_default input_device:dir r_dir_perms;

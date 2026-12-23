@@ -196,6 +196,24 @@ class AudioConfigTest(unittest.TestCase):
         self.assertEqual(groups - curves, {"call_assistant"})
         self.assertEqual(curves - groups, set())
 
+    def test_no_haptic_output(self):
+        # Audio-coupled haptics need a vibrator HAL with external control; the stock
+        # vibratorfeature HAL has none and drives the haptics itself. A haptic output took the
+        # sounds with a haptic channel (the default ringtone, the alarms) to the haptics device with
+        # their haptics muted, Telecom did not vibrate, and ringtones stayed silent until a touch.
+        root = ET.parse(SKU / "audio_policy_configuration.xml").getroot()
+        masks = [p.get("channelMasks", "") for p in root.iter("profile")]
+        self.assertEqual([m for m in masks if "HAPTIC" in m], [])
+
+    def test_routes_name_existing_ports(self):
+        root = ET.parse(SKU / "audio_policy_configuration.xml").getroot()
+        ports = {m.get("name") for m in root.iter("mixPort")}
+        ports |= {d.get("tagName") for d in root.iter("devicePort")}
+        for route in root.iter("route"):
+            self.assertIn(route.get("sink"), ports)
+            for source in route.get("sources").split(","):
+                self.assertIn(source.strip(), ports, route.get("sink"))
+
     def test_only_the_cape_sku(self):
         skus = {m[1] for p in self.listed for m in [re.match(r"vendor/etc/audio/(sku_[^/]+)/", p)] if m}
         self.assertEqual(skus, {"sku_cape"})

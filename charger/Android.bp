@@ -1,0 +1,56 @@
+//
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Off-mode charging screen (gen_charger.py): the charger mode of the health
+// AIDL HAL reads /vendor/etc/res/values/charger/animation.txt and the images
+// it names under /vendor/etc/res/images/. Without them it has nothing to draw:
+// the screen turned off after the boot logo. percent_font.png holds digits of
+// Inter Display (SIL Open Font License 1.1).
+
+prebuilt_etc {
+    name: "mondrian_charger_animation",
+    vendor: true,
+    src: "animation.txt",
+    filename: "animation.txt",
+    relative_install_path: "res/values/charger",
+    required: [
+        "mondrian_charger_battery_scale",
+        "mondrian_charger_battery_fail",
+        "mondrian_charger_battery_overheat",
+        "mondrian_charger_percent_font",
+    ],
+}
+
+prebuilt_etc {
+    name: "mondrian_charger_battery_scale",
+    vendor: true,
+    src: "images/battery_scale.png",
+    filename: "battery_scale.png",
+    relative_install_path: "res/images/charger",
+}
+
+prebuilt_etc {
+    name: "mondrian_charger_battery_fail",
+    vendor: true,
+    src: "images/battery_fail.png",
+    filename: "battery_fail.png",
+    relative_install_path: "res/images/charger",
+}
+
+prebuilt_etc {
+    name: "mondrian_charger_battery_overheat",
+    vendor: true,
+    src: "images/battery_overheat.png",
+    filename: "battery_overheat.png",
+    relative_install_path: "res/images/charger",
+}
+
+prebuilt_etc {
+    name: "mondrian_charger_percent_font",
+    vendor: true,
+    src: "images/percent_font.png",
+    filename: "percent_font.png",
+    relative_install_path: "res/images/charger",
+}

@@ -1,0 +1,3 @@
+# miui.face.FaceService: the binder service of the HyperOS face engine (com.miui.face,
+# miuiface/README.md), which runs as a system app. Only the face HAL of system_server uses it.
+type miui_face_service, service_manager_type;

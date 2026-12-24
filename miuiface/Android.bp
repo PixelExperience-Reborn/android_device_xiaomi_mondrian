@@ -1,0 +1,18 @@
+//
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// The face engine of the stock firmware (README.md): the tool and the compat
+// classes that vendor/xiaomi/mondrian/miuiface adds to the APK reproduced
+// from the official OTA.
+
+python_binary_host {
+    name: "miuiface-packer",
+    main: "tools/pack_miuiface.py",
+    srcs: ["tools/pack_miuiface.py"],
+}
+
+filegroup {
+    name: "miuiface-compat-smali",
+    srcs: ["compat/**/*.smali"],
+}

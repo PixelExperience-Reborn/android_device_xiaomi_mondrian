@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Face unlock hints of the HyperOS face engine that have no Android message, in the order
+         of the vendor codes of the face HAL (MiuiFaceCodes in frameworks/base): several faces,
+         uneven light, no live face, the head poses of enrollment, closed eyes and a partly
+         visible face. [CHAR LIMIT=75] -->
+    <string-array name="face_acquired_vendor">
+        <item>More than one face in view. Only yours should be visible.</item>
+        <item>Lighting is uneven. Move to a place with even light.</item>
+        <item>Can\u2019t confirm a live face. Try again.</item>
+        <item>Turn your head slightly to the left</item>
+        <item>Raise your head slightly</item>
+        <item>Turn your head slightly to the right</item>
+        <item>Lower your head slightly</item>
+        <item>Open your eyes and look at the screen</item>
+        <item>Keep your whole face in view</item>
+    </string-array>
+
+    <!-- Face unlock errors of the HyperOS face engine that have no Android message, in the order
+         of the vendor codes of the face HAL: the engine keeps the face of the phone's owner
+         only. [CHAR LIMIT=75] -->
+    <string-array name="face_error_vendor">
+        <item>Only the phone\u2019s owner can set up Face Unlock</item>
+    </string-array>
+</resources>

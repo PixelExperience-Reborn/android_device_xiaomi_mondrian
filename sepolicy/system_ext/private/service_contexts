@@ -1,0 +1,2 @@
+# The face engine of miuiface/README.md (service.te).
+miui.face.FaceService  u:object_r:miui_face_service:s0

@@ -1,0 +1,3 @@
+# FaceService: the face HAL of the HyperOS face engine (MiuiFaceHal) finds the engine's
+# service and waits for it to register (service.te).
+allow system_server miui_face_service:service_manager find;

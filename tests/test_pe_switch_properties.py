@@ -54,8 +54,10 @@ class PeSwitchPropertiesTest(unittest.TestCase):
                 self.assertNotIn("miui_resolution", path.read_text(), path)
 
     def test_system_apps_set_them(self):
-        # ScreenResolution and Settings run as the system uid (system_app).
-        te = rules(read("sepolicy/system_ext/private/system_app.te"))
+        # ScreenResolution and Settings run as the system uid (system_app); the face engine's
+        # add_service is tested in test_face_unlock.
+        te = [rule for rule in rules(read("sepolicy/system_ext/private/system_app.te"))
+              if not rule.startswith("add_service(")]
         self.assertEqual(sorted(te), sorted([f"set_prop(system_app, {t})" for t, _ in SWITCHES.values()]))
 
     def test_vendor_services_read_them(self):

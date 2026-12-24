@@ -27,4 +27,9 @@
          the two activities showed the chooser, only after unlocking. -->
     <string name="config_cameraGesturePackage" translatable="false">com.android.camera</string>
     <string name="config_cameraGestureActivity" translatable="false">.Camera</string>
+
+    <!-- The padlock at the top of the lock screen, under the status bar, as on HyperOS: it opens
+         when face unlock recognizes the face, breathes while it looks for one and shakes when
+         the face is not recognized. The fingerprint icon stays at the sensor. -->
+    <bool name="config_keyguardLockIconOnTop">true</bool>
 </resources>

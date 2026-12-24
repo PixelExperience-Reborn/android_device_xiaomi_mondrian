@@ -365,4 +365,10 @@
          the lock screen, not apps or keys. The engine's hints and errors that Android has no
          message for are face_acquired_vendor and face_error_vendor (strings.xml). -->
     <bool name="config_faceMiuiEngine">true</bool>
+
+    <!-- The face engine above opens the front camera to look for a face, as it does in HyperOS,
+         where the camera privacy indicator does not show for it either. Its camera use is face
+         unlock by the system: the indicator and the privacy dialog leave it out. Apps using the
+         camera still show. -->
+    <string name="config_faceUnlockCameraPackage" translatable="false">com.miui.face</string>
 </resources>

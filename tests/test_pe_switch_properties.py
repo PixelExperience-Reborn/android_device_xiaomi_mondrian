@@ -18,6 +18,12 @@ SWITCHES = {
     "persist.sys.pe.touch_high_polling_rate": ("pe_touch_polling_prop", "touch_polling"),
 }
 
+# Properties of PE frameworks/base labelled here with a type of system/sepolicy.
+PLATFORM_LABELS = {
+    # system_server (DisplayWindowSettings) -> bootanimation: the forced display size.
+    "persist.bootanim.forced_display_size": ("bootanim_system_prop", "string"),
+}
+
 
 def read(path):
     return (ROOT / path).read_text()
@@ -45,7 +51,15 @@ class PeSwitchPropertiesTest(unittest.TestCase):
         contexts = [line.split() for line in rules(read("sepolicy/system_ext/private/property_contexts"))]
         self.assertEqual(
             sorted(contexts),
-            sorted([[name, f"u:object_r:{t}:s0", "exact", "bool"] for name, (t, _) in SWITCHES.items()]))
+            sorted([[name, f"u:object_r:{t}:s0", "exact", "bool"] for name, (t, _) in SWITCHES.items()]
+                   + [[name, f"u:object_r:{t}:s0", "exact", kind]
+                      for name, (t, kind) in PLATFORM_LABELS.items()]))
+
+    def test_boot_animation_display_size(self):
+        # bootanim_system_prop (system/sepolicy public/property.te): system_server sets it and
+        # bootanim reads its own properties; no rule of this tree is needed.
+        for path in sorted((ROOT / "sepolicy").glob("**/*.te")):
+            self.assertNotIn("bootanim_system_prop", path.read_text(), path)
 
     def test_no_miui_resolution_property(self):
         # MIUI Camera 5.3 follows the live display metrics (miuicamera/patches/0006).

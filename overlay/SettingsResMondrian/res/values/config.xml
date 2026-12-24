@@ -25,4 +25,8 @@
     <bool name="config_face_attention_supported">false</bool>
     <bool name="config_face_intro_show_require_eyes">false</bool>
     <bool name="config_face_intro_show_less_secure">true</bool>
+    <!-- The "How to set up face unlock" screen shows the Lottie animation of AOSP, drawn by
+         Settings in the colors of the theme (dark and pure black included), instead of the MP4
+         video, which stays invisible until a decoder renders its first frame. -->
+    <bool name="config_face_education_use_lottie">true</bool>
 </resources>

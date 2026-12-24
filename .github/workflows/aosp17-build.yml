@@ -17,10 +17,10 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'graph = lunch + m nothing; vendor = m vendorimage; recovery = m recoveryimage; full = m; bacon = PixelExperience package; verify = check the images of the last build (no sync, no build)'
+        description: 'graph = lunch + m nothing; vendor = m vendorimage; recovery = m recoveryimage; full = m; bacon = PixelExperience package; verify = check the images of the last build (no sync, no build); keys = create the release keys on the build server, once (never overwrites them, prints only their fingerprints)'
         type: choice
         default: graph
-        options: [graph, vendor, recovery, full, bacon, verify]
+        options: [graph, vendor, recovery, full, bacon, verify, keys]
       release:
         description: 'TARGET_RELEASE (cp2a = stable release of android-17.0.0_r1)'
         default: cp2a
@@ -84,6 +84,12 @@ jobs:
           # Checked by the build script: digits and dots only, as 1.0.
           PE_RELEASE: ${{ inputs.version || '' }}
           DO_SYNC: 'true'
+          # This build (with the SELinux policies) is signed with our own
+          # release keys: the bacon stage builds the target files, signs them
+          # with the keys kept on the build server outside the tree, checks
+          # every signature and packs the signed OTA. The keys never enter
+          # git or the logs; without them the build stops before the sync.
+          PE_SIGNING: 'release'
         run: bash "$RUNNER_TEMP/manifest/tools/aosp17_mondrian_build.sh"
       - name: Save build logs
         if: always()

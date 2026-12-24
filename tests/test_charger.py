@@ -68,14 +68,25 @@ class ChargerScreenTest(unittest.TestCase):
             self.assertTrue((CHARGER / "images" / f"{name}.png").is_file(), name)
 
     def test_every_level_has_a_frame(self):
-        _, frames = animation()
-        self.assertEqual(len(frames), 101)
+        fields, frames = animation()
+        repeats = int(fields["animation"].split()[1])
+        self.assertTrue(all(ms > 0 for ms, _, _ in frames))
         for level in range(0, 101):
             matching = [i for i, (_, lo, hi) in enumerate(frames) if lo <= level <= hi]
-            # The animation starts on the frame of the level itself (ring at that level).
             self.assertTrue(matching, level)
-            self.assertEqual(matching[0], level)
-        self.assertTrue(all(ms > 0 for ms, _, _ in frames))
+            # healthd starts each cycle on the first matching frame and steps through the
+            # following ones: the frames of a level are one run, the still one first
+            self.assertEqual(matching, list(range(matching[0], matching[-1] + 1)), level)
+            cycle = frames[matching[0]][0] * repeats + sum(frames[i][0] for i in matching[1:])
+            self.assertLessEqual(cycle, 2000, level)
+        # ten bars of ten percent: the frames of a ten do not change inside it
+        tens = {(lo, hi) for _, lo, hi in frames}
+        self.assertEqual(tens, {(t * 10, t * 10 + 9) for t in range(10)} | {(100, 100)})
+
+    def test_frames_fit_in_memory(self):
+        # minui keeps every frame decoded as 32-bit pixels
+        width, height, _, _, text = png(CHARGER / "images/battery_scale.png")
+        self.assertLess(width * height * 4, 300 * 1024 * 1024)
 
     def test_animation_image_matches_frames(self):
         _, frames = animation()
@@ -99,9 +110,11 @@ class ChargerScreenTest(unittest.TestCase):
         self.assertEqual((depth, colour), (8, 0))  # alpha mask
         self.assertEqual(width % 96, 0)
         self.assertEqual(height % 2, 0)
-        # "100%" fits inside the ring of the animation frame
-        frame = png(CHARGER / "images/battery_scale.png")[0]
-        self.assertLess(4 * (width // 96), frame - 120)
+        # the level is written at the centre of the screen, under the battery of the frame
+        gen = (CHARGER / "gen_charger.py").read_text()
+        margin = int(re.search(r"^BODY_BOTTOM = HEIGHT // 2 - (\d+)", gen, re.M).group(1))
+        self.assertGreaterEqual(margin, height // 4 + 40)
+        self.assertLess(4 * (width // 96), SCREEN[0] // 2)  # "100%"
 
     def test_installed_on_vendor(self):
         bp = (CHARGER / "Android.bp").read_text()

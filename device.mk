@@ -26,6 +26,11 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     touch_polling
 
+# Off-mode charging: the battery level on a ring, drawn by the charger mode of the
+# health HAL (charger/, for the 1440x3200 panel).
+PRODUCT_PACKAGES += \
+    mondrian_charger_animation
+
 # Screen resolution: Settings > Display > Screen resolution (packages/apps/ScreenResolution),
 # WQHD+ or FHD+ through the forced display size of the window manager, with the density
 # following it (config_densityFollowsForcedSize in FrameworksResMondrian). Its partial update

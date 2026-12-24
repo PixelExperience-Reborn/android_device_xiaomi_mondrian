@@ -21,4 +21,10 @@
          locked, as on HyperOS: on the lock screen, the always-on display and with the screen
          off, which the sensor unlocks (config_screen_off_udfps_enabled of the framework). -->
     <bool name="config_udfpsSensorRing">true</bool>
+
+    <!-- The lock screen camera shortcut and the double press of power start MIUI Camera itself:
+         its assistant trampoline (AssistantCamera) answers the secure camera action as well, and
+         the two activities showed the chooser, only after unlocking. -->
+    <string name="config_cameraGesturePackage" translatable="false">com.android.camera</string>
+    <string name="config_cameraGestureActivity" translatable="false">.Camera</string>
 </resources>

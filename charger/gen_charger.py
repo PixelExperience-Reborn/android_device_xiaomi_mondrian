@@ -6,15 +6,19 @@
 The charger mode of the health AIDL HAL (android.hardware.health-service.qti
 --charger, healthd_mode_charger of Android 17) reads its animation from
 /vendor/etc/res/values/charger/animation.txt and its images from
-/vendor/etc/res/images/charger/. The screen is black; a ring in the middle
-shows the battery level, the level in percent is drawn by the charger in the
-middle of the ring with percent_font.png, and a bolt sits under it.
+/vendor/etc/res/images/charger/. Both the animation frame and the level in
+percent are drawn centred on the screen, so each frame holds a battery above
+its centre and the charger writes the level under it.
 
-battery_scale.png holds one frame per percent (0 to 100), interleaved by rows
-as minui reads multi-frame images, with the frame count in its "Frames" text
-chunk. animation.txt gives frame k the levels k-3 to k: at level L the
-charger shows the frames L to L+3, so the tip of the ring creeps forward by
-3 % while charging, then starts again (a full battery shows the full ring).
+The battery is upright and rounded, with ten bars of 10 % inside: the bars of
+the charge are filled (red under 20 %, green from bottom to top above), the
+outline never changes. While charging, a pulse rises from the filled bars to
+the top, about every 1.5 s; a full battery stands still.
+
+battery_scale.png holds the frames, interleaved by rows as minui reads
+multi-frame images, with their count in its "Frames" text chunk. For each ten
+percent there is a still frame (the first of a cycle, shown longer) and the
+steps of the pulse; animation.txt gives them the levels of that ten.
 
 percent_font.png is a minui font: 96 cells (ASCII 0x20 to 0x7f) in a row, a
 regular and a bold row, 8-bit gray used as alpha. Only the digits and "%" are
@@ -23,7 +27,6 @@ drawn; they come from Inter Display Medium (SIL Open Font License 1.1).
 Usage: gen_charger.py --font InterDisplay-Medium.otf --out charger/
 """
 import argparse
-import math
 from pathlib import Path
 
 import numpy as np
@@ -31,93 +34,146 @@ from PIL import Image, ImageDraw, ImageFont
 from PIL.PngImagePlugin import PngInfo
 
 SS = 4                      # supersampling of the drawing
-SIZE = 600                  # frame of the ring, centred on the screen
-RADIUS = 272                # centre line of the ring
-STROKE = 24
-BOLT_Y = 158                # centre of the bolt under the level
-BOLT_SCALE = 1.45
+WIDTH, HEIGHT = 440, 1840   # frame, centred on the screen; the level is written at its centre
+BODY_W, BODY_H, BODY_R = 400, 720, 72
+STROKE = 13
+CAP_W, CAP_H, CAP_R = 150, 36, 14
+BODY_BOTTOM = HEIGHT // 2 - 160   # above the level (font cells 169 px high)
+INSET = STROKE + 13         # outline to bars
+BARS, BAR_GAP, BAR_R = 10, 10, 10
 
 BLACK = (0, 0, 0)
-TRACK = (40, 40, 40)
-CHARGE = (112, 220, 140)    # charging green
-UNKNOWN = (150, 150, 150)
-HOT = (255, 138, 101)
+OUTLINE = (226, 226, 226)
+EMPTY = (30, 30, 30)
+LOW = (255, 92, 92)         # under 20 %
+GREEN_BOTTOM = (38, 186, 98)
+GREEN_TOP = (122, 236, 152)
+UNKNOWN = (120, 120, 120)
+WARN = (255, 184, 64)
+HOT = (255, 122, 84)
+PULSE = (0.62, 0.30, 0.12)  # head of the pulse and its trail, share of the pulse colour
 
 FIRST_FRAME_REPEATS = 2
-NUM_CYCLES = 8              # about 10 s of light, then the screen goes off
-FRAME_MS = 250
-FULL_FRAME_MS = 1000
-CREEP = 3
+NUM_CYCLES = 7              # about 10 s of light, then the screen goes off
+STEP_MS = 90                # one bar of the pulse
+CYCLE_MS = 1500
 
 FONT_PX = 150               # Inter Display Medium: digits about 110 px high
 
 
 def canvas():
-    img = Image.new("RGB", (SIZE * SS, SIZE * SS), BLACK)
+    img = Image.new("RGB", (WIDTH * SS, HEIGHT * SS), BLACK)
     return img, ImageDraw.Draw(img)
 
 
 def finish(img):
-    return img.resize((SIZE, SIZE), Image.LANCZOS)
+    return img.resize((WIDTH, HEIGHT), Image.LANCZOS)
 
 
-def ring(draw, colour, fraction=1.0):
-    c, r, w = SIZE * SS / 2, RADIUS * SS, STROKE * SS
-    box = (c - r - w / 2, c - r - w / 2, c + r + w / 2, c + r + w / 2)
-    if fraction >= 1.0:
-        draw.ellipse(box, outline=colour, width=w)
-        return
-    if fraction <= 0.0:
-        return
-    start, end = -90.0, -90.0 + 360.0 * fraction
-    draw.arc(box, start, end, fill=colour, width=w)
-    for angle in (start, end):  # round caps
-        a = math.radians(angle)
-        x, y = c + r * math.cos(a), c + r * math.sin(a)
-        draw.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=colour)
+def body_box():
+    x0 = (WIDTH - BODY_W) / 2
+    return x0, BODY_BOTTOM - BODY_H, x0 + BODY_W, BODY_BOTTOM
 
 
-def bolt(draw, colour, cy, scale=1.0):
-    c = SIZE * SS / 2
-    k = SS * scale
-    points = [(9, -36), (-17, 5), (-1, 5), (-9, 36), (17, -5), (1, -5)]
-    draw.polygon([(c + x * k, c + cy * SS + y * k) for x, y in points], fill=colour)
-
-
-def thermometer(draw, colour):
-    c = SIZE * SS / 2
+def battery(draw, outline):
     s = SS
-    draw.rounded_rectangle((c - 16 * s, c - 92 * s, c + 16 * s, c + 30 * s), radius=16 * s,
-                           fill=colour)
-    draw.ellipse((c - 34 * s, c + 12 * s, c + 34 * s, c + 80 * s), fill=colour)
-    draw.rounded_rectangle((c - 6 * s, c - 78 * s, c + 6 * s, c + 40 * s), radius=6 * s,
+    x0, y0, x1, y1 = body_box()
+    draw.rounded_rectangle((x0 * s, y0 * s, x1 * s, y1 * s), radius=BODY_R * s, outline=outline,
+                           width=STROKE * s)
+    cx = WIDTH / 2
+    draw.rounded_rectangle(((cx - CAP_W / 2) * s, (y0 - CAP_H) * s, (cx + CAP_W / 2) * s,
+                            (y0 + STROKE) * s), radius=CAP_R * s, fill=outline)
+    # the cap is round on top only
+    draw.rectangle(((cx - CAP_W / 2) * s, (y0 - CAP_H / 2) * s, (cx + CAP_W / 2) * s,
+                    (y0 + STROKE) * s), fill=outline)
+
+
+def bar_boxes():
+    x0, y0, x1, y1 = body_box()
+    top, bottom = y0 + INSET, y1 - INSET
+    h = (bottom - top - (BARS - 1) * BAR_GAP) / BARS
+    boxes = []
+    for i in range(BARS):  # from the bottom
+        b = bottom - i * (h + BAR_GAP)
+        boxes.append((x0 + INSET, b - h, x1 - INSET, b))
+    return boxes
+
+
+def cavity_mask():
+    x0, y0, x1, y1 = body_box()
+    mask = Image.new("L", (WIDTH * SS, HEIGHT * SS), 0)
+    r = BODY_R - INSET
+    ImageDraw.Draw(mask).rounded_rectangle(((x0 + INSET) * SS, (y0 + INSET) * SS,
+                                            (x1 - INSET) * SS, (y1 - INSET) * SS),
+                                           radius=r * SS, fill=255)
+    return mask
+
+
+def mix(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def bar_colour(state, i):
+    if state < 2:
+        return LOW
+    return mix(GREEN_BOTTOM, GREEN_TOP, i / (BARS - 1))
+
+
+def battery_frame(state, head=None, outline=OUTLINE):
+    """state: filled bars; head: bar of the pulse (None for the still frame)."""
+    img, draw = canvas()
+    battery(draw, outline)
+    bars = Image.new("RGB", img.size, BLACK)
+    bd = ImageDraw.Draw(bars)
+    for i, (x0, y0, x1, y1) in enumerate(bar_boxes()):
+        colour = EMPTY
+        if i < state:
+            colour = bar_colour(state, i)
+        elif head is not None and 0 <= head - i < len(PULSE):
+            light = mix(bar_colour(state, i), (255, 255, 255), 0.35)
+            colour = mix(EMPTY, light, PULSE[head - i])
+        bd.rounded_rectangle((x0 * SS, y0 * SS, x1 * SS, y1 * SS), radius=BAR_R * SS, fill=colour)
+    img.paste(bars, (0, 0), cavity_mask())
+    return finish(img)
+
+
+def symbol_frame(outline, symbol):
+    img, draw = canvas()
+    battery(draw, outline)
+    x0, y0, x1, y1 = body_box()
+    symbol(draw, WIDTH / 2 * SS, (y0 + y1) / 2 * SS, SS)
+    return finish(img)
+
+
+def exclamation(draw, cx, cy, s):
+    draw.rounded_rectangle((cx - 18 * s, cy - 120 * s, cx + 18 * s, cy + 40 * s), radius=18 * s,
+                           fill=WARN)
+    draw.ellipse((cx - 22 * s, cy + 74 * s, cx + 22 * s, cy + 118 * s), fill=WARN)
+
+
+def thermometer(draw, cx, cy, s):
+    draw.rounded_rectangle((cx - 26 * s, cy - 150 * s, cx + 26 * s, cy + 40 * s), radius=26 * s,
+                           fill=HOT)
+    draw.ellipse((cx - 54 * s, cy + 14 * s, cx + 54 * s, cy + 122 * s), fill=HOT)
+    draw.rounded_rectangle((cx - 10 * s, cy - 130 * s, cx + 10 * s, cy + 50 * s), radius=10 * s,
                            fill=BLACK)
-    draw.ellipse((c - 20 * s, c + 26 * s, c + 20 * s, c + 66 * s), fill=BLACK)
-    draw.rounded_rectangle((c - 6 * s, c - 30 * s, c + 6 * s, c + 40 * s), radius=6 * s,
-                           fill=colour)
-    draw.ellipse((c - 14 * s, c + 32 * s, c + 14 * s, c + 60 * s), fill=colour)
+    draw.ellipse((cx - 34 * s, cy + 34 * s, cx + 34 * s, cy + 102 * s), fill=BLACK)
+    draw.rounded_rectangle((cx - 10 * s, cy - 60 * s, cx + 10 * s, cy + 50 * s), radius=10 * s,
+                           fill=HOT)
+    draw.ellipse((cx - 22 * s, cy + 46 * s, cx + 22 * s, cy + 90 * s), fill=HOT)
 
 
-def level_frame(level):
-    img, draw = canvas()
-    ring(draw, TRACK)
-    ring(draw, CHARGE, level / 100.0)
-    bolt(draw, CHARGE, BOLT_Y, BOLT_SCALE)
-    return finish(img)
-
-
-def fail_image():
-    img, draw = canvas()
-    ring(draw, TRACK)
-    bolt(draw, UNKNOWN, 0, scale=2.2)
-    return finish(img)
-
-
-def overheat_image():
-    img, draw = canvas()
-    ring(draw, HOT)
-    thermometer(draw, HOT)
-    return finish(img)
+def frames():
+    """(image, disp_time, min_level, max_level) in the order of animation.txt."""
+    out = []
+    for state in range(BARS):
+        lo, hi = state * 10, state * 10 + 9
+        steps = list(range(state, BARS + 1))  # the head leaves the top bar on the last step
+        still = (CYCLE_MS - STEP_MS * len(steps)) // FIRST_FRAME_REPEATS
+        out.append((battery_frame(state), still, lo, hi))
+        out += [(battery_frame(state, head), STEP_MS, lo, hi) for head in steps]
+    out.append((battery_frame(BARS), CYCLE_MS // FIRST_FRAME_REPEATS, 100, 100))
+    return out
 
 
 def save_frames(frames, path):
@@ -153,7 +209,7 @@ def font_image(font_path):
         put(d, font, baseline_shift)
     # "%" follows the last digit closely: smaller, on the baseline of the digits, at the
     # start of its cell.
-    pct_px = int(FONT_PX * SS * 0.62)
+    pct_px = int(FONT_PX * SS * 0.66)
     while True:
         pct = ImageFont.truetype(str(font_path), pct_px)
         l, t, r, b = pct.getbbox("%")
@@ -166,7 +222,7 @@ def font_image(font_path):
     return sheet.resize((w // SS, h // SS), Image.LANCZOS)
 
 
-def animation_txt(levels):
+def animation_txt(timeline):
     lines = [
         "# SPDX-FileCopyrightText: PixelExperience-Reborn",
         "# SPDX-License-Identifier: Apache-2.0",
@@ -182,12 +238,10 @@ def animation_txt(levels):
         "fail: charger/battery_fail",
         "overheat: charger/battery_overheat",
         "",
-        f"# frame: disp_time min_level max_level (frame k: the ring at k %, shown from level "
-        f"k-{CREEP})",
+        "# frame: disp_time min_level max_level (for each ten percent: the still battery, then "
+        "the steps of the pulse)",
     ]
-    for k in levels:
-        ms = FULL_FRAME_MS if k == 100 else FRAME_MS
-        lines.append(f"frame: {ms} {max(0, k - CREEP)} {k}")
+    lines += [f"frame: {ms} {lo} {hi}" for _, ms, lo, hi in timeline]
     return "\n".join(lines) + "\n"
 
 
@@ -198,12 +252,12 @@ def main():
     args = parser.parse_args()
     images = args.out / "images"
     images.mkdir(parents=True, exist_ok=True)
-    levels = list(range(0, 101))
-    save_frames([level_frame(k) for k in levels], images / "battery_scale.png")
-    fail_image().save(images / "battery_fail.png", optimize=True)
-    overheat_image().save(images / "battery_overheat.png", optimize=True)
+    timeline = frames()
+    save_frames([image for image, *_ in timeline], images / "battery_scale.png")
+    symbol_frame(UNKNOWN, exclamation).save(images / "battery_fail.png", optimize=True)
+    symbol_frame(HOT, thermometer).save(images / "battery_overheat.png", optimize=True)
     font_image(args.font).save(images / "percent_font.png", optimize=True)
-    (args.out / "animation.txt").write_text(animation_txt(levels))
+    (args.out / "animation.txt").write_text(animation_txt(timeline))
 
 
 if __name__ == "__main__":

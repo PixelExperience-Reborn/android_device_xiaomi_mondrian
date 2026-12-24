@@ -26,8 +26,8 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     touch_polling
 
-# Off-mode charging: the battery level on a ring, drawn by the charger mode of the
-# health HAL (charger/, for the 1440x3200 panel).
+# Off-mode charging: an upright battery that fills with the charge, with a pulse rising
+# while charging, drawn by the charger mode of the health HAL (charger/, 1440x3200).
 PRODUCT_PACKAGES += \
     mondrian_charger_animation
 

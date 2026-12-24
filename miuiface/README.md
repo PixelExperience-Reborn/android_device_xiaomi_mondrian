@@ -59,8 +59,17 @@ which reads the product partition and refuses any other file.
 
 - `device.mk`: the `MiuiFace` package and the `android.hardware.biometrics.face`
   feature.
-- `overlay/FrameworksResMondrian`: `config_faceMiuiEngine` and the vendor
-  message texts.
+- `overlay/FrameworksResMondrian`: `config_faceMiuiEngine`, the vendor
+  message texts and `config_faceUnlockCameraPackage` (`com.miui.face`). The
+  engine opens the front camera with its package name, so cameraserver notes
+  the camera app op for it; HyperOS shows no camera privacy indicator for face
+  unlock, and with this config neither does Android 17 (the indicator and the
+  privacy dialog leave the engine out, as they leave out the system; apps using
+  the camera still show).
+- `overlay/SystemUIResMondrian`: `config_keyguardLockIconOnTop`, the padlock at
+  the top of the lock screen as on HyperOS: closed while locked, open once face
+  unlock recognizes the face, breathing while it looks for one and shaking when
+  the face is not recognized. The fingerprint icon stays at the sensor.
 - `overlay/SettingsResMondrian`: the enrollment screen of Settings gives the
   engine its preview surface (640x480) instead of opening the front camera,
   which the engine holds (`config_face_enroll_sensor_draws_preview`); no

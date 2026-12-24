@@ -119,9 +119,20 @@ PRODUCT_COPY_FILES += \
     device/xiaomi/mondrian/miuicamera/privapp-permissions-miuicamera.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-miuicamera.xml \
     device/xiaomi/mondrian/miuicamera/hiddenapi-miuicamera.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/sysconfig/hiddenapi-miuicamera.xml
 
+# Face unlock: the face engine of the stock OS3.0.8.0 firmware (com.miui.face) with the face
+# HAL that frameworks/base builds into FaceService for it (miuiface/README.md). The build
+# reproduces the APK from the official OTA by SHA-256, adds the miui.* compat classes the
+# engine reads and signs it with the platform certificate (vendor/xiaomi/mondrian/miuiface);
+# it runs in the system uid, as on HyperOS. The overlay enables the HAL
+# (config_faceMiuiEngine) and gives the engine's hints their texts.
+PRODUCT_PACKAGES += \
+    MiuiFace
+
 # Hardware features of mondrian: the cameras and the sensors of the stock
-# OS3.0.8.0 vendor (sku_cape), Android 17 definitions of frameworks/native.
+# OS3.0.8.0 vendor (sku_cape) and face unlock with the front camera (miuiface),
+# Android 17 definitions of frameworks/native.
 PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.biometrics.face.xml \
     frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml \
     frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml \
     frameworks/native/data/etc/android.hardware.camera.full.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.full.xml \

@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# The face engine of the stock OS3.0.8.0.VMNCNXM firmware (README.md), pinned by its
+# SHA-256 in the official OTA of sm8450-common proprietary/ota-source.json. The build
+# script reproduces it into vendor/xiaomi/mondrian/miuiface/proprietary with
+# sm8450-common tools/extract_proprietary.py --list miuiface/proprietary-files.txt.
+
+# === HyperOS face engine 1.44.0-A140031 (com.miui.face) ===
+product/app/Biometric/Biometric.apk|e6d45d367567482302d67df6f0d424847c5661071130260099280b153c167750

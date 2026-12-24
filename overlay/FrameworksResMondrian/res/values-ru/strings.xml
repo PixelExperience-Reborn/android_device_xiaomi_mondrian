@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="face_acquired_vendor">
+        <item>"В кадре несколько лиц. Должно быть видно только ваше."</item>
+        <item>"Неравномерное освещение. Перейдите туда, где свет ровнее."</item>
+        <item>"Не удалось распознать живое лицо. Повторите попытку."</item>
+        <item>"Слегка поверните голову влево"</item>
+        <item>"Слегка поднимите голову"</item>
+        <item>"Слегка поверните голову вправо"</item>
+        <item>"Слегка опустите голову"</item>
+        <item>"Откройте глаза и посмотрите на экран"</item>
+        <item>"Лицо должно быть видно целиком"</item>
+    </string-array>
+
+    <string-array name="face_error_vendor">
+        <item>"Фейсконтроль может настроить только владелец телефона"</item>
+    </string-array>
+</resources>

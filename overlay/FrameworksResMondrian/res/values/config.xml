@@ -359,4 +359,10 @@
     <integer name="config_defaultRingVibrationIntensity">3</integer>
     <integer name="config_defaultNotificationVibrationIntensity">3</integer>
     <integer name="config_defaultAlarmVibrationIntensity">3</integer>
+    <!-- Face unlock: the HyperOS face engine of the stock firmware (com.miui.face, MiuiFace in
+         miuiface/README.md) with the face HAL that system_server builds in for it. It works with
+         the front camera and no secure hardware, so the sensor is a convenience one: it unlocks
+         the lock screen, not apps or keys. The engine's hints and errors that Android has no
+         message for are face_acquired_vendor and face_error_vendor (strings.xml). -->
+    <bool name="config_faceMiuiEngine">true</bool>
 </resources>

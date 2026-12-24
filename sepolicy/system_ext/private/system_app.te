@@ -1,7 +1,11 @@
-# The switches of PE (public/property.te), both set by apps of the system uid.
+# Apps of the system uid: the switches of PE (public/property.te) that they set and the face
+# engine.
 
 # ScreenResolution: the partial update switch.
 set_prop(system_app, pe_partial_update_prop)
 
 # Settings: the high touch polling rate.
 set_prop(system_app, pe_touch_polling_prop)
+
+# The face engine (com.miui.face, system uid): its binder service (service.te).
+add_service(system_app, miui_face_service)

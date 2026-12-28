@@ -65,6 +65,12 @@ class DolbyAppTest(unittest.TestCase):
         self.assertIn('"ro.vendor.audio.dolby.dax.support"',
                       (SRC / "DolbyController.java").read_text())
 
+    def test_app_reads_the_dolby_property_when_enforcing(self):
+        # ro.vendor.audio.* is vendor_audio_prop in the Qualcomm policy; without the
+        # rule the app reads false and hides Settings > Sound > Dolby Atmos.
+        policy = (ROOT / "sepolicy/vendor/platform_app.te").read_text()
+        self.assertRegex(policy, r"(?m)^get_prop\(platform_app_all, vendor_audio_prop\)$")
+
     def test_settings_entry_in_sound(self):
         activity = self.component("activity", ".DolbyActivity")
         self.assertEqual(attr(activity, "exported"), "true")

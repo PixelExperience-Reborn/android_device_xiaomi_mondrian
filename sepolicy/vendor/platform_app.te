@@ -6,6 +6,13 @@
 # (MiSound and Dolby, the MIUI fingerprint and face services, quickcamera, displayfeature, mcd,
 # vcamera, the payment and promotion properties) and the system properties it set there.
 
+# MondrianDolby (dolby/, platform key, system_ext) shows its Settings entry and tile only when
+# ro.vendor.audio.dolby.dax.support is set. The Qualcomm policy labels ro.vendor.audio.* as
+# vendor_audio_prop, which an app cannot read without this rule: SystemProperties returned false,
+# the app disabled its components and Settings > Sound had no Dolby Atmos. The stock policy gives
+# platform_app the same read access.
+get_prop(platform_app_all, vendor_audio_prop)
+
 # The camera properties it reads: the modules the provider publishes, persist.vendor.camera.*,
 # the P3 colour space, the panel (vendor.panel.*, vendor.panel.display.*).
 get_prop(platform_app_all, vendor_camera_sensor_prop)

@@ -1,0 +1,9 @@
+# Written by hand (not generated): services built from source in this tree.
+
+# NFC: the AOSP NXP NFC HAL (hal_nfc_default) registers, next to
+# android.hardware.nfc.INfc/default, its NXP extension. Without a label the
+# service manager refuses it under enforcing, and the HAL, which checks the
+# registration, aborts and restarts in a loop, so NFC never comes up. It is
+# part of the same HAL: the label of the NFC HAL service, which hal_nfc_default
+# may add and the NFC stack (hal_nfc_client) may find.
+vendor.nxp.nxpnfc_aidl.INxpNfc/default                  u:object_r:hal_nfc_service:s0

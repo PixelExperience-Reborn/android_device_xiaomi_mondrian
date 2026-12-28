@@ -1,0 +1,7 @@
+# Written by hand (not generated).
+
+# The NFC stack of the platform (libnfc-nci in com.android.nfc) looks for the
+# optional NXP extension library and probes /data/vendor/nfc on the way; the
+# library is not part of this build, and the stack goes on without it. The
+# directory belongs to the NFC HAL, so the probe is refused, without a report.
+dontaudit nfc vendor_nfc_vendor_data_file:dir search;

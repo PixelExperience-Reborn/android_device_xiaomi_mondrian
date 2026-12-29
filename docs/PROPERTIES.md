@@ -17,6 +17,13 @@ one is kept: no stock vendor file reads the others.
 - Fingerprint: the Goodix sensor under the display; location and size in
   1440x3200 panel pixels.
 - Display: SurfaceFlinger values of the stock vendor for the M11A OLED panel.
+- `debug.sf.auto_latch_unsignaled=1`: SurfaceFlinger takes a frame whose GPU work
+  is still running when only that layer changes, and the display waits for the
+  GPU. Without it a frame that is a little late waits for the next vsync. The
+  stock file has `debug.sf.latch_unsignaled=1` (always take it) with
+  `auto_latch_unsignaled=0`, for the Qualcomm SurfaceFlinger. The one of Android
+  17 reads only `auto_latch_unsignaled`, and with 0 it never takes such a frame.
+  So the first key is left out and the second is on, as by default in AOSP.
 - `ro.vendor.audio.dolby.dax.support=true`: the AOSP OMX service loads the
   plugin of the Dolby decoders (frameworks/av OMXStore), and the Dolby control
   app shows itself only with it.

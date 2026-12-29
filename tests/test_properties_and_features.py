@@ -47,6 +47,13 @@ class PropertiesTest(unittest.TestCase):
         self.assertEqual(read_props("product.prop").get("debug.sf.disable_backpressure"), "1")
         self.assertNotIn("debug.sf.disable_backpressure", self.props)
 
+    def test_surfaceflinger_latches_a_frame_the_gpu_is_still_drawing(self):
+        # The stock pair (latch_unsignaled=1, auto_latch_unsignaled=0) means "always" to
+        # the Qualcomm SurfaceFlinger, but "never" to the one of Android 17, which reads
+        # only auto_latch_unsignaled.
+        self.assertEqual(self.props.get("debug.sf.auto_latch_unsignaled"), "1")
+        self.assertNotIn("debug.sf.latch_unsignaled", self.props)
+
     def test_memory_watermarks_are_the_stock_ones_of_mondrian(self):
         # The stock post_boot script sets 36 for ro.product.name mondrian only and 1
         # for aosp_mondrian; the rc restores the stock value after the script.

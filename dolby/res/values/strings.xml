@@ -21,6 +21,19 @@
     <string name="dolby_profile_voice">Voice</string>
     <string name="dolby_profile_voice_summary">Clear speech for podcasts and audiobooks</string>
 
+    <string name="dolby_mode_category"><xliff:g id="mode" example="Music">%1$s</xliff:g> mode settings</string>
+    <string name="dolby_bass_title">Bass boost</string>
+    <string name="dolby_bass_summary">Deeper bass, with the speakers kept out of overload</string>
+    <string name="dolby_virtualizer_title">Surround sound</string>
+    <string name="dolby_virtualizer_summary">Widens the stereo image of the phone speakers</string>
+    <string name="dolby_dialogue_title">Dialogue enhancer</string>
+    <string name="dolby_dialogue_summary">Voices and dialogue stand out</string>
+    <string name="dolby_dialogue_amount_title">Dialogue enhancer strength</string>
+    <string name="dolby_leveler_title">Volume leveler</string>
+    <string name="dolby_leveler_summary">Keeps quiet and loud parts at an even level</string>
+    <string name="dolby_leveler_amount_title">Leveler strength</string>
+    <string name="dolby_mode_reset_title">Reset mode settings</string>
+
     <string name="dolby_sound_category">Sound tuning</string>
     <string name="dolby_equalizer_title">Graphic equalizer</string>
     <string name="dolby_eq_presets_category">Presets</string>

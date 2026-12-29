@@ -41,6 +41,32 @@ final class DaxEffect {
     /** Profile parameter: the 20 graphic equalizer band gains, in 1/16 dB. */
     static final int PARAM_GEQ_BAND_GAINS = 110;
 
+    /*
+     * Profile parameters of the stock Dolby media service (libdlbdsservice:
+     * DsManager keeps one handler per id, from 100). Each one is written to
+     * every endpoint of the profile (speaker, headphone, other) and clamped
+     * there to its range, so values out of range cannot reach the DSP. How
+     * much each does on an endpoint is the vendor tuning of dax-default.xml.
+     */
+    /** Speaker virtualizer on/off. */
+    static final int PARAM_SPEAKER_VIRTUALIZER = 102;
+    /** Volume leveler on/off. */
+    static final int PARAM_VOLUME_LEVELER_ENABLE = 103;
+    /** Dialogue enhancer on/off. */
+    static final int PARAM_DIALOGUE_ENHANCER_ENABLE = 105;
+    /** Dialogue enhancer amount. */
+    static final int PARAM_DIALOGUE_ENHANCER_AMOUNT = 108;
+    /**
+     * Bass enhancer on/off. The service also writes the same value to
+     * {@link #PARAM_VIRTUAL_BASS_ENABLE}, so turning it off turns off the
+     * virtual bass too, which the vendor profiles keep on for the speaker.
+     */
+    static final int PARAM_BASS_ENHANCER_ENABLE = 111;
+    /** Virtual bass on/off; the service supports it on the speaker endpoint only. */
+    static final int PARAM_VIRTUAL_BASS_ENABLE = 112;
+    /** Volume leveler amount. */
+    static final int PARAM_VOLUME_LEVELER_AMOUNT = 116;
+
     private final AudioEffect mEffect;
     private int mStatus = AudioEffect.SUCCESS;
 
@@ -111,6 +137,14 @@ final class DaxEffect {
     }
 
     boolean setProfileParameter(int profile, int parameter, int[] values) {
+        return setProfileParameter(profile, parameter, values, true);
+    }
+
+    /**
+     * Sets a profile parameter; {@code logFailure} false keeps a failure out of
+     * the log, for a value that some endpoints refuse by design.
+     */
+    boolean setProfileParameter(int profile, int parameter, int[] values, boolean logFailure) {
         ByteBuffer buffer = ByteBuffer.allocate((values.length + 4) * 4)
                 .order(ByteOrder.LITTLE_ENDIAN);
         buffer.putInt(CMD_SET_PROFILE_PARAMETER).putInt(values.length + 1)
@@ -118,7 +152,7 @@ final class DaxEffect {
         for (int value : values) {
             buffer.putInt(value);
         }
-        return set("setProfileParameter " + parameter, buffer.array());
+        return set(logFailure ? "setProfileParameter " + parameter : null, buffer.array());
     }
 
     /** Asks the Dolby media service to store the current settings. */
@@ -163,7 +197,9 @@ final class DaxEffect {
     private boolean check(String what, int status) {
         mStatus = status < 0 ? status : AudioEffect.SUCCESS;
         if (status < 0) {
-            Log.w(TAG, "Dolby effect: " + what + " failed: " + status);
+            if (what != null) {
+                Log.w(TAG, "Dolby effect: " + what + " failed: " + status);
+            }
             return false;
         }
         return true;

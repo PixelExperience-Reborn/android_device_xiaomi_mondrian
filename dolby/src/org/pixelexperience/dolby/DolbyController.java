@@ -42,11 +42,58 @@ public final class DolbyController {
     /** Profiles of the stock dax-default.xml, all of which take the equalizer. */
     private static final int DEFAULT_PROFILE_COUNT = 9;
 
+    /**
+     * Settings of each sound mode on top of the vendor tuning, written as Dolby
+     * profile parameters. The service writes them to every endpoint of the
+     * profile; what they do there is the vendor tuning of that endpoint. The
+     * defaults, in the order of {@link #PROFILES}, are the values the stock
+     * dax-default.xml gives the speaker endpoint of each profile, except the
+     * bass enhancer: off in every stock profile, on here for Dynamic and Music.
+     * The vendor tuning gives it 12 dB below 200 Hz on the speaker (6 dB on
+     * headphones) and keeps the regulator on, which holds the speaker out of
+     * overload.
+     */
+    public enum Tune {
+        BASS("bass", DaxEffect.PARAM_BASS_ENHANCER_ENABLE, 1, 1, 0, 1, 0),
+        VIRTUALIZER("virtualizer", DaxEffect.PARAM_SPEAKER_VIRTUALIZER, 1, 0, 1, 0, 0),
+        DIALOGUE("dialogue", DaxEffect.PARAM_DIALOGUE_ENHANCER_ENABLE, 1, 1, 1, 0, 1),
+        DIALOGUE_AMOUNT("dialogue_amount", DaxEffect.PARAM_DIALOGUE_ENHANCER_AMOUNT, 16,
+                3, 6, 6, 6),
+        LEVELER("leveler", DaxEffect.PARAM_VOLUME_LEVELER_ENABLE, 1, 1, 1, 1, 1),
+        LEVELER_AMOUNT("leveler_amount", DaxEffect.PARAM_VOLUME_LEVELER_AMOUNT, 10, 0, 0, 2, 0);
+
+        final String key;
+        final int parameter;
+        final int max;
+        private final int[] mDefaults;
+
+        Tune(String key, int parameter, int max, int... defaults) {
+            this.key = key;
+            this.parameter = parameter;
+            this.max = max;
+            mDefaults = defaults;
+        }
+
+        int defaultValue(int profile) {
+            for (int i = 0; i < PROFILES.length; i++) {
+                if (PROFILES[i] == profile) {
+                    return mDefaults[i];
+                }
+            }
+            return mDefaults[0];
+        }
+
+        int clamp(int value) {
+            return Math.max(0, Math.min(max, value));
+        }
+    }
+
     private static final String PREFS = "dolby";
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_PROFILE = "profile";
     private static final String KEY_EQ_PRESET = "eq_preset";
     private static final String KEY_EQ_CUSTOM = "eq_custom";
+    private static final String KEY_TUNE_PREFIX = "tune_";
 
     /** Above any other client, so the effect stays under our control. */
     private static final int EFFECT_PRIORITY = Integer.MAX_VALUE;
@@ -75,6 +122,7 @@ public final class DolbyController {
     private final Runnable mConnect = this::connect;
     private final Runnable mApplyEq = this::applyEq;
     private final Runnable mSave = this::save;
+    private final Runnable mApplyTunes = this::applyTunes;
 
     private DaxEffect mEffect;
     private boolean mStarted;
@@ -229,6 +277,51 @@ public final class DolbyController {
         notifyChanged(false);
     }
 
+    /** A setting of a sound mode, see {@link Tune}. */
+    public int getTune(int profile, Tune tune) {
+        profile = validProfile(profile);
+        return tune.clamp(mPrefs.getInt(tuneKey(profile, tune), tune.defaultValue(profile)));
+    }
+
+    public void setTune(int profile, Tune tune, int value) {
+        profile = validProfile(profile);
+        value = tune.clamp(value);
+        String key = tuneKey(profile, tune);
+        if (mPrefs.contains(key) && value == getTune(profile, tune)) {
+            return;
+        }
+        mPrefs.edit().putInt(key, value).apply();
+        scheduleTunesApply();
+        notifyChanged(false);
+    }
+
+    /** Whether a setting of the mode differs from its default. */
+    public boolean isTuned(int profile) {
+        profile = validProfile(profile);
+        for (Tune tune : Tune.values()) {
+            if (getTune(profile, tune) != tune.defaultValue(profile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Back to the defaults of the mode. */
+    public void resetTunes(int profile) {
+        profile = validProfile(profile);
+        SharedPreferences.Editor editor = mPrefs.edit();
+        for (Tune tune : Tune.values()) {
+            editor.remove(tuneKey(profile, tune));
+        }
+        editor.apply();
+        scheduleTunesApply();
+        notifyChanged(false);
+    }
+
+    private static String tuneKey(int profile, Tune tune) {
+        return KEY_TUNE_PREFIX + tune.key + "_" + profile;
+    }
+
     private static int validProfile(int profile) {
         for (int p : PROFILES) {
             if (p == profile) {
@@ -293,11 +386,53 @@ public final class DolbyController {
             return;
         }
         mHandler.removeCallbacks(mApplyEq);
+        mHandler.removeCallbacks(mApplyTunes);
         boolean enabled = isEnabled();
         mEffect.setProfile(getProfile());
         applyEqBands();
+        applyTuneParameters();
         mEffect.setEnabled(enabled);
         checkEffect();
+    }
+
+    private void scheduleTunesApply() {
+        if (!mHandler.hasCallbacks(mApplyTunes)) {
+            mHandler.postDelayed(mApplyTunes, EQ_APPLY_DELAY_MS);
+        }
+    }
+
+    private void applyTunes() {
+        if (mEffect == null) {
+            return;
+        }
+        applyTuneParameters();
+        checkEffect();
+        mHandler.removeCallbacks(mSave);
+        mHandler.postDelayed(mSave, SAVE_DELAY_MS);
+    }
+
+    /**
+     * Writes the settings of every offered mode, so a mode change in the
+     * service needs nothing more. The service copies the bass enhancer value to
+     * the virtual bass; with the bass enhancer off the virtual bass is turned
+     * back on, as the vendor profiles have it on the speaker. Other endpoints
+     * refuse the virtual bass by design, hence no log for that one.
+     */
+    private void applyTuneParameters() {
+        for (int profile : PROFILES) {
+            for (Tune tune : Tune.values()) {
+                if (!mEffect.setProfileParameter(profile, tune.parameter,
+                        new int[] {getTune(profile, tune)}) && mEffect.isDead()) {
+                    return;
+                }
+            }
+            if (getTune(profile, Tune.BASS) == 0
+                    && !mEffect.setProfileParameter(profile, DaxEffect.PARAM_VIRTUAL_BASS_ENABLE,
+                            new int[] {1}, false)
+                    && mEffect.isDead()) {
+                return;
+            }
+        }
     }
 
     private void scheduleEqApply() {

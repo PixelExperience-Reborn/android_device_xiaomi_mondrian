@@ -19,6 +19,19 @@
     <string name="dolby_profile_voice">Голос</string>
     <string name="dolby_profile_voice_summary">Разборчивая речь для подкастов и аудиокниг</string>
 
+    <string name="dolby_mode_category">Настройки режима «<xliff:g id="mode" example="Музыка">%1$s</xliff:g>»</string>
+    <string name="dolby_bass_title">Усиление баса</string>
+    <string name="dolby_bass_summary">Глубокий бас, динамики защищены от перегрузки</string>
+    <string name="dolby_virtualizer_title">Объёмный звук</string>
+    <string name="dolby_virtualizer_summary">Расширяет стереосцену динамиков телефона</string>
+    <string name="dolby_dialogue_title">Чёткость речи</string>
+    <string name="dolby_dialogue_summary">Голоса и диалоги звучат разборчивее</string>
+    <string name="dolby_dialogue_amount_title">Сила выделения речи</string>
+    <string name="dolby_leveler_title">Выравнивание громкости</string>
+    <string name="dolby_leveler_summary">Тихие и громкие фрагменты звучат ровнее</string>
+    <string name="dolby_leveler_amount_title">Сила выравнивания</string>
+    <string name="dolby_mode_reset_title">Сбросить настройки режима</string>
+
     <string name="dolby_sound_category">Настройка звука</string>
     <string name="dolby_equalizer_title">Графический эквалайзер</string>
     <string name="dolby_eq_presets_category">Пресеты</string>

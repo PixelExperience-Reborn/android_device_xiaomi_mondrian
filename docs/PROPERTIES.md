@@ -17,6 +17,11 @@ one is kept: no stock vendor file reads the others.
 - Fingerprint: the Goodix sensor under the display; location and size in
   1440x3200 panel pixels.
 - Display: SurfaceFlinger values of the stock vendor for the M11A OLED panel.
+- `ro.audio.monitorRotation=true`: as stock. AudioService (frameworks/base
+  RotationHelper) then sends `rotation=0|90|180|270` to the audio HAL, which
+  handles that key (stock `audio.primary.taro`), so the two speakers keep left
+  and right with the screen turned. Without it the HAL never hears the
+  orientation and the stereo image is fixed to the portrait position.
 - `ro.vendor.audio.dolby.dax.support=true`: the AOSP OMX service loads the
   plugin of the Dolby decoders (frameworks/av OMXStore), and the Dolby control
   app shows itself only with it.

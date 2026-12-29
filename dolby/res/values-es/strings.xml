@@ -19,6 +19,19 @@
     <string name="dolby_profile_voice">Voz</string>
     <string name="dolby_profile_voice_summary">Voz nítida para pódcasts y audiolibros</string>
 
+    <string name="dolby_mode_category">Ajustes del modo <xliff:g id="mode" example="Música">%1$s</xliff:g></string>
+    <string name="dolby_bass_title">Refuerzo de graves</string>
+    <string name="dolby_bass_summary">Graves más profundos sin sobrecargar los altavoces</string>
+    <string name="dolby_virtualizer_title">Sonido envolvente</string>
+    <string name="dolby_virtualizer_summary">Amplía la imagen estéreo de los altavoces del teléfono</string>
+    <string name="dolby_dialogue_title">Mejora de diálogos</string>
+    <string name="dolby_dialogue_summary">Las voces y los diálogos se oyen con más claridad</string>
+    <string name="dolby_dialogue_amount_title">Intensidad de la mejora de diálogos</string>
+    <string name="dolby_leveler_title">Nivelador de volumen</string>
+    <string name="dolby_leveler_summary">Mantiene un nivel parejo entre partes suaves y fuertes</string>
+    <string name="dolby_leveler_amount_title">Intensidad del nivelador</string>
+    <string name="dolby_mode_reset_title">Restablecer ajustes del modo</string>
+
     <string name="dolby_sound_category">Ajuste del sonido</string>
     <string name="dolby_equalizer_title">Ecualizador gráfico</string>
     <string name="dolby_eq_presets_category">Ajustes predefinidos</string>

@@ -140,6 +140,57 @@ class DolbyAppTest(unittest.TestCase):
             with self.subTest(locale=locale):
                 self.assertEqual(names(locale), default)
 
+    def test_profile_parameters_are_the_stock_service_ids(self):
+        # DsManager of the stock libdlbdsservice keeps one handler per id from
+        # 100; MiSound names 101-116 the same way.
+        expected = {
+            "PARAM_SPEAKER_VIRTUALIZER": 102,
+            "PARAM_VOLUME_LEVELER_ENABLE": 103,
+            "PARAM_DIALOGUE_ENHANCER_ENABLE": 105,
+            "PARAM_DIALOGUE_ENHANCER_AMOUNT": 108,
+            "PARAM_GEQ_BAND_GAINS": 110,
+            "PARAM_BASS_ENHANCER_ENABLE": 111,
+            "PARAM_VIRTUAL_BASS_ENABLE": 112,
+            "PARAM_VOLUME_LEVELER_AMOUNT": 116,
+        }
+        source = (SRC / "DaxEffect.java").read_text()
+        for name, value in expected.items():
+            with self.subTest(name=name):
+                self.assertRegex(source, rf"static final int {name} = {value};")
+
+    def test_mode_settings(self):
+        source = (SRC / "DolbyController.java").read_text()
+        tunes = dict(re.findall(
+            r"^\s+([A-Z_]+)\(\"\w+\", DaxEffect\.PARAM_\w+, (\d+(?:,\s*\d+){4})\)",
+            source, re.M))
+        self.assertEqual(set(tunes), {"BASS", "VIRTUALIZER", "DIALOGUE", "DIALOGUE_AMOUNT",
+                                      "LEVELER", "LEVELER_AMOUNT"})
+        values = {name: [int(v) for v in re.split(r",\s*", text)] for name, text in tunes.items()}
+        # max, then Dynamic, Movie, Music, Voice. The stock speaker endpoints,
+        # with the bass enhancer on for Dynamic and Music.
+        self.assertEqual(values["BASS"], [1, 1, 0, 1, 0])
+        self.assertEqual(values["VIRTUALIZER"], [1, 0, 1, 0, 0])
+        self.assertEqual(values["DIALOGUE"], [1, 1, 1, 0, 1])
+        self.assertEqual(values["DIALOGUE_AMOUNT"], [16, 3, 6, 6, 6])
+        self.assertEqual(values["LEVELER"], [1, 1, 1, 1, 1])
+        self.assertEqual(values["LEVELER_AMOUNT"], [10, 0, 0, 2, 0])
+        self.assertIn("static final int[] PROFILES = {PROFILE_DYNAMIC, PROFILE_MOVIE, "
+                      "PROFILE_MUSIC, PROFILE_VOICE};", source)
+        # The service copies the bass enhancer to the virtual bass.
+        self.assertRegex(source, r"getTune\(profile, Tune\.BASS\) == 0\s+&& !mEffect\."
+                                 r"setProfileParameter\(profile, DaxEffect\."
+                                 r"PARAM_VIRTUAL_BASS_ENABLE,\s+new int\[\] \{1\}, false\)")
+        fragment = (SRC / "DolbySettingsFragment.java").read_text()
+        screen = (APP / "res/xml/dolby_settings.xml").read_text()
+        for tune in tunes:
+            with self.subTest(tune=tune):
+                self.assertIn(f"DolbyController.Tune.{tune}", fragment)
+                self.assertIn(f'android:key="dolby_tune_{tune.lower()}"', screen)
+
+    def test_stereo_follows_the_rotation_as_stock(self):
+        self.assertRegex((ROOT / "vendor.prop").read_text(),
+                         r"(?m)^ro\.audio\.monitorRotation=true$")
+
     def test_no_lineage_or_miui_code(self):
         forbidden = re.compile(r"vendor/lineage|org\.lineageos|vendor\.lineage|"
                                r"lineage_mondrian|com\.miui|com\.xiaomi|import miui\.")

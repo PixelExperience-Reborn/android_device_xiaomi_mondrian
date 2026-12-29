@@ -111,6 +111,15 @@ class FeaturesTest(unittest.TestCase):
             name = f"android.hardware.{feature}.xml"
             self.assertEqual(copies.get(name), name)
 
+    def test_consumer_ir_ships_with_its_hal(self):
+        # ConsumerIrService stops system_server on the feature without the HAL
+        # and on the declared HAL without the feature.
+        device = (ROOT / "device.mk").read_text()
+        name = "android.hardware.consumerir.xml"
+        self.assertIn(f"frameworks/native/data/etc/{name}:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/{name}",
+                      device)
+        self.assertRegex(device, r"PRODUCT_PACKAGES \+= \\\n    android\.hardware\.ir-service\.xiaomi\n")
+
 
 if __name__ == "__main__":
     unittest.main()

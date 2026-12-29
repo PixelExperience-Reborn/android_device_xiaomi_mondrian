@@ -167,6 +167,15 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.se.omapi.ese.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.se.omapi.ese.xml \
     frameworks/native/data/etc/com.nxp.mifare.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/com.nxp.mifare.xml
 
+# Consumer IR: the transmitter on the SPI bus of the stock ir-spi.ko (/dev/ir_spi),
+# with the AIDL HAL of sm8450-common (ir/). The feature and the HAL go together:
+# ConsumerIrService stops system_server on one without the other.
+PRODUCT_PACKAGES += \
+    android.hardware.ir-service.xiaomi
+
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.consumerir.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.consumerir.xml
+
 # Fingerprint under the display: the stock Goodix daemon (proprietary-files.txt) with
 # its own rc, see rootdir/etc/init/vendor.mfp-daemon.rc, behind the AIDL fingerprint HAL
 # of this tree (fingerprint/), which Android 17 needs to know the sensor: it drives the

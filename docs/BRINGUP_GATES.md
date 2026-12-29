@@ -55,8 +55,8 @@ kernel disclosure, Android AOSP documentation, and upstream Linux/Qualcomm sourc
   official OTA OS3.0.8.0.VMNCNXM with SHA-256 (camera HAL and sensor modules,
   DSP modules, sensor/audio configuration and calibration, fingerprint daemon
   with its odm library, M11A touch firmware, battery authentication, thermal
-  and NFC configuration). Consumer IR needs no blob: an AIDL HAL over the
-  kernel's `/dev/ir_spi` goes to `hardware/xiaomi`.
+  and NFC configuration). Consumer IR needs no blob: the AIDL HAL over the
+  kernel's `/dev/ir_spi` is built from `device/xiaomi/sm8450-common/ir`.
   The SoC-level list lives in `device/xiaomi/sm8450-common`.
 - The files are reproduced from the pinned OTA, never redistributed; method,
   exclusions and kernel/Android 17 compatibility evidence:

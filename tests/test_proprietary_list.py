@@ -136,6 +136,30 @@ def elf_soname(path):
     return data[start:data.index(b"\0", start)].decode()
 
 
+# PRODUCT_COPY_FILES keeps the first copy to a destination and drops the rest
+# (build/make/core/Makefile, product_copy_files_ignored.txt), and the entries of
+# an inherited makefile come where inherit-product is called: mondrian-vendor.mk,
+# inherited at the top of device.mk, would win over the tree's own file.
+_OUT = {"$(TARGET_COPY_OUT_VENDOR)": "vendor", "$(TARGET_COPY_OUT_ODM)": "odm",
+        "$(TARGET_COPY_OUT_PRODUCT)": "product", "$(TARGET_COPY_OUT_SYSTEM_EXT)": "system_ext",
+        "$(TARGET_COPY_OUT_SYSTEM)": "system"}
+
+
+def copy_destinations(makefile):
+    text = makefile.read_text().replace("\\\n", " ")
+    found = set()
+    for match in re.finditer(r"^\s*PRODUCT_COPY_FILES\s*[+:]?=(.*)$", text, re.M):
+        for word in match.group(1).split():
+            if word.startswith("#"):
+                break
+            if ":" in word:
+                destination = word.split(":")[1]
+                for macro, partition in _OUT.items():
+                    destination = destination.replace(macro, partition)
+                found.add(destination)
+    return found
+
+
 class MondrianProprietaryList(unittest.TestCase):
     rows = entries()
     paths = {path for _, path in rows}
@@ -151,6 +175,14 @@ class MondrianProprietaryList(unittest.TestCase):
         for header in re.findall(r"^# === (.+) ===$", text, re.M):
             following = text.split(f"# === {header} ===", 1)[1].lstrip("\n").splitlines()[0]
             self.assertTrue(following.startswith("# "), header)
+
+    def test_files_of_the_tree_are_not_listed(self):
+        tree = copy_destinations(ROOT / "device.mk")
+        self.assertIn("vendor/etc/permissions/android.hardware.consumerir.xml", tree)
+        camera = {line.split("|")[0].split(";")[0].split(":")[-1]
+                  for line in (ROOT / "miuicamera/proprietary-files.txt").read_text().splitlines()
+                  if line.strip() and not line.startswith("#")}
+        self.assertEqual(sorted(tree & (self.paths | camera)), [])
 
     def test_no_excluded_component(self):
         for path in self.paths:

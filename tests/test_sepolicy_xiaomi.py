@@ -27,6 +27,18 @@ GENFS_FROM_FILE_CONTEXTS = {
     "/devices/virtual/thermal/thermal_message/wifi_limit",
     "/devices/virtual/thermal/thermal_message/flash_state",
 }
+# Labels of the platform policy used here (not declared in this tree).
+PLATFORM = {"hal_nfc_default_exec", "sysfs_wakeup"}
+# Wakeup sources labelled here for the kernel wakelock stats of system_suspend that the stock
+# policy leaves as sysfs (its genfscon has only the goodix_ts one).
+WAKEUP_NOT_IN_STOCK = {
+    "/devices/platform/soc/990000.spi/spi_master/spi0/spi0.0/wakeup",
+    "/devices/platform/soc/soc:fingerprint_goodix/wakeup",
+    "/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300/"
+    "c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300:pwrkey-bark/wakeup",
+    "/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300/"
+    "c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300:pwrkey-resin-bark/wakeup",
+}
 
 
 def entries(path):
@@ -59,7 +71,7 @@ class LabelsTest(unittest.TestCase):
         types = declared()
         for name in ("file_contexts", "genfs_contexts", "property_contexts"):
             for key, label in entries(SOURCE / name):
-                if label == "hal_nfc_default_exec":  # the NFC HAL type of the platform policy
+                if label in PLATFORM:
                     continue
                 with self.subTest(context=key):
                     self.assertIn(label, types)
@@ -86,6 +98,8 @@ class LabelsTest(unittest.TestCase):
             if label in OURS:
                 continue
             path = key.split(" ", 1)[1]
+            if path in WAKEUP_NOT_IN_STOCK:
+                continue
             with self.subTest(node=key):
                 if path in GENFS_FROM_FILE_CONTEXTS:
                     self.assertEqual(file_contexts.get("/sys" + path), label)

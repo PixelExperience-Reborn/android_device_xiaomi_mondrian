@@ -49,3 +49,12 @@ genfscon sysfs /devices/virtual/thermal/thermal_message/flash_state u:object_r:s
 
 # extend_reclaim: the reclaim trigger of the camera HAL.
 genfscon sysfs /kernel/extend_reclaim/reclaim u:object_r:sysfs_extend_reclaim:s0
+
+# Wakeup sources that system_suspend reads for the kernel wakelock stats of BatteryStats: the touch
+# panel (as in the stock policy), the device on spi0, the fingerprint sensor and the two bark
+# interrupts of the power key PMIC. Unlabeled, their stats were refused (and left out) on every read.
+genfscon sysfs /devices/platform/goodix_ts.0/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/990000.spi/spi_master/spi0/spi0.0/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:fingerprint_goodix/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300:pwrkey-bark/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300:pwrkey-resin-bark/wakeup u:object_r:sysfs_wakeup:s0

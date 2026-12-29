@@ -1,6 +1,5 @@
 # Audio
 persist.vendor.audio.voicecall.speaker.stereo=true
-ro.audio.monitorRotation=true
 ro.vendor.audio.dolby.dax.support=true
 ro.vendor.audio.spk.stereo=true
 

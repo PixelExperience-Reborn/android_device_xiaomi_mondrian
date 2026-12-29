@@ -31,24 +31,38 @@ final class DaxEffect {
     static final UUID EFFECT_UUID_DAP = UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa");
 
     private static final int PARAM_VALUES = 5;
+    /**
+     * Effect parameter: the gain the signal got before the effect, an unsigned
+     * 8.24 number. The stock AudioFlinger (EffectDapController) sends the volume
+     * of the playing tracks in it.
+     */
+    private static final int PARAM_PREGAIN = 16;
+    /** 0 dB for {@link #setPregain}. */
+    static final int UNITY_GAIN = 1 << 24;
 
     private static final int CMD_ENABLE = 0;
     private static final int CMD_SET_PROFILE_PARAMETER = 0x01000000;
+    private static final int CMD_SET_PROFILE_PORT_PARAMETER = 0x02000000;
     private static final int CMD_PROFILE_COUNT = 0x03000000;
     private static final int CMD_SAVE = 0x09000000;
     private static final int CMD_PROFILE = 0x0A000000;
+
+    /** Port "internal_speaker" of the Dolby media service; it uses the speaker endpoint. */
+    private static final int PORT_INTERNAL_SPEAKER = 0;
 
     /** Profile parameter: the 20 graphic equalizer band gains, in 1/16 dB. */
     static final int PARAM_GEQ_BAND_GAINS = 110;
 
     /*
      * Profile parameters of the stock Dolby media service (libdlbdsservice:
-     * DsManager keeps one handler per id, from 100). Each one is written to
-     * every endpoint of the profile (speaker, headphone, other) and clamped
-     * there to its range, so values out of range cannot reach the DSP. How
-     * much each does on an endpoint is the vendor tuning of dax-default.xml.
+     * DsManager keeps one handler per id, from 100). The service clamps each
+     * one to its range, so values out of range cannot reach the DSP. A profile
+     * has an endpoint for the speaker, for headphones (wired, Bluetooth, USB)
+     * and for other outputs, each with its own values in dax-default.xml:
+     * setProfileParameter() writes to all of them, setSpeakerParameter() to the
+     * speaker only.
      */
-    /** Speaker virtualizer on/off. */
+    /** Speaker virtualizer on/off; the service keeps it on the speaker endpoint. */
     static final int PARAM_SPEAKER_VIRTUALIZER = 102;
     /** Volume leveler on/off. */
     static final int PARAM_VOLUME_LEVELER_ENABLE = 103;
@@ -58,8 +72,7 @@ final class DaxEffect {
     static final int PARAM_DIALOGUE_ENHANCER_AMOUNT = 108;
     /**
      * Bass enhancer on/off. The service also writes the same value to
-     * {@link #PARAM_VIRTUAL_BASS_ENABLE}, so turning it off turns off the
-     * virtual bass too, which the vendor profiles keep on for the speaker.
+     * {@link #PARAM_VIRTUAL_BASS_ENABLE}, which has to be written after it.
      */
     static final int PARAM_BASS_ENHANCER_ENABLE = 111;
     /** Virtual bass on/off; the service supports it on the speaker endpoint only. */
@@ -136,15 +149,8 @@ final class DaxEffect {
         return count > 0 ? count : fallback;
     }
 
+    /** Sets a profile parameter on every endpoint of the profile. */
     boolean setProfileParameter(int profile, int parameter, int[] values) {
-        return setProfileParameter(profile, parameter, values, true);
-    }
-
-    /**
-     * Sets a profile parameter; {@code logFailure} false keeps a failure out of
-     * the log, for a value that some endpoints refuse by design.
-     */
-    boolean setProfileParameter(int profile, int parameter, int[] values, boolean logFailure) {
         ByteBuffer buffer = ByteBuffer.allocate((values.length + 4) * 4)
                 .order(ByteOrder.LITTLE_ENDIAN);
         buffer.putInt(CMD_SET_PROFILE_PARAMETER).putInt(values.length + 1)
@@ -152,7 +158,30 @@ final class DaxEffect {
         for (int value : values) {
             buffer.putInt(value);
         }
-        return set(logFailure ? "setProfileParameter " + parameter : null, buffer.array());
+        return set("setProfileParameter " + parameter, buffer.array());
+    }
+
+    /** Sets a profile parameter on the speaker endpoint and leaves the others alone. */
+    boolean setSpeakerParameter(int profile, int parameter, int value) {
+        if (parameter == PARAM_SPEAKER_VIRTUALIZER) {
+            // The service ignores this one in the command for a port; the command
+            // for a profile writes it to the speaker endpoint only.
+            return setProfileParameter(profile, parameter, new int[] {value});
+        }
+        ByteBuffer buffer = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN);
+        buffer.putInt(CMD_SET_PROFILE_PORT_PARAMETER).putInt(3)
+                .putInt(profile).putInt(PORT_INTERNAL_SPEAKER).putInt(parameter).putInt(value);
+        return set("setSpeakerParameter " + parameter, buffer.array());
+    }
+
+    /** Tells the effect the gain the signal got before it, see {@link #PARAM_PREGAIN}. */
+    boolean setPregain(int gain) {
+        try {
+            return check("setPregain", mEffect.setParameter(PARAM_PREGAIN, gain));
+        } catch (IllegalStateException e) {
+            mStatus = AudioEffect.ERROR_NO_INIT;
+            return false;
+        }
     }
 
     /** Asks the Dolby media service to store the current settings. */
@@ -197,9 +226,7 @@ final class DaxEffect {
     private boolean check(String what, int status) {
         mStatus = status < 0 ? status : AudioEffect.SUCCESS;
         if (status < 0) {
-            if (what != null) {
-                Log.w(TAG, "Dolby effect: " + what + " failed: " + status);
-            }
+            Log.w(TAG, "Dolby effect: " + what + " failed: " + status);
             return false;
         }
         return true;

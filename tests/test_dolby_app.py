@@ -174,12 +174,9 @@ class DolbyAppTest(unittest.TestCase):
         self.assertEqual(values["DIALOGUE_AMOUNT"], [16, 3, 6, 6, 6])
         self.assertEqual(values["LEVELER"], [1, 1, 1, 1, 1])
         self.assertEqual(values["LEVELER_AMOUNT"], [10, 0, 0, 2, 0])
+        self.assertIn("VIRTUAL_BASS = {1, 0, 1, 1};", source)
         self.assertIn("static final int[] PROFILES = {PROFILE_DYNAMIC, PROFILE_MOVIE, "
                       "PROFILE_MUSIC, PROFILE_VOICE};", source)
-        # The service copies the bass enhancer to the virtual bass.
-        self.assertRegex(source, r"getTune\(profile, Tune\.BASS\) == 0\s+&& !mEffect\."
-                                 r"setProfileParameter\(profile, DaxEffect\."
-                                 r"PARAM_VIRTUAL_BASS_ENABLE,\s+new int\[\] \{1\}, false\)")
         fragment = (SRC / "DolbySettingsFragment.java").read_text()
         screen = (APP / "res/xml/dolby_settings.xml").read_text()
         for tune in tunes:
@@ -187,9 +184,41 @@ class DolbyAppTest(unittest.TestCase):
                 self.assertIn(f"DolbyController.Tune.{tune}", fragment)
                 self.assertIn(f'android:key="dolby_tune_{tune.lower()}"', screen)
 
-    def test_stereo_follows_the_rotation_as_stock(self):
-        self.assertRegex((ROOT / "vendor.prop").read_text(),
-                         r"(?m)^ro\.audio\.monitorRotation=true$")
+    def test_mode_settings_leave_other_outputs_at_stock(self):
+        # The command for a profile writes to the headphone and "other" endpoints
+        # too, whose stock values differ. Only the equalizer goes to all of them.
+        source = (SRC / "DolbyController.java").read_text()
+        self.assertEqual(re.findall(r"\.setProfileParameter\(\w+, ([\w.]+)", source),
+                         ["DaxEffect.PARAM_GEQ_BAND_GAINS"])
+        effect = (SRC / "DaxEffect.java").read_text()
+        self.assertIn("CMD_SET_PROFILE_PORT_PARAMETER = 0x02000000;", effect)
+        self.assertIn("PORT_INTERNAL_SPEAKER = 0;", effect)
+        # The service ignores the speaker virtualizer in the command for a port.
+        self.assertRegex(effect, r"if \(parameter == PARAM_SPEAKER_VIRTUALIZER\) \{[^}]*"
+                                 r"return setProfileParameter\(")
+
+    def test_virtual_bass_follows_the_bass_enhancer(self):
+        # The service copies the bass enhancer to the virtual bass.
+        source = (SRC / "DolbyController.java").read_text()
+        body = source[source.index("private void applyBass("):]
+        self.assertLess(body.index("PARAM_BASS_ENHANCER_ENABLE"),
+                        body.index("PARAM_VIRTUAL_BASS_ENABLE"))
+
+    def test_effect_knows_the_media_volume(self):
+        # EffectDapController of the stock AudioFlinger sends parameter 16.
+        effect = (SRC / "DaxEffect.java").read_text()
+        self.assertIn("PARAM_PREGAIN = 16;", effect)
+        self.assertIn("UNITY_GAIN = 1 << 24;", effect)
+        source = (SRC / "DolbyController.java").read_text()
+        for action in ("VOLUME_CHANGED_ACTION", "STREAM_DEVICES_CHANGED_ACTION"):
+            self.assertIn(f"AudioManager.{action}", source)
+
+    def test_audioserver_restart_is_seen(self):
+        # AudioService refuses setAudioServerStateCallback() without this one.
+        permissions = {attr(p, "name") for p in self.manifest.findall("uses-permission")}
+        self.assertIn("android.permission.MODIFY_AUDIO_ROUTING", permissions)
+        self.assertIn("setAudioServerStateCallback(",
+                      (SRC / "DolbyController.java").read_text())
 
     def test_no_lineage_or_miui_code(self):
         forbidden = re.compile(r"vendor/lineage|org\.lineageos|vendor\.lineage|"

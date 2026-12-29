@@ -7,6 +7,9 @@
     package="org.pixelexperience.dolby">
 
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Granted by the platform signature. AudioService asks for it before it reports
+         audioserver restarts, the output media plays on and the volume behavior of it. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
 
     <!-- Persistent and direct boot aware: the process starts with the system,
          before the first unlock, creates the Dolby effect and keeps it, as the

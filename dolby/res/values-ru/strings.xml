@@ -19,9 +19,9 @@
     <string name="dolby_profile_voice">Голос</string>
     <string name="dolby_profile_voice_summary">Разборчивая речь для подкастов и аудиокниг</string>
 
-    <string name="dolby_mode_category">Настройки режима «<xliff:g id="mode" example="Музыка">%1$s</xliff:g>»</string>
+    <string name="dolby_mode_category">Режим «<xliff:g id="mode" example="Музыка">%1$s</xliff:g>» на динамиках телефона</string>
     <string name="dolby_bass_title">Усиление баса</string>
-    <string name="dolby_bass_summary">Глубокий бас, динамики защищены от перегрузки</string>
+    <string name="dolby_bass_summary">Более глубокий бас на тихой и средней громкости. На высокой отключается, чтобы динамики звучали громко и чисто</string>
     <string name="dolby_virtualizer_title">Объёмный звук</string>
     <string name="dolby_virtualizer_summary">Расширяет стереосцену динамиков телефона</string>
     <string name="dolby_dialogue_title">Чёткость речи</string>

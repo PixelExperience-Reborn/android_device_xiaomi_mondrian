@@ -68,7 +68,6 @@ class PropertiesTest(unittest.TestCase):
                                   r"ro\.vendor\.audio\.spk\.stereo$|"
                                   r"persist\.vendor\.audio\.voicecall\.speaker\.stereo$|"
                                   r"ro\.vendor\.audio\.dolby\.dax\.support$|"
-                                  r"ro\.audio\.monitorRotation$|"
                                   r"ro\.hardware\.camera$|persist\.vendor\.camera\.privapp\.list$|"
                                   r"ro\.media\.xml_variant\.profiles$)")
 

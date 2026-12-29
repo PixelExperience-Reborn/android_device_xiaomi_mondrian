@@ -5,9 +5,14 @@
 
 package org.pixelexperience.dolby;
 
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.AudioDeviceAttributes;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Handler;
@@ -25,7 +30,8 @@ import java.util.List;
  * <p>The state (on/off, profile, equalizer) is kept in device protected storage and applied to
  * the effect whenever it is created: at boot, when control comes back and after an audioserver
  * restart. On the first start the on/off state and the profile are taken from the Dolby media
- * service. Every method runs on the main thread.
+ * service. The controller also follows the media volume, which the effect needs to know (see
+ * {@link #applyPregain}). Every method runs on the main thread.
  */
 public final class DolbyController {
     private static final String TAG = "MondrianDolby";
@@ -43,15 +49,14 @@ public final class DolbyController {
     private static final int DEFAULT_PROFILE_COUNT = 9;
 
     /**
-     * Settings of each sound mode on top of the vendor tuning, written as Dolby
-     * profile parameters. The service writes them to every endpoint of the
-     * profile; what they do there is the vendor tuning of that endpoint. The
-     * defaults, in the order of {@link #PROFILES}, are the values the stock
-     * dax-default.xml gives the speaker endpoint of each profile, except the
-     * bass enhancer: off in every stock profile, on here for Dynamic and Music.
-     * The vendor tuning gives it 12 dB below 200 Hz on the speaker (6 dB on
-     * headphones) and keeps the regulator on, which holds the speaker out of
-     * overload.
+     * Settings of the phone speakers in each sound mode. They go to the speaker
+     * endpoint of the profile only: headphones and other outputs have their own
+     * values in the stock dax-default.xml (no volume leveler on headphones in
+     * Dynamic and Music, another dialogue enhancer amount) and keep them, as on
+     * HyperOS. The defaults, in the order of {@link #PROFILES}, are the stock
+     * speaker values, except the bass enhancer: off in every stock profile, on
+     * here for Dynamic and Music while the volume leaves room for it, see
+     * {@link #isLoud}.
      */
     public enum Tune {
         BASS("bass", DaxEffect.PARAM_BASS_ENHANCER_ENABLE, 1, 1, 0, 1, 0),
@@ -88,6 +93,12 @@ public final class DolbyController {
         }
     }
 
+    /** Virtual bass of the stock speaker endpoints, in the order of {@link #PROFILES}. */
+    private static final int[] VIRTUAL_BASS = {1, 0, 1, 1};
+
+    private static final AudioAttributes MEDIA =
+            new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
+
     private static final String PREFS = "dolby";
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_PROFILE = "profile";
@@ -103,6 +114,8 @@ public final class DolbyController {
     private static final long SERVER_UP_DELAY_MS = 500;
     private static final long EQ_APPLY_DELAY_MS = 40;
     private static final long SAVE_DELAY_MS = 1500;
+
+    private static final int GAIN_UNKNOWN = -1;
 
     static final Uri SUMMARY_URI =
             Uri.parse("content://org.pixelexperience.dolby.summary/getDynamicSummary/dolby");
@@ -124,8 +137,13 @@ public final class DolbyController {
     private final Runnable mSave = this::save;
     private final Runnable mApplyTunes = this::applyTunes;
 
+    private AudioManager mAudio;
     private DaxEffect mEffect;
+    private boolean mHasControl;
     private boolean mStarted;
+    /** Last gain the effect was told, or {@link #GAIN_UNKNOWN}. */
+    private int mPregain = GAIN_UNKNOWN;
+    private boolean mLoud;
     private long mRetryDelay = RETRY_FIRST_MS;
     private int mProfileCount = DEFAULT_PROFILE_COUNT;
 
@@ -147,6 +165,16 @@ public final class DolbyController {
                     mHandler.postDelayed(mConnect, SERVER_UP_DELAY_MS);
                 }
             };
+
+    private final BroadcastReceiver mVolumeReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent.getIntExtra(AudioManager.EXTRA_VOLUME_STREAM_TYPE, -1)
+                    == AudioManager.STREAM_MUSIC) {
+                onMediaVolumeChanged();
+            }
+        }
+    };
 
     public static synchronized DolbyController get(Context context) {
         if (sInstance == null) {
@@ -175,13 +203,17 @@ public final class DolbyController {
             return;
         }
         mStarted = true;
-        AudioManager audio = mContext.getSystemService(AudioManager.class);
-        if (audio != null) {
+        mAudio = mContext.getSystemService(AudioManager.class);
+        if (mAudio != null) {
             try {
-                audio.setAudioServerStateCallback(mContext.getMainExecutor(), mServerCallback);
+                mAudio.setAudioServerStateCallback(mContext.getMainExecutor(), mServerCallback);
             } catch (RuntimeException e) {
                 Log.w(TAG, "No audioserver state callback: " + e);
             }
+            // Both come from AudioService: the volume, and the output it applies to.
+            IntentFilter filter = new IntentFilter(AudioManager.VOLUME_CHANGED_ACTION);
+            filter.addAction(AudioManager.STREAM_DEVICES_CHANGED_ACTION);
+            mContext.registerReceiver(mVolumeReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         }
         connect();
     }
@@ -215,6 +247,8 @@ public final class DolbyController {
                 mEffect.setProfile(getProfile());
             }
             mEffect.setEnabled(enabled);
+            mPregain = GAIN_UNKNOWN;
+            applyPregain();
             checkEffect();
         }
         notifyChanged(true);
@@ -331,6 +365,77 @@ public final class DolbyController {
         return PROFILE_DYNAMIC;
     }
 
+    private void onMediaVolumeChanged() {
+        if (mEffect == null) {
+            return;
+        }
+        applyPregain();
+        boolean loud = isLoud();
+        if (loud != mLoud) {
+            mLoud = loud;
+            for (int i = 0; i < PROFILES.length; i++) {
+                applyBass(i);
+            }
+        }
+        checkEffect();
+    }
+
+    /**
+     * Tells the effect how far the media volume lowers the signal ahead of it.
+     * AudioFlinger applies the volume while mixing and the effect runs after
+     * that, on the DSP, so without this the volume leveler takes a low volume
+     * for a quiet recording. On HyperOS the patched AudioFlinger does this
+     * (EffectDapController); AOSP has nothing of the kind.
+     */
+    private void applyPregain() {
+        int gain = mediaGain();
+        // As the stock: silence is not reported.
+        if (mEffect == null || gain <= 0 || gain == mPregain) {
+            return;
+        }
+        if (mEffect.setPregain(gain)) {
+            mPregain = gain;
+        }
+    }
+
+    /** Gain of the media volume on the current output (unsigned 8.24), or GAIN_UNKNOWN. */
+    private int mediaGain() {
+        if (mAudio == null) {
+            return GAIN_UNKNOWN;
+        }
+        try {
+            List<AudioDeviceAttributes> devices = mAudio.getDevicesForAttributes(MEDIA);
+            if (devices.isEmpty()) {
+                return GAIN_UNKNOWN;
+            }
+            AudioDeviceAttributes device = devices.get(0);
+            if (mAudio.getDeviceVolumeBehavior(device)
+                    != AudioManager.DEVICE_VOLUME_BEHAVIOR_VARIABLE) {
+                // The output applies the volume itself (Bluetooth absolute volume, HDMI).
+                return DaxEffect.UNITY_GAIN;
+            }
+            float db = mAudio.getStreamVolumeDb(AudioManager.STREAM_MUSIC,
+                    mAudio.getStreamVolume(AudioManager.STREAM_MUSIC), device.getType());
+            return (int) Math.round(
+                    Math.min(1.0, Math.pow(10.0, db / 20.0)) * DaxEffect.UNITY_GAIN);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Media volume not known: " + e);
+            return GAIN_UNKNOWN;
+        }
+    }
+
+    /**
+     * Whether the media volume is above two thirds, the threshold HyperOS uses
+     * between its speaker tunings for low and high volume. Up there the signal
+     * has no room left for the 12 dB the vendor tuning gives the bass enhancer
+     * below 200 Hz: the regulator that protects the speakers would answer by
+     * turning the sound down, so the bass enhancer stays off.
+     */
+    private boolean isLoud() {
+        return mAudio != null && mAudio.getStreamVolume(AudioManager.STREAM_MUSIC) * 3
+                > mAudio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * 2;
+    }
+
     private void connect() {
         mHandler.removeCallbacks(mConnect);
         releaseEffect();
@@ -348,13 +453,16 @@ public final class DolbyController {
                 return;
             }
             Log.i(TAG, "Dolby effect control " + (granted ? "granted" : "lost"));
-            if (granted) {
+            // The control of a new effect is reported too, after connect() applied everything.
+            if (granted && !mHasControl) {
                 applyAll();
             }
+            mHasControl = granted;
             notifyChanged(true);
         }));
         adoptServiceState(effect);
         mProfileCount = effect.getProfileCount(DEFAULT_PROFILE_COUNT);
+        mHasControl = effect.hasControl();
         applyAll();
         if (mEffect != null) {
             mRetryDelay = RETRY_FIRST_MS;
@@ -387,11 +495,13 @@ public final class DolbyController {
         }
         mHandler.removeCallbacks(mApplyEq);
         mHandler.removeCallbacks(mApplyTunes);
-        boolean enabled = isEnabled();
+        mLoud = isLoud();
         mEffect.setProfile(getProfile());
         applyEqBands();
         applyTuneParameters();
-        mEffect.setEnabled(enabled);
+        mEffect.setEnabled(isEnabled());
+        mPregain = GAIN_UNKNOWN;
+        applyPregain();
         checkEffect();
     }
 
@@ -412,27 +522,34 @@ public final class DolbyController {
     }
 
     /**
-     * Writes the settings of every offered mode, so a mode change in the
-     * service needs nothing more. The service copies the bass enhancer value to
-     * the virtual bass; with the bass enhancer off the virtual bass is turned
-     * back on, as the vendor profiles have it on the speaker. Other endpoints
-     * refuse the virtual bass by design, hence no log for that one.
+     * Writes the speaker settings of every offered mode, so a mode change in the
+     * service needs nothing more.
      */
     private void applyTuneParameters() {
-        for (int profile : PROFILES) {
+        for (int i = 0; i < PROFILES.length; i++) {
             for (Tune tune : Tune.values()) {
-                if (!mEffect.setProfileParameter(profile, tune.parameter,
-                        new int[] {getTune(profile, tune)}) && mEffect.isDead()) {
-                    return;
+                if (tune != Tune.BASS) {
+                    mEffect.setSpeakerParameter(PROFILES[i], tune.parameter,
+                            getTune(PROFILES[i], tune));
                 }
             }
-            if (getTune(profile, Tune.BASS) == 0
-                    && !mEffect.setProfileParameter(profile, DaxEffect.PARAM_VIRTUAL_BASS_ENABLE,
-                            new int[] {1}, false)
-                    && mEffect.isDead()) {
+            applyBass(i);
+            if (mEffect.isDead()) {
                 return;
             }
         }
+    }
+
+    /**
+     * Writes the bass enhancer of one mode, by index of {@link #PROFILES}. The
+     * service copies its value to the virtual bass, so the stock value of the
+     * virtual bass is written after it.
+     */
+    private void applyBass(int index) {
+        int bass = mLoud ? 0 : getTune(PROFILES[index], Tune.BASS);
+        mEffect.setSpeakerParameter(PROFILES[index], DaxEffect.PARAM_BASS_ENHANCER_ENABLE, bass);
+        mEffect.setSpeakerParameter(PROFILES[index], DaxEffect.PARAM_VIRTUAL_BASS_ENABLE,
+                VIRTUAL_BASS[index]);
     }
 
     private void scheduleEqApply() {
@@ -489,6 +606,8 @@ public final class DolbyController {
             }
             mEffect = null;
         }
+        mHasControl = false;
+        mPregain = GAIN_UNKNOWN;
     }
 
     private void notifyChanged(boolean outside) {

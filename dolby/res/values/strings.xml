@@ -21,9 +21,9 @@
     <string name="dolby_profile_voice">Voice</string>
     <string name="dolby_profile_voice_summary">Clear speech for podcasts and audiobooks</string>
 
-    <string name="dolby_mode_category"><xliff:g id="mode" example="Music">%1$s</xliff:g> mode settings</string>
+    <string name="dolby_mode_category"><xliff:g id="mode" example="Music">%1$s</xliff:g> mode on the phone speakers</string>
     <string name="dolby_bass_title">Bass boost</string>
-    <string name="dolby_bass_summary">Deeper bass, with the speakers kept out of overload</string>
+    <string name="dolby_bass_summary">Deeper bass at low and medium volume. At high volume it pauses so the speakers stay loud and clear</string>
     <string name="dolby_virtualizer_title">Surround sound</string>
     <string name="dolby_virtualizer_summary">Widens the stereo image of the phone speakers</string>
     <string name="dolby_dialogue_title">Dialogue enhancer</string>

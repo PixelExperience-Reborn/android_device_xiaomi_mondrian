@@ -19,9 +19,9 @@
     <string name="dolby_profile_voice">Voz</string>
     <string name="dolby_profile_voice_summary">Voz nítida para pódcasts y audiolibros</string>
 
-    <string name="dolby_mode_category">Ajustes del modo <xliff:g id="mode" example="Música">%1$s</xliff:g></string>
+    <string name="dolby_mode_category">Modo <xliff:g id="mode" example="Música">%1$s</xliff:g> en los altavoces del teléfono</string>
     <string name="dolby_bass_title">Refuerzo de graves</string>
-    <string name="dolby_bass_summary">Graves más profundos sin sobrecargar los altavoces</string>
+    <string name="dolby_bass_summary">Graves más profundos a volumen bajo y medio. A volumen alto se pausa para que los altavoces suenen fuertes y nítidos</string>
     <string name="dolby_virtualizer_title">Sonido envolvente</string>
     <string name="dolby_virtualizer_summary">Amplía la imagen estéreo de los altavoces del teléfono</string>
     <string name="dolby_dialogue_title">Mejora de diálogos</string>

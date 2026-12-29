@@ -100,7 +100,8 @@ TARGET_SCREEN_DENSITY := 560
 $(call soong_config_set,qti_power,tap_to_wake_node,/sys/devices/platform/goodix_ts.0/double_tap_enable)
 
 # Properties of the stock OS3.0.8.0 vendor specific to mondrian (fingerprint
-# under the display, panel, Dalvik heap), after those of sm8450-common.
+# under the display, panel, Dalvik heap), after those of sm8450-common. The
+# reasons are in docs/PROPERTIES.md.
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
 

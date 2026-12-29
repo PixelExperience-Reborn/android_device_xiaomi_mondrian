@@ -1,26 +1,20 @@
-# SPDX-License-Identifier: Apache-2.0
-#
-# PixelExperience-Reborn Android 17: vendor properties of mondrian (POCO F5 Pro / Redmi K60).
-#
-# From the stock OS3.0.8.0.VMNCNXM vendor/build.prop, keeping only what the
-# components this build ships (stock Qualcomm/Xiaomi vendor files listed in
-# proprietary-files.txt) and AOSP read. Left out: values the build system
-# generates (build, product, board, bionic, VNDK), MIUI features and their
-# services (display feature, MiSound, karaoke, haptic effects, charging
-# policy, region and roaming defaults), video VPP/FRC, FM radio. Of the Dolby
-# properties only the DAX one is kept: no stock vendor file reads the others.
+# Audio
+persist.vendor.audio.voicecall.speaker.stereo=true
+ro.vendor.audio.dolby.dax.support=true
+ro.vendor.audio.spk.stereo=true
 
-# Fingerprint under the display (FOD): Goodix sensor; location and size in 1440x3200 panel pixels
-persist.vendor.sys.fp.expolevel=0x88
-persist.vendor.sys.fp.fod.location.X_Y=596,2758
-persist.vendor.sys.fp.fod.size.width_height=248,248
-ro.hardware.fp.fod.location=low
-ro.hardware.fp.fod.need.X_Y=false
-ro.hardware.fp.fod.touch.ctl.version=2.0
-ro.hardware.fp.fod=true
-ro.hardware.fp.mievent=true
+# Camera
+ro.hardware.camera=xiaomi
 
-# SurfaceFlinger: M11A OLED panel
+# Dalvik heap
+dalvik.vm.heapgrowthlimit=256m
+dalvik.vm.heapmaxfree=8m
+dalvik.vm.heapminfree=2m
+dalvik.vm.heapsize=512m
+dalvik.vm.heapstartsize=8m
+dalvik.vm.heaptargetutilization=0.75
+
+# Display
 debug.sf.auto_latch_unsignaled=0
 debug.sf.disable_client_composition_cache=1
 debug.sf.enable_advanced_sf_phase_offset=1
@@ -49,32 +43,15 @@ ro.surface_flinger.use_color_management=true
 ro.surface_flinger.use_content_detection_for_refresh_rate=true
 ro.surface_flinger.wcg_composition_dataspace=143261696
 
-# Dalvik heap
-dalvik.vm.heapgrowthlimit=256m
-dalvik.vm.heapmaxfree=8m
-dalvik.vm.heapminfree=2m
-dalvik.vm.heapsize=512m
-dalvik.vm.heapstartsize=8m
-dalvik.vm.heaptargetutilization=0.75
+# Fingerprint
+persist.vendor.sys.fp.expolevel=0x88
+persist.vendor.sys.fp.fod.location.X_Y=596,2758
+persist.vendor.sys.fp.fod.size.width_height=248,248
+ro.hardware.fp.fod=true
+ro.hardware.fp.fod.location=low
+ro.hardware.fp.fod.need.X_Y=false
+ro.hardware.fp.fod.touch.ctl.version=2.0
+ro.hardware.fp.mievent=true
 
-# Audio: stereo speakers
-persist.vendor.audio.voicecall.speaker.stereo=true
-ro.vendor.audio.spk.stereo=true
-
-# Dolby Atmos (DAX3) of the stock vendor: the AOSP OMX service loads the Dolby
-# decoders' plugin (frameworks/av OMXStore) and the control app (dolby/) shows
-# itself only with it
-ro.vendor.audio.dolby.dax.support=true
-
-# MIUI Camera: the camera provider loads the HAL module camera.xiaomi.so
-# (hw_get_module "camera"), as stock; it wraps camera.qcom.so and runs the MIVI
-# algorithm engine of the HyperOS camera app (proprietary-files.txt)
-ro.hardware.camera=xiaomi
-
-# Camcorder profiles: the framework reads media_profiles${ro.media.xml_variant.profiles}.xml
-# (frameworks/av MediaProfiles, default _V1_0). media_profiles_V1_0.xml of the stock vendor
-# stops at 1080p; the SM8475 (cape) file has the 2160p, 4kdci and 8kuhd profiles of the rear
-# cameras, and MIUI Camera offers 4K only if CamcorderProfile.hasProfile(id, 2160P) is true.
-# init.qti.media.sh picks _cape for this SoC but copies it only to the codec variants; the
-# value is fixed here because zygote preloads CamcorderProfile, which reads the file once.
+# Media
 ro.media.xml_variant.profiles=_cape

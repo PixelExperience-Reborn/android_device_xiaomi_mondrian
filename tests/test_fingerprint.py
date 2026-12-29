@@ -96,6 +96,26 @@ class FingerprintHalTest(unittest.TestCase):
         self.assertIn("{kTouchId, kTouchFodEnable, enabled ? 1 : 0}", src)
         self.assertEqual(hex(ord("T") << 8), "0x5400")
 
+    def test_fod_mode_follows_the_screen_off_unlock_setting(self):
+        # mfp-daemon captures as soon as the touch driver reports a finger, so with the
+        # screen fully off the FOD mode is what "Unlock with screen off" has to gate. Without
+        # UI over the sensor (NO_UI, AOD) only the operation context counts: SystemUI sets
+        # isHardwareIgnoringTouches there when the screen is off and the setting is off.
+        session = (FP / "Session.cpp").read_text()
+        body = session[session.index("void Session::updateFodTouch()"):]
+        body = body[:body.index("\n}\n")]
+        self.assertIn("mDisplayState == DisplayState::NO_UI", body)
+        self.assertIn("mDisplayState == DisplayState::AOD || mIsAod", body)
+        self.assertIn(
+            "noUi ? mHardwareIgnoringTouches : (mIgnoreDisplayTouches || mHardwareIgnoringTouches)",
+            body)
+        self.assertIn("mFodTouch->set(!mClosed && isCapture(mOp) && !ignoring);", body)
+        self.assertNotIn("|| noUi)", body)
+        self.assertIn(".isHardwareIgnoringTouches;", session)
+        # Both the context of the operation and its changes reach the touch driver.
+        self.assertRegex(session, r"onContextChanged\(const OperationContext& context\) \{\n"
+                                  r"    setContext\(context\);")
+
     def test_lockout(self):
         src = (FP / "LockoutTracker.h").read_text()
         self.assertIn("kFailuresForTimed = 5;", src)

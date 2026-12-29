@@ -44,7 +44,9 @@ using keymaster::HardwareAuthToken;
 //    panel reports it lit, as on HyperOS;
 //  - turns on the fingerprint-on-display mode of the touch driver (FodTouch) unless SystemUI
 //    asks to ignore display touches while the display shows UI, so that a finger is detected
-//    on the lock screen, with the always-on display and with the display off.
+//    on the lock screen, with the always-on display and with the display off; with the display
+//    fully off only when "Unlock with screen off" is on in the fingerprint settings, which
+//    SystemUI reports as isHardwareIgnoringTouches of the operation context.
 class Session : public BnSession, public MfpDaemon::Listener {
   public:
     Session(int32_t sensorId, int32_t userId, std::shared_ptr<ISessionCallback> cb,

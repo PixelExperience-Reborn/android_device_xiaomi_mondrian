@@ -424,13 +424,18 @@ void Session::lockoutTimerLoop() {
 
 // mLock held.
 void Session::updateFodTouch() {
-    const bool ignoring = mIgnoreDisplayTouches || mHardwareIgnoringTouches;
     // With the display off or showing the always-on display no UI covers the sensor, and the
-    // finger on the sensor is what wakes the device: the touches SystemUI ignores are those
-    // over UI on top of the sensor (the shade, the bouncer).
+    // finger on the sensor is what wakes the device: the touches SystemUI ignores through
+    // setIgnoreDisplayTouches are those over UI on top of the sensor (the shade, the bouncer).
+    // There the operation context only says whether the screen is fully off with "Unlock with
+    // screen off" turned off in the fingerprint settings, when a finger must not unlock
+    // (LogContextInteractor of SystemUI): the daemon captures by itself once the touch driver
+    // reports a finger, so the FOD mode stays off then.
     const bool noUi = mDisplayState == DisplayState::NO_UI ||
                       mDisplayState == DisplayState::AOD || mIsAod;
-    mFodTouch->set(!mClosed && isCapture(mOp) && (!ignoring || noUi));
+    const bool ignoring =
+            noUi ? mHardwareIgnoringTouches : (mIgnoreDisplayTouches || mHardwareIgnoringTouches);
+    mFodTouch->set(!mClosed && isCapture(mOp) && !ignoring);
 }
 
 void Session::setContext(const OperationContext& context) {

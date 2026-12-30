@@ -184,6 +184,26 @@ class DolbyAppTest(unittest.TestCase):
                 self.assertIn(f"DolbyController.Tune.{tune}", fragment)
                 self.assertIn(f'android:key="dolby_tune_{tune.lower()}"', screen)
 
+    def test_strength_sliders_are_the_settings_ones(self):
+        # The slider of Settings in Android 17, not the SeekBarPreference of androidx.
+        self.assertIn('"SettingsLibSliderPreference"', self.blueprint)
+        screen = ET.parse(APP / "res/xml/dolby_settings.xml").getroot()
+        self.assertEqual(list(screen.iter("SeekBarPreference")), [])
+        app = "{http://schemas.android.com/apk/res-auto}"
+        sliders = {attr(e, "key"): e for e in
+                   screen.iter("org.pixelexperience.dolby.AmountPreference")}
+        self.assertEqual(set(sliders), {"dolby_tune_dialogue_amount", "dolby_tune_leveler_amount"})
+        for key, slider in sliders.items():
+            with self.subTest(key=key):
+                self.assertEqual(slider.get(app + "seekBarIncrement"), "1")
+                # No bubble over the slider: the value is under the title.
+                self.assertIsNone(slider.get(app + "showSeekBarValue"))
+        source = (SRC / "AmountPreference.java").read_text()
+        self.assertIn("extends SliderPreference {", source)
+        # The value stays readable while the slider rests, and follows the finger.
+        self.assertIn("R.string.dolby_amount_value", source)
+        self.assertIn("setExtraChangeListener(", source)
+
     def test_mode_settings_leave_other_outputs_at_stock(self):
         # The command for a profile writes to the headphone and "other" endpoints
         # too, whose stock values differ. Only the equalizer goes to all of them.

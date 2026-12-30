@@ -30,6 +30,7 @@
     <string name="dolby_leveler_title">Nivelador de volumen</string>
     <string name="dolby_leveler_summary">Mantiene un nivel parejo entre partes suaves y fuertes</string>
     <string name="dolby_leveler_amount_title">Intensidad del nivelador</string>
+    <string name="dolby_amount_value">%1$d de %2$d</string>
     <string name="dolby_mode_reset_title">Restablecer ajustes del modo</string>
 
     <string name="dolby_sound_category">Ajuste del sonido</string>

@@ -10,7 +10,6 @@ import android.os.Bundle;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
-import androidx.preference.SeekBarPreference;
 import androidx.preference.TwoStatePreference;
 
 import com.android.settingslib.widget.MainSwitchPreference;
@@ -52,7 +51,7 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
     private Preference mEqualizer;
     private PreferenceCategory mMode;
     private final TwoStatePreference[] mSwitches = new TwoStatePreference[SWITCHES.length];
-    private final SeekBarPreference[] mAmounts = new SeekBarPreference[AMOUNTS.length];
+    private final AmountPreference[] mAmounts = new AmountPreference[AMOUNTS.length];
     private Preference mModeReset;
 
     @Override

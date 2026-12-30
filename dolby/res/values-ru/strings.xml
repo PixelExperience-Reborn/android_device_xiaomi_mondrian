@@ -30,6 +30,7 @@
     <string name="dolby_leveler_title">Выравнивание громкости</string>
     <string name="dolby_leveler_summary">Тихие и громкие фрагменты звучат ровнее</string>
     <string name="dolby_leveler_amount_title">Сила выравнивания</string>
+    <string name="dolby_amount_value">%1$d из %2$d</string>
     <string name="dolby_mode_reset_title">Сбросить настройки режима</string>
 
     <string name="dolby_sound_category">Настройка звука</string>

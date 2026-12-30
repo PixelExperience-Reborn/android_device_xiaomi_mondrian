@@ -16,9 +16,6 @@ org.pixelexperience.device.soc=Snapdragon 8+ Gen 1
 # Display
 debug.sf.disable_backpressure=1
 
-# Identity of the build, as apps and the stock vendor services see it: the fingerprint and the
-# product name of the stock OS3.0.8.0 (Redmi K60). The fingerprints of the partitions
-# (ro.system.build.fingerprint and so on) stay those of this build, a new one for every build:
-# Android recognizes an update by them.
+# Identity (stock)
 ro.build.fingerprint=Redmi/mondrian/mondrian:15/AQ3A.250226.002/OS3.0.8.0.VMNCNXM:user/release-keys
 ro.product.name=mondrian

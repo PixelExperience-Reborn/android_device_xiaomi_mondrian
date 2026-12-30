@@ -18,6 +18,7 @@ LABEL = re.compile(r"u:object_r:([\w-]+):s0")
 # goodix_ts nodes of the double tap and the report rate.
 OURS = {
     "hal_fingerprint_mondrian_exec", "touch_polling_exec", "display_partial_update_exec",
+    "aod_brightness_exec",
     "vendor_sysfs_touch_double_tap", "vendor_sysfs_touch_report_rate",
 }
 # Labelled here also by genfscon, where the stock policy has file_contexts only.

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: PixelExperience-Reborn
+# SPDX-License-Identifier: Apache-2.0
+#
+# Panel brightness of the always-on display (display/aod_brightness.cpp). It starts once the
+# boot is over, when the sensor service it asks is up; there is no always-on display before.
+
+service vendor.aod_brightness /vendor/bin/aod_brightness
+    class hal
+    user system
+    group system
+    disabled
+
+on property:sys.boot_completed=1
+    start vendor.aod_brightness

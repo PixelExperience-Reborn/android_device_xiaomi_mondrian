@@ -41,6 +41,12 @@ PRODUCT_PACKAGES += \
     ScreenResolutionResMondrian \
     display_partial_update
 
+# Always-on display: the stock display driver turns the panel black after the first suspend in
+# doze unless it is given one of the two low power brightness levels of the panel. HyperOS does
+# it in its always-on display app, here a service of display/ does.
+PRODUCT_PACKAGES += \
+    aod_brightness
+
 # Memory: the watermark scale factor of the stock post_boot script for mondrian
 # (rootdir/etc/init/init.mondrian.memory.rc).
 PRODUCT_COPY_FILES += \

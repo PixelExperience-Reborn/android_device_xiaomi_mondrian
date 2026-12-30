@@ -21,3 +21,24 @@ cc_binary {
         "libbinder_ndk",
     ],
 }
+
+// Panel brightness of the always-on display: gives the stock display driver the low power
+// brightness level it needs in doze, chosen by the xiaomi.sensor.aod sensor, through
+// /dev/mi_display/disp_feature.
+cc_binary {
+    name: "aod_brightness",
+    vendor: true,
+    init_rc: ["aod_brightness.rc"],
+    srcs: ["aod_brightness.cpp"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+    ],
+    shared_libs: [
+        "android.frameworks.sensorservice-V1-ndk",
+        "android.hardware.sensors-V3-ndk",
+        "libbase",
+        "libbinder_ndk",
+    ],
+}

@@ -18,6 +18,9 @@
 # Partial update switch: the service of display/ (types in sepolicy/vendor/display_partial_update.te).
 /(vendor|system/vendor)/bin/display_partial_update                  u:object_r:display_partial_update_exec:s0
 
+# Brightness of the always-on display: the service of display/ (sepolicy/vendor/aod_brightness.te).
+/(vendor|system/vendor)/bin/aod_brightness                          u:object_r:aod_brightness_exec:s0
+
 # xiaomi_touch: the touch control nodes (touch_report, the fingerprint HAL, touch_polling).
 /dev/xiaomi-touch                                                   u:object_r:touchfeature_device:s0
 /dev/xiaomi-thp                                                     u:object_r:touchfeature_device:s0

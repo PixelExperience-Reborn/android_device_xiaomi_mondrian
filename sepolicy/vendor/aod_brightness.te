@@ -1,0 +1,14 @@
+# Hand-written (not generated): the panel brightness of the always-on display (display/).
+type aod_brightness, domain;
+type aod_brightness_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(aod_brightness)
+
+# The doze brightness and the power events of the panel (/dev/mi_display/disp_feature).
+allow aod_brightness vendor_displayfeature_device:chr_file rw_file_perms;
+
+# xiaomi.sensor.aod through the AIDL sensor service of system_server, which calls the event
+# queue callback of the service.
+binder_use(aod_brightness)
+allow aod_brightness fwk_sensor_service:service_manager find;
+binder_call(aod_brightness, system_server)
+binder_call(system_server, aod_brightness)

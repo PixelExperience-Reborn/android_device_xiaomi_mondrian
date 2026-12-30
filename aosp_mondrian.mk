@@ -31,10 +31,11 @@ PRODUCT_BRAND := POCO
 PRODUCT_MANUFACTURER := Xiaomi
 PRODUCT_MODEL := POCO F5 Pro
 
-# The device shows its stock product name, mondrian (ro.product.name in
-# product.prop): aosp_mondrian is the name of the build target only.
-PRODUCT_PRODUCT_PROPERTIES += \
-    ro.build.flavor=mondrian-$(TARGET_BUILD_VARIANT)
+# The device goes by its stock product name, mondrian: aosp_mondrian is the name
+# of the build target only. This one names the system partition, its fingerprint,
+# ro.build.flavor and ro.build.description; BUILD_FINGERPRINT in BoardConfig.mk
+# the fingerprints of the other partitions; product.prop the rest.
+PRODUCT_SYSTEM_NAME := mondrian
 
 # Used by vendor/aosp only for WITH_GMS=true builds.
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi

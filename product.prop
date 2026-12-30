@@ -18,4 +18,9 @@ debug.sf.disable_backpressure=1
 
 # Identity (stock)
 ro.build.fingerprint=Redmi/mondrian/mondrian:15/AQ3A.250226.002/OS3.0.8.0.VMNCNXM:user/release-keys
+ro.product.bootimage.name=mondrian
 ro.product.name=mondrian
+ro.product.odm.name=mondrian
+ro.product.system_ext.name=mondrian
+ro.product.vendor.name=mondrian
+ro.product.vendor_dlkm.name=mondrian

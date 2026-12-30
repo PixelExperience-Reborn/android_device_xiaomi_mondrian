@@ -60,6 +60,12 @@ one is kept: no stock vendor file reads the others.
   fingerprints of the partitions stay those of this build and differ in every
   build; Android recognizes an update by them. The build number is in
   `ro.build.version.incremental`.
+- `ro.product.<partition>.name=mondrian`: the build system names every partition
+  after the build target, `aosp_mondrian`. init reads the product partition
+  last, so its values replace those of the other partitions. Stock telephony and
+  the key attestation read the one of vendor. The name of the product partition
+  itself cannot be set twice in one file and stays; neither the framework nor
+  the stock vendor files read it.
 - `ro.product.mod_device=mondrian_global`: the global configuration of the
   camera app (`miuicamera/README.md`).
 - `ro.com.google.lens.oem_camera_package`: Google Lens opens the camera app of

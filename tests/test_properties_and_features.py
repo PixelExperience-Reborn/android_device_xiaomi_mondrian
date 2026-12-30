@@ -59,8 +59,17 @@ class PropertiesTest(unittest.TestCase):
         self.assertEqual(product["ro.build.fingerprint"],
                          "Redmi/mondrian/mondrian:15/AQ3A.250226.002/OS3.0.8.0.VMNCNXM:user/release-keys")
         self.assertEqual(product["ro.product.name"], "mondrian")
-        self.assertIn("ro.build.flavor=mondrian-$(TARGET_BUILD_VARIANT)",
-                      (ROOT / "aosp_mondrian.mk").read_text())
+        for partition in ("bootimage", "odm", "system_ext", "vendor", "vendor_dlkm"):
+            self.assertEqual(product[f"ro.product.{partition}.name"], "mondrian")
+        # The build system writes these two itself; a second value fails the build.
+        self.assertNotIn("ro.product.product.name", product)
+        self.assertNotIn("ro.product.system.name", product)
+        self.assertIn("\nPRODUCT_SYSTEM_NAME := mondrian\n", (ROOT / "aosp_mondrian.mk").read_text())
+        # Expanded late (=, not :=): the versions and the tags are defined after BoardConfig.mk.
+        self.assertIn("\nBUILD_FINGERPRINT = $(PRODUCT_BRAND)/$(PRODUCT_SYSTEM_NAME)/$(TARGET_DEVICE):"
+                      "$(PLATFORM_VERSION)/$(BUILD_ID)/$(BUILD_NUMBER_FROM_FILE):"
+                      "$(TARGET_BUILD_VARIANT)/$(BUILD_VERSION_TAGS)\n",
+                      (ROOT / "BoardConfig.mk").read_text())
         # Android recognizes an update by the fingerprints of the partitions, which have to
         # differ from build to build: none of them is set here.
         for key in [*product, *self.props]:

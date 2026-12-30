@@ -9,6 +9,12 @@ include device/xiaomi/sm8450-common/BoardConfigCommon.mk
 
 TARGET_OTA_ASSERT_DEVICE := mondrian
 
+# Fingerprint of the partitions: the default of build/make with the product name
+# the device goes by (PRODUCT_SYSTEM_NAME) in place of the build target. It keeps
+# the build number: Android recognizes an update by it. Expanded by build/make,
+# which defines the versions and the tags after this file.
+BUILD_FINGERPRINT = $(PRODUCT_BRAND)/$(PRODUCT_SYSTEM_NAME)/$(TARGET_DEVICE):$(PLATFORM_VERSION)/$(BUILD_ID)/$(BUILD_NUMBER_FROM_FILE):$(TARGET_BUILD_VARIANT)/$(BUILD_VERSION_TAGS)
+
 # Kernel: the stock kernel of OS3.0.8.0, the Google GKI 5.10.236-android12-9
 # the stock vendor and firmware run on, with its DTBs, DTBO and vendor
 # modules. sm8450-common's tools/extract_proprietary.py takes them from the

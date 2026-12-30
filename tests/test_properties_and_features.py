@@ -54,9 +54,21 @@ class PropertiesTest(unittest.TestCase):
         self.assertEqual(self.props.get("debug.sf.auto_latch_unsignaled"), "1")
         self.assertNotIn("debug.sf.latch_unsignaled", self.props)
 
+    def test_build_identity_is_the_stock_one(self):
+        product = read_props("product.prop")
+        self.assertEqual(product["ro.build.fingerprint"],
+                         "Redmi/mondrian/mondrian:15/AQ3A.250226.002/OS3.0.8.0.VMNCNXM:user/release-keys")
+        self.assertEqual(product["ro.product.name"], "mondrian")
+        self.assertIn("ro.build.flavor=mondrian-$(TARGET_BUILD_VARIANT)",
+                      (ROOT / "aosp_mondrian.mk").read_text())
+        # Android recognizes an update by the fingerprints of the partitions, which have to
+        # differ from build to build: none of them is set here.
+        for key in [*product, *self.props]:
+            self.assertNotRegex(key, r"^ro\.[a-z_]+\.build\.fingerprint$")
+
     def test_memory_watermarks_are_the_stock_ones_of_mondrian(self):
         # The stock post_boot script sets 36 for ro.product.name mondrian only and 1
-        # for aosp_mondrian; the rc restores the stock value after the script.
+        # for any other name; the rc sets the stock value after the script.
         stock = (ROOT.parent / "proprietary_vendor_xiaomi_sm8450-common" / "proprietary" /
                  "vendor/bin/init.kernel.post_boot.sh")
         if stock.exists():

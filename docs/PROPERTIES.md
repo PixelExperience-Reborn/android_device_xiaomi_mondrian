@@ -55,6 +55,11 @@ one is kept: no stock vendor file reads the others.
   default).
 - `ro.miui.notch=1`: the HyperOS camera app lays out its controls around the
   punch-hole camera, as stock.
+- `ro.build.fingerprint`, `ro.product.name=mondrian`: the identity of the stock
+  OS3.0.8.0 (Redmi K60), as apps and the stock vendor services expect it. The
+  fingerprints of the partitions stay those of this build and differ in every
+  build; Android recognizes an update by them. The build number is in
+  `ro.build.version.incremental`.
 - `ro.product.mod_device=mondrian_global`: the global configuration of the
   camera app (`miuicamera/README.md`).
 - `ro.com.google.lens.oem_camera_package`: Google Lens opens the camera app of
